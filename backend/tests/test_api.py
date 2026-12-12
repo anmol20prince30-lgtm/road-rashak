@@ -229,3 +229,11 @@ def test_invalid_username_and_weak_password_are_rejected(tmp_path, monkeypatch):
             },
         )
         assert weak.status_code == 422
+
+
+def test_dashboard_root_serves_landing_page():
+    with TestClient(app) as client:
+        response = client.get("/")
+    assert response.status_code == 200
+    assert "ROAD RAKSHAK" in response.text
+    assert 'id="languageToggle"' in response.text
