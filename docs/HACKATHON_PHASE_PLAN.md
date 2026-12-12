@@ -10,9 +10,13 @@
 - [x] **Phase 1 — Repository audit and foundation:** existing repository inspected; starter API, SQLite event store, tests and documentation preserved; a dedicated feature branch created; software-only scope recorded.
 - [x] **Phase 2 — UI/UX implementation:** responsive landing page, three module overview cards, Command Centre visual preview, English/Hindi toggle, mobile navigation, and login/register UI shell committed.
 - [ ] **Phase 2 — Browser verification:** open `dashboard/index.html` in Google Chrome on the target Windows 10 laptop and check desktop/mobile layout and language toggle.
-- [ ] **Phase 3 onward:** not started.
+- [x] **Phase 3 — Authentication and database:** first-run single Owner Admin setup; PBKDF2-HMAC-SHA256 password hashing; random one-time demo Police/Driver credentials; 12-hour HttpOnly session cookies; Driver registration; Police pending approval; Owner Admin user management; server-side role checks; login/logout and session restore.
+- [x] **Phase 3 — Frontend integration:** login/register forms connected to FastAPI; first-run setup wizard; quick demo login within the current browser session; Owner Admin pending-Police approval workspace; root URL serves the local dashboard.
+- [x] **Phase 3 — Automated verification:** authentication, registration, approval, password hashing, session and root-dashboard tests pass in GitHub Actions through commit a74446c. A later validation-only commit is being checked.
+- [ ] **Phase 2 — Browser verification:** still requires manual Google Chrome testing on the target Windows 10 laptop.
+- [ ] **Phase 4 onward:** not started.
 
-The login/register forms in Phase 2 are visual previews only. Authentication and account creation are explicitly deferred to Phase 3. The dashboard preview contains illustrative sample values, not live telemetry.
+The landing-page Command Centre values remain illustrative sample data. Operational traffic, driver-monitoring and emergency workflows are not implemented yet.
 
 ## Scope lock
 
