@@ -1,45 +1,70 @@
 # Road Rakshak Dashboard
 
-Phase 2 delivers a self-contained **Vanilla HTML, CSS and JavaScript** landing page and interface shell.
+The dashboard is a self-contained Vanilla HTML, CSS and JavaScript application served from the same local origin as FastAPI.
 
-## Preview locally
+## Run the application
 
-1. Download or clone the repository.
-2. Open `dashboard/index.html` directly in Google Chrome.
-3. Use the top navigation to explore Platform, Modules and How it works.
-4. Use the language control to switch between English and Hindi.
-5. Use **Log in** or **Get started** to open the login/register UI preview.
+Do not open dashboard/index.html directly for authenticated use. Start the FastAPI server so the UI can call the local authentication API.
 
-No Node.js, CDN, remote font, remote map tile or internet connection is required to preview this phase.
+From the repository root in Windows PowerShell:
 
-## What's included in Phase 2
+```powershell
+cd backend
+python -m venv .venv
+.venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/ in Google Chrome.
+
+## First-run account setup
+
+1. On first launch, create the single Owner Admin account with a strong password of at least 12 characters.
+2. Setup creates two demo accounts: demo.police and demo.driver.
+3. Randomly generated demo passwords are shown once. Save them before leaving the setup screen.
+4. The Owner Admin is signed in automatically.
+5. Use quick demo-login buttons during the current browser session, or enter saved credentials manually later.
+
+Passwords are hashed with PBKDF2-HMAC-SHA256 before storage. Login sessions use an HttpOnly, SameSite=Strict cookie and expire after 12 hours. Demo credentials are random, are not hardcoded in the repository and are not stored in plaintext in SQLite.
+
+## Registration and roles
+
+- Owner Admin: created once by first-run setup; only one Owner Admin is allowed.
+- Driver: self-registration activates the account immediately.
+- Traffic Police: self-registration creates a pending account; Owner Admin must approve or reject it.
+- Owner Admin can list users and process pending Police registrations.
+- Login checks that the selected role matches the account.
+- Logout deletes the server-side session and clears the session cookie.
+
+## What's included
 
 - Dark Navy / Red / Amber visual system with Cyan highlights.
 - Shield + AI + Road inline SVG brand mark.
-- Responsive landing page and mobile navigation.
+- Responsive landing page, module overview cards and mobile navigation.
 - English default language and Hindi toggle.
-- Command Centre visual preview with explicitly labelled sample values.
-- Three module overview cards: Traffic Monitoring, Driver Safety and Emergency Response.
-- Workflow and safety-principles sections.
-- Login and registration dialog UI with role selectors.
+- Illustrative Command Centre preview with explicitly labelled sample values.
+- First-run Owner Admin setup and live login/registration forms.
+- Owner Admin workspace with pending Police approval controls.
+- Driver and Traffic Police authenticated workspace shells.
 
-## Important current limitations
+## Current limitations
 
-- Login and registration forms are **UI previews only**. They do not authenticate, create accounts or save credentials. Secure authentication and first-run Owner Admin setup are Phase 3 work.
-- The Command Centre numbers and event rows are illustrative sample data, not live detections.
-- AI, webcam processing, event storage, reports and emergency workflows are not connected in this phase.
-- The language toggle translates the landing page and auth shell; later dashboard views will be added to the same translation system.
+- Traffic, Driver Safety and Emergency Response screens are overview/placeholder shells until their respective phases.
+- Command Centre numbers and landing preview events are illustrative sample data, not live detections.
+- Demo passwords are shown once during first-run setup. Keep a secure copy; they are not recoverable from the database.
+- The local prototype is intended for a trusted demo machine, not internet-facing production deployment.
 
 ## Design and runtime rules
 
-- Pure CSS, no Bootstrap, Tailwind, React or external font.
-- Local assets only.
-- Camera must not start from the landing page. Driver monitoring will request permission only after an explicit user action in a later phase.
+- Pure CSS; no Bootstrap, Tailwind, React or external fonts.
+- Local assets only; no CDN, remote map tile or remote API.
+- Camera must not start from the landing page. Driver monitoring will request permission only after an explicit user action.
 - Simulated values, demo events and AI candidates must remain clearly distinguished.
 - Google Chrome on Windows 10 is the primary presentation target.
 
 ## Files
 
-- `dashboard/index.html`
-- `dashboard/assets/css/styles.css`
-- `dashboard/assets/js/app.js`
+- dashboard/index.html
+- dashboard/assets/css/styles.css
+- dashboard/assets/js/app.js
