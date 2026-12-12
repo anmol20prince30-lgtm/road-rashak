@@ -8,21 +8,23 @@
 ## Progress tracker — 12 December 2026
 
 - [x] **Phase 1 — Repository audit and foundation:** existing repository inspected; starter API, SQLite event store, tests and documentation preserved; a dedicated feature branch created; software-only scope recorded.
-- [x] **Phase 2 — UI/UX implementation:** responsive landing page, three module overview cards, Command Centre visual preview, English/Hindi toggle, mobile navigation, and login/register UI shell committed.
-- [ ] **Phase 2 — Browser verification:** open `dashboard/index.html` in Google Chrome on the target Windows 10 laptop and check desktop/mobile layout and language toggle.
-- [x] **Phase 3 — Authentication and database:** first-run single Owner Admin setup; PBKDF2-HMAC-SHA256 password hashing; random one-time demo Police/Driver credentials; 12-hour HttpOnly session cookies; Driver registration; Police pending approval; Owner Admin user management; server-side role checks; login/logout and session restore.
-- [x] **Phase 3 — Frontend integration:** login/register forms connected to FastAPI; first-run setup wizard; quick demo login within the current browser session; Owner Admin pending-Police approval workspace; root URL serves the local dashboard.
-- [x] **Phase 3 — Automated verification:** authentication, registration, approval, password hashing, session and root-dashboard tests pass in GitHub Actions through commit a74446c. The latest backend CI run at commit 6d0b979 passed.
-- [ ] **Phase 2 — Browser verification:** still requires manual Google Chrome testing on the target Windows 10 laptop.
-- [ ] **Phase 4 onward:** not started.
+- [x] **Phase 2 — UI/UX implementation:** responsive landing page, three module overview cards, Command Centre visual preview, English/Hindi toggle, mobile navigation, and login/register interface committed.
+- [ ] **Phase 2 — Browser verification:** still needs manual Google Chrome testing on the target Windows 10 laptop.
+- [x] **Phase 3 — Authentication and database:** single first-run Owner Admin; PBKDF2-HMAC-SHA256 password hashes; random one-time demo credentials; 12-hour HttpOnly sessions; Driver registration; Police approval; role-protected user management; login/logout and session restore.
+- [x] **Phase 3 — Frontend integration:** login/register connected to FastAPI; first-run setup; quick demo login; Admin Police-approval workspace; local dashboard served from FastAPI.
+- [x] **Phase 4 — Traffic Monitoring core workflow:** authenticated 40 MB video upload and playback; two compressed synthetic sample clips; OpenCV CPU frame sampling; motion-region fallback; configurable lane direction and density thresholds; candidate queue; approve/reject review; simulated fallback scenarios.
+- [x] **Phase 4 — Automated verification:** 12 backend tests pass in GitHub Actions, including actual synthetic MP4 upload, local processing, sample playback, review workflow and role restriction. Latest successful run: [GitHub Actions](https://github.com/anmol20prince30-lgtm/road-rashak/actions/runs/49006367859).
+- [ ] **Phase 4 — Semantic AI model:** no ONNX weights are bundled by default. Add a compatible local model to enable vehicle class detection; specialist model classes are required for helmet and triple-riding candidates.
+- [ ] **Phase 4 — Laptop verification:** run the module on the target Windows 10 / 4 GB RAM laptop and check the sample clips, upload and processing speed.
+- [ ] **Phase 5 onward:** not started.
 
-The landing-page Command Centre values remain illustrative sample data. Operational traffic, driver-monitoring and emergency workflows are not implemented yet.
+The landing-page Command Centre values remain illustrative sample data. Default traffic processing without an ONNX model estimates moving image regions only; it does not identify vehicles or safety violations. Driver Safety and Emergency Response are not implemented yet.
 
 ## Scope lock
 
 The submission prototype has three modules:
 
-1. **AI Traffic Monitoring** — recorded video upload and sample clips; vehicle detection/counting; experimental helmet, triple-riding and wrong-side candidates; configurable traffic-density thresholds; human review for uncertain detections.
+1. **AI Traffic Monitoring** — recorded video upload and synthetic sample clips; optional ONNX vehicle/person detection; motion-region fallback when no model is installed; wrong-way candidates with a semantic model; specialist no_helmet/triple_riding classes where available; configurable density thresholds and human review.
 2. **Driver Safety** — manually controlled webcam monitoring; face visibility/calibration; prototype-level eye-closure, yawning, head-nod and distraction indicators; three-level visual/sound alerts.
 3. **Emergency Response** — manual SOS; simulated impact values; 10-second cancellation window for automatic crash simulation; fictional offline map; simulated ambulance route; Police dispatch/cancel/resolve controls.
 
