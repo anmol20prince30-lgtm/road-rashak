@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import mimetypes
 import os
 import sqlite3
 import uuid
@@ -523,7 +524,7 @@ def _process_job(job_id: str, stored_name: str) -> None:
             WHERE job_id=?
         """, (
             duration, width, height, fps, mode, total_detections,
-            vehicle_detections if net is not None else None,
+            len(tracks) if net is not None else None,
             density, json.dumps(summary), _now(), job_id,
         ))
 
@@ -632,7 +633,8 @@ def get_video_file(job_id: str, _: dict = Depends(_require_traffic_user)):
     path = _upload_dir() / row["stored_name"]
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Video file is no longer available")
-    return FileResponse(path, media_type="video/mp4", filename=row["original_name"])
+    media_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    return FileResponse(path, media_type=media_type, filename=row["original_name"])
 
 
 @router.post("/videos/{job_id}/process", status_code=202)
