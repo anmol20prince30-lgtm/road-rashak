@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="Road Rakshak — an offline-first road safety software prototype. Detect. Protect. Respond.">
+  <title>Road Rakshak — Detect. Protect. Respond.</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Road Rakshak home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path class="shield" d="M24 3.8 40 9.7v12.1c0 10.2-6.4 17.7-16 22.4C14.4 39.5 8 32 8 21.8V9.7L24 3.8Z"/>
+          <path class="road-line" d="M24 13.5v5.3m0 5.2v4.8m0 5v2.7"/>
+          <path class="circuit" d="M13.4 20.8h5.1l2.2 2.2m14-2.2h-5.1l-2.2 2.2"/>
+          <circle cx="13.4" cy="20.8" r="1.8"/><circle cx="34.6" cy="20.8" r="1.8"/>
+        </svg>
+      </span>
+      <span class="brand-copy"><strong>ROAD <b>RAKSHAK</b></strong><small>INTELLIGENT ROAD SAFETY</small></span>
+    </a>
+
+    <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a href="#home" data-i18n="navHome">Home</a>
+      <a href="#platform" data-i18n="navPlatform">Platform</a>
+      <a href="#modules" data-i18n="navModules">Modules</a>
+      <a href="#how-it-works" data-i18n="navHow">How it works</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">
+        <span class="language-dot"></span><span id="languageLabel">हिंदी</span>
+      </button>
+      <button class="button button-quiet button-small" type="button" data-open-auth="login" data-i18n="login">Log in</button>
+      <button class="button button-primary button-small" type="button" data-open-auth="register" data-i18n="getStarted">Get started <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-pulse"></span><span data-i18n="heroEyebrow">OFFLINE-FIRST ROAD SAFETY PLATFORM</span></div>
+        <h1 data-i18n="heroTitle">Smarter roads.<br><span>Safer journeys.</span></h1>
+        <p class="hero-description" data-i18n="heroDescription">One connected command centre for traffic intelligence, driver awareness and coordinated emergency response.</p>
+        <div class="hero-actions">
+          <a class="button button-primary button-large" href="#modules"><span data-i18n="explorePlatform">Explore the platform</span><span class="button-arrow" aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#how-it-works"><span class="play-icon" aria-hidden="true">▶</span><span data-i18n="seeHow">See how it works</span></a>
+        </div>
+        <div class="hero-proof">
+          <div class="proof-item"><span class="proof-icon proof-green">◎</span><span><strong data-i18n="localProcessing">Local processing</strong><small data-i18n="localProcessingSub">Designed to work offline</small></span></div>
+          <div class="proof-divider"></div>
+          <div class="proof-item"><span class="proof-icon proof-amber">⌁</span><span><strong data-i18n="humanReview">Human review</strong><small data-i18n="humanReviewSub">Alerts are not enforcement</small></span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Illustrative Road Rakshak command centre preview">
+        <div class="visual-glow"></div>
+        <div class="preview-window">
+          <div class="preview-topbar">
+            <div class="window-controls"><i></i><i></i><i></i></div>
+            <span class="preview-title">ROAD RAKSHAK <small>/ COMMAND CENTRE</small></span>
+            <span class="preview-live"><span></span><span data-i18n="previewMode">PREVIEW</span></span>
+          </div>
+          <div class="preview-body">
+            <aside class="preview-rail" aria-hidden="true">
+              <span class="rail-logo">R</span><span class="rail-item active">⌂</span><span class="rail-item">◉</span><span class="rail-item">⌁</span><span class="rail-item">△</span><span class="rail-spacer"></span><span class="rail-item">⚙</span>
+            </aside>
+            <div class="preview-content">
+              <div class="preview-heading"><div><small data-i18n="overviewLabel">OVERVIEW</small><strong data-i18n="commandCentre">Command centre</strong></div><span class="date-chip">DEMO ENVIRONMENT</span></div>
+              <div class="preview-metrics">
+                <div class="metric-box"><span data-i18n="vehiclesTracked">VEHICLES TRACKED</span><strong>128</strong><small class="metric-up">+12.4% <em data-i18n="vsPrevious">vs previous demo</em></small></div>
+                <div class="metric-box"><span data-i18n="reviewQueue">REVIEW QUEUE</span><strong>04</strong><small class="metric-warn">2 <em data-i18n="needAttention">need attention</em></small></div>
+                <div class="metric-box"><span data-i18n="systemHealth">SYSTEM HEALTH</span><strong class="health-value">● <b data-i18n="normal">Normal</b></strong><small data-i18n="localRuntime">Local runtime</small></div>
+              </div>
+              <div class="preview-lower">
+                <div class="map-card">
+                  <div class="map-card-heading"><strong data-i18n="incidentMap">Incident map</strong><span class="map-legend"><i></i><span data-i18n="simulated">Simulated</span></span></div>
+                  <div class="demo-map" aria-hidden="true">
+                    <svg viewBox="0 0 420 206" preserveAspectRatio="xMidYMid slice">
+                      <path class="map-block" d="M0 0h115l-18 48H0zm134 0h106l-22 48h-98zm126 0h160v42H242zM0 72h77l-16 48H0zm101 0h111l-18 48H86zm139 0h180v48H221zM0 143h120l-12 63H0zm145 0h104l-16 63h-99zm132 0h143v63H260z"/>
+                      <path class="map-road" d="M-15 128 440 67M72 -15l78 238M294 -20l-52 245"/>
+                      <path class="map-road-center" d="M-15 128 440 67"/>
+                      <path class="map-route" d="M57 166 143 125l88-12 67-38"/>
+                      <circle class="map-pin pin-amber" cx="143" cy="125" r="7"/><circle class="map-pin-halo" cx="143" cy="125" r="13"/>
+                      <circle class="map-pin pin-red" cx="298" cy="75" r="7"/><circle class="map-pin-halo red-halo" cx="298" cy="75" r="13"/>
+                      <circle class="map-pin pin-green" cx="57" cy="166" r="6"/>
+                    </svg>
+                    <span class="map-label label-one">ZONE 04</span><span class="map-label label-two">SOS TEST</span>
+                  </div>
+                </div>
+                <div class="activity-card">
+                  <div class="activity-heading"><strong data-i18n="recentActivity">Recent activity</strong><span>•••</span></div>
+                  <div class="activity-row"><i class="activity-dot dot-amber"></i><span><b data-i18n="helmetReview">Helmet review</b><small>Zone 04 · 10:42:18</small></span><em data-i18n="review">Review</em></div>
+                  <div class="activity-row"><i class="activity-dot dot-red"></i><span><b data-i18n="sosSimulation">SOS simulation</b><small>Test vehicle · 10:39:02</small></span><em class="urgent" data-i18n="test">Test</em></div>
+                  <div class="activity-row"><i class="activity-dot dot-green"></i><span><b data-i18n="systemReady">System ready</b><small>Local device · 10:35:46</small></span><em class="resolved" data-i18n="normal">Normal</em></div>
+                </div>
+              </div>
+              <div class="preview-disclaimer"><span>ⓘ</span><span data-i18n="previewDisclaimer">Illustrative interface preview — values and events are sample data.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-chip chip-top"><span class="chip-icon chip-ai">✳</span><span><b data-i18n="aiAssisted">AI-assisted</b><small data-i18n="candidateDetection">Candidate detection</small></span></div>
+        <div class="floating-chip chip-bottom"><span class="chip-icon chip-safe">✓</span><span><b data-i18n="privacyByDesign">Privacy by design</b><small data-i18n="cameraControl">User-controlled camera</small></span></div>
+      </div>
+      <div class="hero-grid-glow" aria-hidden="true"></div>
+    </section>
+
+    <section class="trust-strip section-wrap" id="platform">
+      <div><span class="strip-kicker" data-i18n="builtAround">BUILT AROUND THREE PRIORITIES</span></div>
+      <div class="strip-point"><span class="strip-number">01</span><strong data-i18n="detect">Detect</strong><small data-i18n="detectSub">Understand road activity</small></div>
+      <div class="strip-point"><span class="strip-number">02</span><strong data-i18n="protect">Protect</strong><small data-i18n="protectSub">Support safer driving</small></div>
+      <div class="strip-point"><span class="strip-number">03</span><strong data-i18n="respond">Respond</strong><small data-i18n="respondSub">Coordinate a faster response</small></div>
+    </section>
+
+    <section class="modules-section section-wrap" id="modules">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="platformModules">PLATFORM MODULES</span></div><h2 data-i18n="threeModulesTitle">Three systems.<br><span>One safety mission.</span></h2></div>
+        <p data-i18n="modulesIntro">Each module addresses a different part of the road-safety journey, connected through a shared event timeline.</p>
+      </div>
+
+      <div class="module-grid">
+        <article class="module-card traffic-card">
+          <div class="module-top"><span class="module-icon traffic-icon">⌖</span><span class="module-number">MODULE 01</span><span class="module-tag tag-blue" data-i18n="videoBased">VIDEO-BASED</span></div>
+          <h3 data-i18n="trafficTitle">AI Traffic Monitoring</h3>
+          <p data-i18n="trafficText">Review traffic footage for vehicle activity and potential safety violations with configurable lanes and density indicators.</p>
+          <ul><li data-i18n="trafficFeature1">Vehicle detection & counting</li><li data-i18n="trafficFeature2">Helmet and triple-riding candidates</li><li data-i18n="trafficFeature3">Wrong-side and density review</li></ul>
+          <div class="module-footer"><span class="module-status"><i></i><span data-i18n="recordedVideo">Recorded video + samples</span></span><span class="module-arrow">↗</span></div>
+        </article>
+
+        <article class="module-card driver-card">
+          <div class="module-top"><span class="module-icon driver-icon">◉</span><span class="module-number">MODULE 02</span><span class="module-tag tag-amber" data-i18n="webcamBased">WEBCAM-BASED</span></div>
+          <h3 data-i18n="driverTitle">Driver Safety</h3>
+          <p data-i18n="driverText">A locally processed awareness assistant that can surface signs of fatigue and distraction during a user-started session.</p>
+          <ul><li data-i18n="driverFeature1">Eye closure and yawning indicators</li><li data-i18n="driverFeature2">Head movement and attention cues</li><li data-i18n="driverFeature3">Three-level visual and sound alerts</li></ul>
+          <div class="module-footer"><span class="module-status"><i></i><span data-i18n="manualCamera">Manual camera control</span></span><span class="module-arrow">↗</span></div>
+        </article>
+
+        <article class="module-card emergency-card">
+          <div class="module-top"><span class="module-icon emergency-icon">✚</span><span class="module-number">MODULE 03</span><span class="module-tag tag-red" data-i18n="simulationBased">SIMULATION-BASED</span></div>
+          <h3 data-i18n="emergencyTitle">Emergency Response</h3>
+          <p data-i18n="emergencyText">Demonstrate an SOS workflow, simulated crash confirmation and a coordinated response on a fictional offline map.</p>
+          <ul><li data-i18n="emergencyFeature1">Manual SOS and impact simulation</li><li data-i18n="emergencyFeature2">10-second cancellation window</li><li data-i18n="emergencyFeature3">Simulated ambulance route controls</li></ul>
+          <div class="module-footer"><span class="module-status"><i></i><span data-i18n="offlineMap">Fictional offline map</span></span><span class="module-arrow">↗</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="workflow-section section-wrap" id="how-it-works">
+      <div class="workflow-panel">
+        <div class="workflow-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="workflowLabel">HOW IT WORKS</span></div>
+          <h2 data-i18n="workflowTitle">From signal<br>to <span>response.</span></h2>
+          <p data-i18n="workflowText">Road Rakshak brings module events into one local timeline, helping an operator review what happened and choose the next action.</p>
+          <a class="text-link workflow-link" href="#principles"><span data-i18n="safetyPrinciples">Explore our safety principles</span><span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="workflow-steps">
+          <div class="workflow-step"><span class="step-index">01</span><div class="step-symbol symbol-cyan">⌕</div><div><strong data-i18n="stepDetectTitle">Detect an event</strong><p data-i18n="stepDetectText">Video, webcam indicators or a simulated SOS create an event candidate.</p></div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><span class="step-index">02</span><div class="step-symbol symbol-amber">✓</div><div><strong data-i18n="stepReviewTitle">Review with context</strong><p data-i18n="stepReviewText">The dashboard records confidence, source and event status for review.</p></div></div>
+          <div class="workflow-connector"></div>
+          <div class="workflow-step"><span class="step-index">03</span><div class="step-symbol symbol-red">↗</div><div><strong data-i18n="stepRespondTitle">Coordinate a response</strong><p data-i18n="stepRespondText">An authorised demo operator can acknowledge, resolve or run a simulated response.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="principles-section section-wrap" id="principles">
+      <div class="section-heading principles-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="principlesLabel">BUILT WITH CARE</span></div><h2 data-i18n="principlesTitle">Safety is more<br><span>than detection.</span></h2></div>
+        <p data-i18n="principlesIntro">A responsible prototype should be clear about what it knows, what it assumes and what still needs human judgement.</p>
+      </div>
+      <div class="principles-grid">
+        <div class="principle"><span class="principle-icon">⌁</span><strong data-i18n="principleLocalTitle">Local-first</strong><p data-i18n="principleLocalText">The submission is designed for local processing without cloud APIs or remote map services.</p></div>
+        <div class="principle"><span class="principle-icon">◉</span><strong data-i18n="principleControlTitle">User-controlled</strong><p data-i18n="principleControlText">Camera monitoring starts only after the user activates it and grants browser permission.</p></div>
+        <div class="principle"><span class="principle-icon">✓</span><strong data-i18n="principleReviewTitle">Human-reviewed</strong><p data-i18n="principleReviewText">AI outputs are candidates. Uncertain events require review and are not proof of a violation.</p></div>
+        <div class="principle"><span class="principle-icon">◇</span><strong data-i18n="principleHonestTitle">Clearly labelled</strong><p data-i18n="principleHonestText">Simulated GPS, alcohol values and ambulance movement are visibly identified as simulations.</p></div>
+      </div>
+    </section>
+
+    <section class="cta-section section-wrap">
+      <div class="cta-panel">
+        <div class="cta-orbit orbit-one"></div><div class="cta-orbit orbit-two"></div>
+        <div class="cta-content">
+          <span class="cta-kicker" data-i18n="ctaKicker">ROAD RAKSHAK · SOFTWARE PROTOTYPE</span>
+          <h2 data-i18n="ctaTitle">A safer journey<br>starts with <span>awareness.</span></h2>
+          <p data-i18n="ctaText">Explore the prototype experience and see how three focused modules connect into one road-safety workflow.</p>
+          <button class="button button-primary button-large" type="button" data-open-auth="login"><span data-i18n="openPrototype">Open prototype</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+        </div>
+        <div class="cta-watermark" aria-hidden="true">R</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-wrap">
+    <a class="brand footer-brand" href="#home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="shield" d="M24 3.8 40 9.7v12.1c0 10.2-6.4 17.7-16 22.4C14.4 39.5 8 32 8 21.8V9.7L24 3.8Z"/><path class="road-line" d="M24 13.5v5.3m0 5.2v4.8m0 5v2.7"/><path class="circuit" d="M13.4 20.8h5.1l2.2 2.2m14-2.2h-5.1l-2.2 2.2"/><circle cx="13.4" cy="20.8" r="1.8"/><circle cx="34.6" cy="20.8" r="1.8"/></svg></span>
+      <span class="brand-copy"><strong>ROAD <b>RAKSHAK</b></strong><small>DETECT. PROTECT. RESPOND.</small></span>
+    </a>
+    <p data-i18n="footerNote">A software-first hackathon prototype. Not a certified safety or enforcement system.</p>
+    <span class="footer-copy">© 2026 ROAD RAKSHAK</span>
+  </footer>
+
+  <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+    <div class="dialog-shell">
+      <button class="dialog-close" id="closeAuth" type="button" aria-label="Close dialog">×</button>
+      <div class="dialog-brand"><span class="brand-mark"><svg viewBox="0 0 48 48"><path class="shield" d="M24 3.8 40 9.7v12.1c0 10.2-6.4 17.7-16 22.4C14.4 39.5 8 32 8 21.8V9.7L24 3.8Z"/><path class="road-line" d="M24 13.5v5.3m0 5.2v4.8m0 5v2.7"/><path class="circuit" d="M13.4 20.8h5.1l2.2 2.2m14-2.2h-5.1l-2.2 2.2"/><circle cx="13.4" cy="20.8" r="1.8"/><circle cx="34.6" cy="20.8" r="1.8"/></svg></span><span>ROAD <b>RAKSHAK</b></span></div>
+      <div class="dialog-tabs"><button class="dialog-tab active" type="button" data-auth-tab="login" data-i18n="login">Log in</button><button class="dialog-tab" type="button" data-auth-tab="register" data-i18n="register">Register</button></div>
+      <form id="loginForm" class="auth-form">
+        <div class="dialog-heading"><span class="eyebrow-line"></span><span data-i18n="welcomeBack">WELCOME BACK</span></div>
+        <h2 id="authTitle" data-i18n="loginTitle">Sign in to your workspace</h2>
+        <p data-i18n="loginSub">Choose your workspace role and continue.</p>
+        <label><span data-i18n="username">Username</span><input name="username" autocomplete="username" placeholder="Enter your username" required></label>
+        <label><span data-i18n="password">Password</span><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+        <label><span data-i18n="workspaceRole">Workspace role</span><select name="role"><option value="police">Traffic Police</option><option value="driver">Driver</option><option value="admin">Owner Admin</option></select></label>
+        <button class="button button-primary button-full" type="submit" data-i18n="continue">Continue <span aria-hidden="true">→</span></button>
+        <p class="form-note" data-i18n="phaseNote">UI preview only. Secure sign-in will be connected in Phase 3.</p>
+      </form>
+      <form id="registerForm" class="auth-form" hidden>
+        <div class="dialog-heading"><span class="eyebrow-line"></span><span data-i18n="createWorkspace">CREATE YOUR WORKSPACE</span></div>
+        <h2 data-i18n="registerTitle">Join Road Rakshak</h2>
+        <p data-i18n="registerSub">Create a local demo profile to get started.</p>
+        <label><span data-i18n="fullName">Full name</span><input name="name" autocomplete="name" placeholder="Enter your full name" required></label>
+        <label><span data-i18n="username">Username</span><input name="username" autocomplete="username" placeholder="Choose a username" required></label>
+        <label><span data-i18n="password">Password</span><input name="password" type="password" autocomplete="new-password" placeholder="Create a password" required></label>
+        <label><span data-i18n="workspaceRole">Workspace role</span><select name="role"><option value="driver">Driver</option><option value="police">Traffic Police (approval required)</option></select></label>
+        <button class="button button-primary button-full" type="submit" data-i18n="createAccount">Create account <span aria-hidden="true">→</span></button>
+        <p class="form-note" data-i18n="registerPhaseNote">Registration is a visual preview. Account creation will be connected in Phase 3.</p>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
