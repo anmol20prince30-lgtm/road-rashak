@@ -32,6 +32,21 @@ const translations = {
     loginSuccess:"Signed in successfully.", logoutSuccess:"You have been logged out.", approvalSuccess:"Police account approved.",
     rejectSuccess:"Police registration rejected.", credentialsMissing:"Demo credentials are available only after first-run setup. Use your saved credentials to sign in.",
     setupError:"Could not check local setup. Start Road Rakshak using the FastAPI launcher.",
+    trafficModuleLabel:"MODULE 01 · AI TRAFFIC MONITORING", trafficWorkbenchTitle:"Traffic intelligence workspace", trafficWorkbenchSub:"Upload a clip, inspect candidate detections and send uncertain events to human review.", localCpu:"LOCAL CPU",
+    modelChecking:"Checking local traffic model…", modelCheckingSub:"The app checks for an optional ONNX model. Without it, only moving regions can be estimated.",
+    videoInput:"VIDEO INPUT", uploadTrafficVideo:"Upload traffic video", max40mb:"MAX 40 MB", chooseVideo:"Choose a video file", supportedFormats:"MP4, MOV, AVI, MKV or WebM", browseFiles:"Browse files", orTrySamples:"OR TRY AN INCLUDED SAMPLE", syntheticOnly:"SYNTHETIC ONLY",
+    sampleLane:"Lane traffic", sampleIntersection:"Intersection", videoPreview:"VIDEO PREVIEW", selectedClip:"Selected clip", noClipSelected:"NO CLIP SELECTED", videoFileHint:"Choose a sample or upload a local video to begin.",
+    waitingForVideo:"Waiting for video", analyseVideo:"Analyse video", analysisSummary:"ANALYSIS SUMMARY", trafficMetrics:"Traffic metrics", movingRegions:"MOVING REGIONS", sampledFrames:"Across sampled frames", vehiclesIdentified:"VEHICLES IDENTIFIED", modelOnly:"Model-based only", trafficDensity:"TRAFFIC DENSITY", densityEstimate:"Estimated indicator", sampledFramesLabel:"FRAMES SAMPLED", cpuSampling:"CPU-friendly sampling", trafficDisclaimer:"No semantic traffic model is installed. Motion fallback does not identify vehicles, helmets or riders.",
+    laneConfiguration:"LANE CONFIGURATION", processingSettings:"Processing settings", expectedDirection:"Expected travel direction", mediumThreshold:"Medium density from", highThreshold:"High density from", frameInterval:"Frame interval (ms)", saveSettings:"Save settings",
+    humanReviewQueue:"HUMAN REVIEW QUEUE", candidateEvents:"Candidate events", reviewHint:"Review each candidate before treating it as a confirmed event.", demoScenario:"Demo scenario fallback", demoScenarioSub:"Creates a clearly labelled simulated event, never an AI detection.", addScenario:"Add scenario", noTrafficCandidates:"No candidates yet. Upload a clip or add a demo scenario.",
+    onnxReady:"Local ONNX model ready", motionFallback:"Motion fallback active", onnxMessage:"A local ONNX model is loaded on CPU. Its detections remain candidates for human review.", motionMessage:"No ONNX model found. OpenCV can estimate moving regions only; it cannot identify vehicles, helmets or riders.",
+    uploadSuccess:"Video uploaded. Preview it, then start analysis.", processingStarted:"Local traffic analysis started.", processingComplete:"Analysis completed.", processingFailed:"Video processing failed.",
+    settingsSaved:"Traffic settings saved.", scenarioAdded:"Simulated scenario added to review queue.", candidateApproved:"Candidate approved.", candidateRejected:"Candidate rejected.",
+    chooseClipFirst:"Choose or upload a video first.", processingNow:"Processing video…", noClipSelectedStatus:"No clip selected", uploadBusy:"Uploading video…", densityLow:"Low", densityMedium:"Medium", densityHigh:"High", densityUnknown:"Unknown",
+    noCandidatesFilter:"No events match this filter.", sourceDemo:"SIMULATED DEMO", sourceModel:"MODEL CANDIDATE", sourceMotion:"MOTION ESTIMATE", needsReview:"Needs review", approvedLabel:"Approved", rejectedLabel:"Rejected",
+    unknownCount:"Not available", fileTooLarge:"Choose a video smaller than 40 MB.", videoPlaybackUnavailable:"Your browser could not preview this video. You can still analyse it.",
+    wrongWay:"Wrong-way movement", helmetViolation:"Helmet violation", tripleRiding:"Triple riding", highDensity:"High traffic density", confidenceLabel:"Confidence", approve:"Approve", reject:"Reject", noModelConfigured:"No semantic model configured."
+
     register:"Register", welcomeBack:"WELCOME BACK", loginTitle:"Sign in to your workspace", loginSub:"Choose your workspace role and continue.", username:"Username", password:"Password", workspaceRole:"Workspace role", continue:"Continue", phaseNote:"Secure local sign-in. Sessions expire after 12 hours.",
     createWorkspace:"CREATE YOUR WORKSPACE", registerTitle:"Join Road Rakshak", registerSub:"Create a local demo profile to get started.", fullName:"Full name", createAccount:"Create account", registerPhaseNote:"Driver accounts activate immediately. Police accounts require Owner Admin approval."
   },
@@ -68,6 +83,21 @@ const translations = {
     loginSuccess:"सफलतापूर्वक लॉगिन हो गया।", logoutSuccess:"आप लॉग आउट हो गए हैं।", approvalSuccess:"Police अकाउंट मंज़ूर हो गया।",
     rejectSuccess:"Police रजिस्ट्रेशन अस्वीकार हो गई।", credentialsMissing:"डेमो क्रेडेंशियल पहली बार सेटअप के बाद ही मिलते हैं। सेव किए गए क्रेडेंशियल से लॉगिन करें।",
     setupError:"लोकल सेटअप जाँच नहीं हो सकी। FastAPI launcher से Road Rakshak शुरू करें।",
+    trafficModuleLabel:"मॉड्यूल 01 · AI ट्रैफिक मॉनिटरिंग", trafficWorkbenchTitle:"ट्रैफिक इंटेलिजेंस वर्कस्पेस", trafficWorkbenchSub:"वीडियो अपलोड करें, संभावित डिटेक्शन देखें और अनिश्चित घटनाओं को मानव समीक्षा के लिए भेजें।", localCpu:"लोकल CPU",
+    modelChecking:"लोकल ट्रैफिक मॉडल जाँचा जा रहा है…", modelCheckingSub:"ऐप वैकल्पिक ONNX मॉडल खोजता है। इसके बिना केवल चलती वस्तुओं के क्षेत्र का अनुमान लगाया जा सकता है।",
+    videoInput:"वीडियो इनपुट", uploadTrafficVideo:"ट्रैफिक वीडियो अपलोड करें", max40mb:"अधिकतम 40 MB", chooseVideo:"वीडियो फ़ाइल चुनें", supportedFormats:"MP4, MOV, AVI, MKV या WebM", browseFiles:"फ़ाइल चुनें", orTrySamples:"या शामिल सैंपल आज़माएँ", syntheticOnly:"केवल सिंथेटिक",
+    sampleLane:"लेन ट्रैफिक", sampleIntersection:"चौराहा", videoPreview:"वीडियो प्रीव्यू", selectedClip:"चुनी हुई क्लिप", noClipSelected:"कोई क्लिप नहीं", videoFileHint:"शुरू करने के लिए सैंपल चुनें या लोकल वीडियो अपलोड करें।",
+    waitingForVideo:"वीडियो की प्रतीक्षा", analyseVideo:"वीडियो विश्लेषण", analysisSummary:"विश्लेषण सारांश", trafficMetrics:"ट्रैफिक मेट्रिक्स", movingRegions:"चलते क्षेत्र", sampledFrames:"सैंपल फ़्रेम में", vehiclesIdentified:"पहचाने गए वाहन", modelOnly:"केवल मॉडल आधारित", trafficDensity:"ट्रैफिक घनत्व", densityEstimate:"अनुमानित संकेतक", sampledFramesLabel:"सैंपल फ़्रेम", cpuSampling:"CPU के लिए सीमित सैंपलिंग", trafficDisclaimer:"कोई सेमांटिक ट्रैफिक मॉडल इंस्टॉल नहीं है। Motion fallback वाहन, हेलमेट या सवारों की पहचान नहीं करता।",
+    laneConfiguration:"लेन कॉन्फ़िगरेशन", processingSettings:"प्रोसेसिंग सेटिंग्स", expectedDirection:"अपेक्षित चलने की दिशा", mediumThreshold:"मध्यम घनत्व सीमा", highThreshold:"उच्च घनत्व सीमा", frameInterval:"फ़्रेम अंतराल (ms)", saveSettings:"सेटिंग सेव करें",
+    humanReviewQueue:"मानव समीक्षा सूची", candidateEvents:"संभावित घटनाएँ", reviewHint:"किसी घटना को पुष्ट मानने से पहले हर उम्मीदवार की समीक्षा करें।", demoScenario:"डेमो सीनारियो विकल्प", demoScenarioSub:"स्पष्ट रूप से सिम्युलेटेड घटना बनाता है, AI डिटेक्शन नहीं।", addScenario:"सीनारियो जोड़ें", noTrafficCandidates:"अभी कोई घटना नहीं। वीडियो अपलोड करें या डेमो सीनारियो जोड़ें।",
+    onnxReady:"लोकल ONNX मॉडल तैयार", motionFallback:"Motion fallback सक्रिय", onnxMessage:"लोकल ONNX मॉडल CPU पर लोड है। इसके डिटेक्शन मानव समीक्षा के लिए संभावित संकेत हैं।", motionMessage:"ONNX मॉडल नहीं मिला। OpenCV केवल चलती वस्तुओं का अनुमान लगा सकता है, वाहन/हेलमेट/सवार नहीं पहचान सकता।",
+    uploadSuccess:"वीडियो अपलोड हो गया। पहले प्रीव्यू देखें, फिर विश्लेषण शुरू करें।", processingStarted:"लोकल ट्रैफिक विश्लेषण शुरू हुआ।", processingComplete:"विश्लेषण पूरा हुआ।", processingFailed:"वीडियो प्रोसेसिंग विफल हुई।",
+    settingsSaved:"ट्रैफिक सेटिंग सेव हो गई।", scenarioAdded:"सिम्युलेटेड सीनारियो समीक्षा सूची में जुड़ गया।", candidateApproved:"संभावित घटना मंज़ूर हुई।", candidateRejected:"संभावित घटना अस्वीकार हुई।",
+    chooseClipFirst:"पहले वीडियो चुनें या अपलोड करें।", processingNow:"वीडियो प्रोसेस हो रहा है…", noClipSelectedStatus:"कोई क्लिप नहीं चुनी", uploadBusy:"वीडियो अपलोड हो रहा है…", densityLow:"कम", densityMedium:"मध्यम", densityHigh:"अधिक", densityUnknown:"अज्ञात",
+    noCandidatesFilter:"इस फ़िल्टर से कोई घटना नहीं मिली।", sourceDemo:"सिम्युलेटेड डेमो", sourceModel:"मॉडल संकेत", sourceMotion:"मोशन अनुमान", needsReview:"समीक्षा आवश्यक", approvedLabel:"मंज़ूर", rejectedLabel:"अस्वीकृत",
+    unknownCount:"उपलब्ध नहीं", fileTooLarge:"40 MB से छोटी वीडियो चुनें।", videoPlaybackUnavailable:"ब्राउज़र वीडियो प्रीव्यू नहीं चला सका। फिर भी विश्लेषण किया जा सकता है।",
+    wrongWay:"गलत दिशा में गति", helmetViolation:"हेलमेट उल्लंघन", tripleRiding:"ट्रिपल राइडिंग", highDensity:"अधिक ट्रैफिक घनत्व", confidenceLabel:"विश्वास स्तर", approve:"मंज़ूर करें", reject:"अस्वीकार करें", noModelConfigured:"कोई सेमांटिक मॉडल कॉन्फ़िगर नहीं है।"
+
     register:"रजिस्टर", welcomeBack:"वापस स्वागत है", loginTitle:"अपने वर्कस्पेस में लॉग इन करें", loginSub:"अपनी भूमिका चुनें और आगे बढ़ें।", username:"यूज़रनेम", password:"पासवर्ड", workspaceRole:"वर्कस्पेस भूमिका", continue:"आगे बढ़ें", phaseNote:"लोकल लॉगिन सुरक्षित है। सेशन 12 घंटे बाद समाप्त होगा।",
     createWorkspace:"अपना वर्कस्पेस बनाएँ", registerTitle:"Road Rakshak से जुड़ें", registerSub:"शुरू करने के लिए लोकल डेमो प्रोफ़ाइल बनाएँ।", fullName:"पूरा नाम", createAccount:"अकाउंट बनाएँ", registerPhaseNote:"Driver अकाउंट तुरंत सक्रिय होता है। Police अकाउंट के लिए Owner Admin की मंज़ूरी चाहिए।"
   }
@@ -105,11 +135,12 @@ function showToast(message) {
 }
 
 async function apiRequest(path, options = {}) {
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const config = {
     method: options.method || "GET",
     credentials: "same-origin",
-    headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) },
-    ...(options.body ? { body: JSON.stringify(options.body) } : {})
+    headers: { ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) },
+    ...(options.body ? { body: isFormData ? options.body : JSON.stringify(options.body) } : {})
   };
   const response = await fetch(path, config);
   const payload = await response.json().catch(() => ({}));
@@ -314,9 +345,313 @@ function showWorkspace(user) {
   const roleLabels = { owner_admin: t("ownerRole"), traffic_police: t("policeRole"), driver: t("driverRole") };
   document.getElementById("workspaceRoleName").textContent = roleLabels[user.role] || user.role;
   workspaceAdminPanel.hidden = user.role !== "owner_admin";
-  workspaceRolePanel.hidden = user.role === "owner_admin";
+  const canUseTraffic = user.role === "owner_admin" || user.role === "traffic_police";
+  workspaceRolePanel.hidden = canUseTraffic;
+  document.getElementById("trafficWorkbench").hidden = !canUseTraffic;
   if (user.role === "owner_admin") loadAdminUsers();
+  if (canUseTraffic) loadTrafficWorkspace();
 }
+
+
+let currentTrafficJob = null;
+let trafficPollTimer = null;
+
+function setTrafficProcessingStatus(message, state = "idle") {
+  const element = document.getElementById("trafficProcessingStatus");
+  element.textContent = message;
+  element.className = `processing-status processing-${state}`;
+}
+
+async function loadTrafficWorkspace() {
+  await Promise.allSettled([loadTrafficModelStatus(), loadTrafficSettings(), loadTrafficCandidates()]);
+  try {
+    const jobs = await apiRequest("/api/v1/traffic/videos");
+    if (jobs.items && jobs.items.length) {
+      const latest = jobs.items[0];
+      currentTrafficJob = latest;
+      document.getElementById("trafficVideoPlayer").src = `/api/v1/traffic/videos/${latest.job_id}/file`;
+      document.getElementById("trafficFileMeta").textContent = `${latest.original_name} · ${formatBytes(latest.file_size)}`;
+      document.getElementById("trafficClipStatus").textContent = latest.status.toUpperCase();
+      document.getElementById("processTrafficVideo").disabled = latest.status === "processing" || latest.status === "completed";
+      if (latest.status === "completed") renderTrafficSummary(latest);
+      else setTrafficProcessingStatus(latest.status === "processing" ? t("processingNow") : t("waitingForVideo"), latest.status);
+    }
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes)) return "";
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function loadTrafficModelStatus() {
+  try {
+    const result = await apiRequest("/api/v1/traffic/model-status");
+    const title = document.getElementById("trafficModelTitle");
+    const message = document.getElementById("trafficModelMessage");
+    const notice = document.getElementById("trafficModelNotice");
+    if (result.semantic_model_available) {
+      title.textContent = t("onnxReady");
+      message.textContent = result.message;
+      notice.classList.add("model-ready");
+    } else {
+      title.textContent = t("motionFallback");
+      message.textContent = t("motionMessage");
+      notice.classList.remove("model-ready");
+    }
+  } catch (error) {
+    document.getElementById("trafficModelTitle").textContent = t("noModelConfigured");
+    document.getElementById("trafficModelMessage").textContent = error.message;
+  }
+}
+
+async function loadTrafficSettings() {
+  try {
+    const settings = await apiRequest("/api/v1/traffic/settings");
+    document.getElementById("laneDirection").value = settings.lane_direction;
+    document.getElementById("densityMediumThreshold").value = settings.density_medium_threshold;
+    document.getElementById("densityHighThreshold").value = settings.density_high_threshold;
+    document.getElementById("sampleInterval").value = settings.sample_interval_ms;
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function saveTrafficSettings() {
+  const body = {
+    lane_direction: document.getElementById("laneDirection").value,
+    density_medium_threshold: Number(document.getElementById("densityMediumThreshold").value),
+    density_high_threshold: Number(document.getElementById("densityHighThreshold").value),
+    min_motion_area: 420,
+    sample_interval_ms: Number(document.getElementById("sampleInterval").value)
+  };
+  try {
+    await apiRequest("/api/v1/traffic/settings", { method: "PUT", body });
+    showToast(t("settingsSaved"));
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function uploadTrafficFile(file) {
+  if (!file) return;
+  if (file.size > 40 * 1024 * 1024) {
+    showToast(t("fileTooLarge"));
+    return;
+  }
+  const formData = new FormData();
+  formData.append("file", file);
+  const processButton = document.getElementById("processTrafficVideo");
+  processButton.disabled = true;
+  setTrafficProcessingStatus(t("uploadBusy"), "busy");
+  try {
+    const job = await apiRequest("/api/v1/traffic/videos", { method: "POST", body: formData });
+    currentTrafficJob = job;
+    const player = document.getElementById("trafficVideoPlayer");
+    player.src = `/api/v1/traffic/videos/${job.job_id}/file`;
+    player.load();
+    document.getElementById("trafficFileMeta").textContent = `${job.original_name} · ${formatBytes(job.file_size)}`;
+    document.getElementById("trafficClipStatus").textContent = job.status.toUpperCase();
+    setTrafficProcessingStatus(t("uploadSuccess"), "success");
+    showToast(t("uploadSuccess"));
+    clearTrafficSummary();
+    processButton.disabled = false;
+  } catch (error) {
+    setTrafficProcessingStatus(error.message, "error");
+    showToast(error.message);
+  }
+}
+
+async function selectTrafficSample(filename) {
+  try {
+    const response = await fetch(`/assets/samples/${encodeURIComponent(filename)}`);
+    if (!response.ok) throw new Error("Sample video could not be loaded");
+    const blob = await response.blob();
+    const file = new File([blob], filename, { type: "video/mp4" });
+    await uploadTrafficFile(file);
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+function clearTrafficSummary() {
+  ["metricMovingObjects", "metricVehicles", "metricDensity", "metricFrames"].forEach((id) => {
+    document.getElementById(id).textContent = "—";
+  });
+  document.getElementById("trafficDetectionDisclaimer").textContent = t("trafficDisclaimer");
+  document.getElementById("trafficModeChip").textContent = "—";
+}
+
+function renderTrafficSummary(job) {
+  const summary = job.summary || {};
+  document.getElementById("metricMovingObjects").textContent = job.moving_objects ?? "—";
+  document.getElementById("metricVehicles").textContent = job.vehicle_count === null || job.vehicle_count === undefined ? t("unknownCount") : job.vehicle_count;
+  const densityNames = { low: t("densityLow"), medium: t("densityMedium"), high: t("densityHigh") };
+  document.getElementById("metricDensity").textContent = densityNames[job.density_level] || t("densityUnknown");
+  document.getElementById("metricFrames").textContent = summary.sampled_frames ?? "—";
+  document.getElementById("trafficModeChip").textContent = job.model_mode === "onnx_cpu" ? "ONNX / CPU" : "MOTION FALLBACK";
+  document.getElementById("trafficDetectionDisclaimer").textContent = summary.detection_disclaimer || t("trafficDisclaimer");
+}
+
+async function processTrafficVideo() {
+  if (!currentTrafficJob) {
+    showToast(t("chooseClipFirst"));
+    return;
+  }
+  const button = document.getElementById("processTrafficVideo");
+  button.disabled = true;
+  document.getElementById("trafficClipStatus").textContent = "PROCESSING";
+  setTrafficProcessingStatus(t("processingNow"), "busy");
+  try {
+    await apiRequest(`/api/v1/traffic/videos/${currentTrafficJob.job_id}/process`, { method: "POST" });
+    showToast(t("processingStarted"));
+    await pollTrafficJob(currentTrafficJob.job_id);
+  } catch (error) {
+    button.disabled = false;
+    setTrafficProcessingStatus(error.message, "error");
+    showToast(error.message);
+  }
+}
+
+async function pollTrafficJob(jobId) {
+  const maxAttempts = 120;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    await new Promise((resolve) => window.setTimeout(resolve, 1000));
+    try {
+      const job = await apiRequest(`/api/v1/traffic/videos/${jobId}`);
+      currentTrafficJob = job;
+      document.getElementById("trafficClipStatus").textContent = job.status.toUpperCase();
+      if (job.status === "completed") {
+        renderTrafficSummary(job);
+        document.getElementById("processTrafficVideo").disabled = true;
+        setTrafficProcessingStatus(t("processingComplete"), "success");
+        showToast(t("processingComplete"));
+        await loadTrafficCandidates();
+        return;
+      }
+      if (job.status === "failed") {
+        document.getElementById("processTrafficVideo").disabled = false;
+        setTrafficProcessingStatus(job.error_message || t("processingFailed"), "error");
+        showToast(t("processingFailed"));
+        return;
+      }
+    } catch (error) {
+      document.getElementById("processTrafficVideo").disabled = false;
+      setTrafficProcessingStatus(error.message, "error");
+      return;
+    }
+  }
+  document.getElementById("processTrafficVideo").disabled = false;
+  setTrafficProcessingStatus(t("processingFailed"), "error");
+}
+
+function candidateTypeLabel(eventType) {
+  const labels = {
+    wrong_way_candidate: t("wrongWay"), wrong_way: t("wrongWay"),
+    helmet_violation: t("helmetViolation"), triple_riding: t("tripleRiding"),
+    high_density: t("highDensity")
+  };
+  return labels[eventType] || eventType.replaceAll("_", " ");
+}
+
+async function loadTrafficCandidates() {
+  const container = document.getElementById("trafficCandidates");
+  const filter = document.getElementById("candidateFilter").value;
+  container.textContent = t("loadingUsers");
+  try {
+    const result = await apiRequest(`/api/v1/traffic/candidates?status=${encodeURIComponent(filter)}`);
+    container.replaceChildren();
+    if (!result.items.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = filter === "all" ? t("noTrafficCandidates") : t("noCandidatesFilter");
+      container.append(empty);
+      return;
+    }
+    result.items.forEach((candidate) => {
+      const row = document.createElement("article");
+      row.className = "traffic-candidate-row";
+      const body = document.createElement("div");
+      body.className = "traffic-candidate-body";
+      const title = document.createElement("strong");
+      title.textContent = candidate.label || candidateTypeLabel(candidate.event_type);
+      const meta = document.createElement("small");
+      const sourceText = candidate.source === "simulated_demo_scenario" ? t("sourceDemo") :
+        (candidate.source.includes("onnx") ? t("sourceModel") : t("sourceMotion"));
+      meta.textContent = `${candidateTypeLabel(candidate.event_type)} · ${sourceText}`;
+      body.append(title, meta);
+      const state = document.createElement("span");
+      state.className = `user-status status-${candidate.status === "needs_review" ? "pending" : candidate.status}`;
+      state.textContent = candidate.status === "needs_review" ? t("needsReview") : t(candidate.status) || candidate.status;
+      row.append(body, state);
+      if (candidate.confidence !== null && candidate.confidence !== undefined) {
+        const confidence = document.createElement("small");
+        confidence.className = "traffic-confidence";
+        confidence.textContent = `${t("confidenceLabel")}: ${Math.round(candidate.confidence * 100)}%`;
+        row.append(confidence);
+      }
+      if (candidate.status === "needs_review") {
+        const actions = document.createElement("div");
+        actions.className = "user-actions traffic-review-actions";
+        const approve = document.createElement("button");
+        approve.className = "button button-primary button-small";
+        approve.type = "button";
+        approve.textContent = t("approve");
+        approve.addEventListener("click", () => reviewTrafficCandidate(candidate.candidate_id, "approved"));
+        const reject = document.createElement("button");
+        reject.className = "button button-quiet button-small";
+        reject.type = "button";
+        reject.textContent = t("reject");
+        reject.addEventListener("click", () => reviewTrafficCandidate(candidate.candidate_id, "rejected"));
+        actions.append(approve, reject);
+        row.append(actions);
+      }
+      container.append(row);
+    });
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
+
+async function reviewTrafficCandidate(candidateId, status) {
+  try {
+    await apiRequest(`/api/v1/traffic/candidates/${encodeURIComponent(candidateId)}/review`, {
+      method: "POST", body: { status, notes: "" }
+    });
+    showToast(status === "approved" ? t("candidateApproved") : t("candidateRejected"));
+    await loadTrafficCandidates();
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+async function addTrafficDemoScenario() {
+  const scenario = document.getElementById("demoScenarioSelect").value;
+  try {
+    await apiRequest("/api/v1/traffic/demo-scenarios", { method: "POST", body: { scenario } });
+    showToast(t("scenarioAdded"));
+    await loadTrafficCandidates();
+  } catch (error) {
+    showToast(error.message);
+  }
+}
+
+document.getElementById("trafficVideoInput").addEventListener("change", (event) => {
+  const [file] = event.target.files || [];
+  if (file) uploadTrafficFile(file);
+  event.target.value = "";
+});
+document.querySelectorAll("[data-sample-video]").forEach((button) => {
+  button.addEventListener("click", () => selectTrafficSample(button.dataset.sampleVideo));
+});
+document.getElementById("processTrafficVideo").addEventListener("click", processTrafficVideo);
+document.getElementById("saveTrafficSettings").addEventListener("click", saveTrafficSettings);
+document.getElementById("refreshTrafficCandidates").addEventListener("click", loadTrafficCandidates);
+document.getElementById("candidateFilter").addEventListener("change", loadTrafficCandidates);
+document.getElementById("addDemoScenario").addEventListener("click", addTrafficDemoScenario);
 
 function showPublicPage() {
   currentUser = null;
