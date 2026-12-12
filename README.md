@@ -4,7 +4,7 @@
 
 Road Rakshak is a software-first road-safety prototype being prepared for a hackathon submission on **20 December 2026**. The submission build is scoped to three connected modules: AI Traffic Monitoring, Driver Safety and Emergency Response.
 
-> **Current status:** Phase-wise development is in progress. The repository currently contains a FastAPI event-ingestion starter, SQLite event storage, API tests and project documentation. The complete dashboard, authentication and AI workflows are not yet implemented. Do not present planned features as completed functionality.
+> **Current status:** Phase-wise development is in progress. The repository currently contains a FastAPI event-ingestion starter, SQLite event storage, API tests and project documentation. The landing page and Phase 3 local authentication flow are implemented. AI monitoring and operational module workflows are still in development. Do not present planned features as completed functionality.
 
 ## Hackathon scope
 
@@ -31,6 +31,7 @@ Road Rakshak is a software-first road-safety prototype being prepared for a hack
 ## What is real and what is simulated
 
 - The existing event API and SQLite persistence are implemented as a starter.
+- Phase 3 adds first-run Owner Admin setup, PBKDF2 password hashing, random one-time demo credentials, database-backed sessions, driver registration, Police approval and role-protected user management.
 - AI detections will be treated as experimental candidates and must be reviewed before any enforcement decision.
 - Predefined scenarios are **simulated demo events**, not AI detections.
 - Alcohol readings, GPS coordinates and ambulance movement are simulated.
@@ -69,10 +70,10 @@ cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open the API documentation at http://127.0.0.1:8000/docs.
+Open the application at http://127.0.0.1:8000/ . On first launch, create the Owner Admin account and save the two generated demo-account passwords shown once. The API documentation is at http://127.0.0.1:8000/docs.
 
 Run the current backend tests:
 
