@@ -634,7 +634,7 @@ def get_video_file(job_id: str, _: dict = Depends(_require_traffic_user)):
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Video file is no longer available")
     media_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    return FileResponse(path, media_type=media_type, filename=row["original_name"])
+    return FileResponse(path, media_type=media_type, filename=row["original_name"], content_disposition_type="inline")
 
 
 @router.post("/videos/{job_id}/process", status_code=202)
