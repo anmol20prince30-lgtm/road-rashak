@@ -1,5 +1,4 @@
-@import url(''); /* Intentionally no remote fonts or stylesheets. */
-
+/* Self-contained stylesheet: no remote fonts, CDNs or external stylesheets. */
 :root {
   color-scheme: dark;
   --bg: #08111f;
