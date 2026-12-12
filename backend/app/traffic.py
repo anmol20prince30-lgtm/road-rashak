@@ -5,6 +5,7 @@ import mimetypes
 import os
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -65,8 +66,21 @@ def _connect() -> sqlite3.Connection:
     return connection
 
 
+@contextmanager
+def _database():
+    connection = _connect()
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 def initialise_traffic_database() -> None:
-    with _connect() as connection:
+    with _database() as connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS traffic_jobs (
                 job_id TEXT PRIMARY KEY,
@@ -175,7 +189,7 @@ def _candidate(row: sqlite3.Row) -> dict:
 
 
 def _settings() -> dict:
-    with _connect() as connection:
+    with _database() as connection:
         row = connection.execute(
             "SELECT settings_json FROM traffic_settings WHERE singleton_id=1"
         ).fetchone()
@@ -375,7 +389,7 @@ def _process_job(job_id: str, stored_name: str) -> None:
     video_path = _upload_dir() / stored_name
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
-        with _connect() as connection:
+        with _database() as connection:
             connection.execute(
                 "UPDATE traffic_jobs SET status='failed',error_message=?,updated_at=? WHERE job_id=?",
                 ("Video could not be opened. Try a standard MP4/H.264 clip.", _now(), job_id),
@@ -453,7 +467,7 @@ def _process_job(job_id: str, stored_name: str) -> None:
                                 if _direction_is_wrong(best["first"], center, direction):
                                     wrong_way_reported.add(best["track_id"])
                                     best["reported"] = True
-                                    with _connect() as connection:
+                                    with _database() as connection:
                                         _insert_candidate(
                                             connection, job_id, "wrong_way_candidate",
                                             "Wrong-way movement candidate — human review required",
@@ -479,7 +493,7 @@ def _process_job(job_id: str, stored_name: str) -> None:
         cap.release()
 
     if processing_error:
-        with _connect() as connection:
+        with _database() as connection:
             connection.execute(
                 "UPDATE traffic_jobs SET status='failed',error_message=?,updated_at=? WHERE job_id=?",
                 (f"Processing failed: {processing_error[:220]}", _now(), job_id),
@@ -493,7 +507,7 @@ def _process_job(job_id: str, stored_name: str) -> None:
         for event_type, count in custom_event_counts.items():
             if count:
                 for _ in range(min(count, 5)):
-                    with _connect() as connection:
+                    with _database() as connection:
                         _insert_candidate(
                             connection, job_id, event_type,
                             "Specialist model candidate — human review required",
@@ -516,7 +530,7 @@ def _process_job(job_id: str, stored_name: str) -> None:
             "OpenCV background subtraction finds moving regions only; it does not identify vehicles, helmets or riders."
         ),
     }
-    with _connect() as connection:
+    with _database() as connection:
         connection.execute("""
             UPDATE traffic_jobs
             SET status='completed',duration_seconds=?,width=?,height=?,fps=?,model_mode=?,
@@ -558,7 +572,7 @@ def get_settings(_: dict = Depends(_require_traffic_user)) -> dict:
 @router.put("/settings")
 def update_settings(data: TrafficSettingsUpdate, _: dict = Depends(_require_traffic_user)) -> dict:
     values = data.model_dump()
-    with _connect() as connection:
+    with _database() as connection:
         connection.execute(
             "UPDATE traffic_settings SET settings_json=?,updated_at=? WHERE singleton_id=1",
             (json.dumps(values), _now()),
@@ -595,7 +609,7 @@ async def upload_video(file: UploadFile = File(...), user: dict = Depends(_requi
         destination.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="The uploaded file is empty or too small to be a valid video")
     now = _now()
-    with _connect() as connection:
+    with _database() as connection:
         connection.execute("""
             INSERT INTO traffic_jobs(job_id,user_id,original_name,stored_name,file_size,status,created_at,updated_at)
             VALUES(?,?,?,?,?,'uploaded',?,?)
@@ -606,7 +620,7 @@ async def upload_video(file: UploadFile = File(...), user: dict = Depends(_requi
 
 @router.get("/videos")
 def list_videos(_: dict = Depends(_require_traffic_user)) -> dict:
-    with _connect() as connection:
+    with _database() as connection:
         rows = connection.execute(
             "SELECT * FROM traffic_jobs ORDER BY created_at DESC LIMIT 50"
         ).fetchall()
@@ -615,7 +629,7 @@ def list_videos(_: dict = Depends(_require_traffic_user)) -> dict:
 
 @router.get("/videos/{job_id}")
 def get_video_job(job_id: str, _: dict = Depends(_require_traffic_user)) -> dict:
-    with _connect() as connection:
+    with _database() as connection:
         row = connection.execute("SELECT * FROM traffic_jobs WHERE job_id=?", (job_id,)).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="Traffic video job not found")
@@ -624,7 +638,7 @@ def get_video_job(job_id: str, _: dict = Depends(_require_traffic_user)) -> dict
 
 @router.get("/videos/{job_id}/file")
 def get_video_file(job_id: str, _: dict = Depends(_require_traffic_user)):
-    with _connect() as connection:
+    with _database() as connection:
         row = connection.execute(
             "SELECT stored_name,original_name FROM traffic_jobs WHERE job_id=?", (job_id,)
         ).fetchone()
@@ -639,7 +653,7 @@ def get_video_file(job_id: str, _: dict = Depends(_require_traffic_user)):
 
 @router.post("/videos/{job_id}/process", status_code=202)
 def start_processing(job_id: str, background_tasks: BackgroundTasks, _: dict = Depends(_require_traffic_user)) -> dict:
-    with _connect() as connection:
+    with _database() as connection:
         row = connection.execute("SELECT * FROM traffic_jobs WHERE job_id=?", (job_id,)).fetchone()
         if row is None:
             raise HTTPException(status_code=404, detail="Traffic video job not found")
@@ -662,7 +676,7 @@ def list_candidates(
     _: dict = Depends(_require_traffic_user),
 ) -> dict:
     safe_limit = max(1, min(limit, 200))
-    with _connect() as connection:
+    with _database() as connection:
         if status == "all":
             rows = connection.execute(
                 "SELECT * FROM traffic_candidates ORDER BY created_at DESC LIMIT ?", (safe_limit,)
@@ -677,7 +691,7 @@ def list_candidates(
 
 @router.post("/candidates/{candidate_id}/review")
 def review_candidate(candidate_id: str, data: ReviewRequest, user: dict = Depends(_require_traffic_user)) -> dict:
-    with _connect() as connection:
+    with _database() as connection:
         cursor = connection.execute("""
             UPDATE traffic_candidates
             SET status=?,notes=?,reviewed_at=?,reviewed_by=?
@@ -705,7 +719,7 @@ def create_demo_scenario(data: DemoScenarioRequest, user: dict = Depends(_requir
         "high_density": ("High traffic density — simulated demo scenario", "medium"),
     }
     label, severity = scenarios[data.scenario]
-    with _connect() as connection:
+    with _database() as connection:
         candidate_id = _insert_candidate(
             connection, None, data.scenario, label, severity, None,
             "simulated_demo_scenario", status="needs_review",
