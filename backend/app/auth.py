@@ -182,6 +182,8 @@ class OwnerAdminSetup(BaseModel):
     @field_validator("full_name", mode="before")
     @classmethod
     def clean_name(cls, value: str) -> str:
+        if not isinstance(value, str):
+            return value
         return " ".join(value.split())
 
 
