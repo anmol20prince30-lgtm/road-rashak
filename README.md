@@ -1,122 +1,102 @@
 # Road Rakshak
 
-**Smarter Roads. Safer Journeys. Faster Emergency Response.**
+**Detect. Protect. Respond.**
 
-Road Rakshak is an India-focused, modular road-safety and intelligent traffic-management platform. It connects roadside computer vision, road-hazard mapping, driver monitoring, warning-only retrofit ADAS, predictive risk analytics and emergency-response coordination through one common event platform.
+Road Rakshak is a software-first road-safety prototype being prepared for a hackathon submission on **20 December 2026**. The submission build is scoped to three connected modules: AI Traffic Monitoring, Driver Safety and Emergency Response.
 
-> **Status:** Early-stage MVP scaffold. The event API and documentation are provided as a development starter. Vision models, phone capture, embedded firmware, production dashboards and government integrations are planned—not yet implemented or certified.
+> **Current status:** Phase-wise development is in progress. The repository currently contains a FastAPI event-ingestion starter, SQLite event storage, API tests and project documentation. The complete dashboard, authentication and AI workflows are not yet implemented. Do not present planned features as completed functionality.
 
-## Five connected modules
+## Hackathon scope
 
-1. **Roadside AI and road-condition monitoring** — candidate helmet/triple-riding/wrong-way detection, evidence packaging, pothole and hazard reporting.
-2. **Driver monitoring and sobriety controls** — local fatigue/distraction warnings; future alcohol interlock using a calibrated breath instrument.
-3. **Affordable retrofit ADAS** — warning-only forward-collision, pedestrian/animal and blind-spot alerts for heterogeneous Indian traffic.
-4. **Predictive road-risk intelligence** — candidate high-risk road segments and time windows from validated crash, traffic, road and weather data.
-5. **Emergency response** — crash/SOS detection, offline delivery and future authorised ambulance route/signal-priority coordination.
+### 1. AI Traffic Monitoring
+- Recorded traffic video upload and preloaded sample videos.
+- Lightweight CPU-based vehicle/person detection and vehicle counting where feasible.
+- Experimental helmet, triple-riding and wrong-side candidate detection.
+- Low/medium/high traffic-density indicators with configurable thresholds.
+- Uncertain candidates go to a human-review queue.
 
-## Architecture at a glance
+### 2. Driver Safety
+- Local webcam monitoring with explicit start/stop controls.
+- Face visibility and calibration guidance.
+- Prototype-level eye-closure, yawning, head-nod and distraction indicators.
+- Three-level warnings and local event history.
+- Alcohol detection is software simulation only in this submission.
 
-```mermaid
-flowchart TB
-  subgraph EDGE["Roadside and vehicle edge"]
-    CCTV["CCTV / NVR"]
-    PHONE["Phone / dashcam"]
-    VEH["DMS / IMU / GNSS / SOS"]
-    ADAS["Retrofit ADAS"]
-  end
-  subgraph PLATFORM["Road Rakshak platform"]
-    GATE["MQTT / HTTPS gateway"]
-    QUEUE["Durable event queue"]
-    API["FastAPI event services"]
-    DB[("PostgreSQL + PostGIS target")]
-    OBJ[("Evidence object storage")]
-    ML["Risk analytics / model registry"]
-    GATE --> QUEUE --> API
-    API --> DB
-    API --> OBJ
-    DB --> ML
-  end
-  subgraph OPS["Authorised operations"]
-    POLICE["Traffic-police review"]
-    ROAD["Municipal / NHAI maintenance"]
-    ERSS["State emergency dispatch"]
-    ATCS["Traffic-control centre"]
-  end
-  CCTV --> GATE
-  PHONE --> GATE
-  VEH --> GATE
-  ADAS --> GATE
-  API --> POLICE
-  API --> ROAD
-  API --> ERSS
-  ML --> ATCS
-```
+### 3. Emergency Response
+- Manual SOS and simulated impact-based crash event.
+- Ten-second cancellation window for simulated automatic crash alerts.
+- Fictional offline map with simulated coordinates and ambulance route.
+- Police demo controls to dispatch, cancel or resolve a simulated incident.
 
-See [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
+## What is real and what is simulated
 
-## Quick start
+- The existing event API and SQLite persistence are implemented as a starter.
+- AI detections will be treated as experimental candidates and must be reviewed before any enforcement decision.
+- Predefined scenarios are **simulated demo events**, not AI detections.
+- Alcohol readings, GPS coordinates and ambulance movement are simulated.
+- No real ambulance service, emergency number, public traffic signal, eChallan or government system is connected.
+- This submission does not include physical hardware. ESP32, MPU6050, MQ-3, physical SOS/buzzer and GPS integration are deferred until after selection.
 
-Requirements: Python 3.11+.
+## Technology direction
 
-```bash
-cd backend
-python -m venv .venv
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Open http://127.0.0.1:8000/docs for interactive API documentation.
-
-```bash
-curl http://127.0.0.1:8000/healthz
-curl -X POST http://127.0.0.1:8000/api/v1/events \
-  -H "Content-Type: application/json" \
-  -d @../contracts/sample-crash-event.json
-curl http://127.0.0.1:8000/api/v1/events
-pytest -q
-```
-
-The starter uses local SQLite for development. It does not yet provide authentication, encryption, agency integration, production evidence storage or high-availability guarantees.
+- **Backend:** FastAPI + Python
+- **Frontend:** Vanilla HTML, CSS and JavaScript
+- **Database:** SQLite
+- **AI:** Lightweight local CPU models and OpenCV-based processing where feasible
+- **Target:** Windows 10, 4 GB RAM, Google Chrome
+- **Runtime:** Offline-first; no cloud API, remote map tiles, CDN or internet connection required for the demo
 
 ## Repository structure
 
 ```text
-road-rakshak/
-├── docs/                         # architecture, AI, hardware, roadmap, safety
-├── contracts/                    # common event schema and example
-├── backend/                      # FastAPI API and tests
-├── firmware/esp32-crash-node/    # embedded prototype notes
-├── dashboard/                    # frontend implementation plan
-├── docker-compose.yml
-└── .github/workflows/ci.yml
+road-rashak/
+├── backend/                  # FastAPI API, database and tests
+├── dashboard/                # Vanilla HTML/CSS/JS frontend
+├── contracts/                 # Shared event schema and sample payloads
+├── docs/                     # Architecture, safety and phased plan
+├── firmware/                 # Future hardware reference; not in this submission
+└── .github/workflows/        # CI checks
 ```
 
-## Non-negotiable safety rules
+See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
 
-- AI creates a **candidate**; authorised human review is required before enforcement.
+## Current backend quick start
+
+Requires Python 3.11 or later.
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Open the API documentation at http://127.0.0.1:8000/docs.
+
+Run the current backend tests:
+
+```powershell
+cd backend
+pytest -q
+```
+
+The app will use a local SQLite file by default. Set ROADRAKSHAK_DB_PATH to use a different path.
+
+## Safety, privacy and honest-demo rules
+
+- A model output is a candidate, not proof of a legal violation.
+- Low-confidence events must be marked for review.
 - Do not infer legal speed from uncalibrated pixel movement.
-- No public-signal wiring or green-light command from a DIY device.
-- No engine shutdown while a vehicle is moving.
-- MQ-3 is for bench demonstration only, not a legal breathalyser.
-- DMS and ADAS warnings must run locally; cloud loss must not disable them.
-- Retain identifiable video only with an approved purpose, access control and retention policy.
-- Label model outputs as uncertain and report results by camera, time, weather and road type.
+- Do not connect a DIY system to public traffic signals or issue green-light commands.
+- Do not dispatch real emergency services from the hackathon prototype.
+- MQ-3 is not a certified or legally reliable breathalyser.
+- Webcam processing must remain local and must not start until the user permits it.
+- Keep simulated data, model output and human-reviewed events distinguishable.
+- Clearly disclose limitations, false-positive risk and the non-certified nature of all prototype safety indicators.
 
-## First milestone
+## Development workflow
 
-Recorded CCTV clip → violation candidate → common event API → human-review dashboard. Then add phone pothole reports and an ESP32 bench SOS node. Keep eChallan, ERSS-112 and signal priority behind mock adapters until written authority approval.
+Work on feature/software-hackathon-mvp and keep main unchanged until the phase is reviewed. Complete and test one phase before moving to the next. The submission package will include the working prototype, GitHub source, English presentation and project report.
 
-## References
-
-- [India Driving Dataset — IIIT Hyderabad](https://idd.insaan.iiit.ac.in/)
-- [MHA Emergency Response Support System — 112](https://www.mha.gov.in/emergency-response-support-system-erss)
-- [MoRTH](https://morth.nic.in/)
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [PostgreSQL](https://www.postgresql.org/) / [PostGIS](https://postgis.net/)
-- [SUMO traffic simulation](https://sumo.dlr.de/docs/)
-- [MeitY](https://www.meity.gov.in/)
-
-**Project name:** Road Rakshak  
-**GitHub repository:** `anmol20prince30-lgtm/road-rashak`
+**Repository:** https://github.com/anmol20prince30-lgtm/road-rashak
