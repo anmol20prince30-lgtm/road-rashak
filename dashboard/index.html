@@ -227,6 +227,95 @@
         <div><span>03</span><strong data-i18n="moduleEmergency">Emergency Response</strong><small data-i18n="comingPhase6">Planned in Phase 6</small></div>
       </div>
     </div>
+
+    <div class="workspace-panel traffic-workbench" id="trafficWorkbench" hidden>
+      <div class="traffic-workbench-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="trafficModuleLabel">MODULE 01 · AI TRAFFIC MONITORING</span></div>
+          <h2 data-i18n="trafficWorkbenchTitle">Traffic intelligence workspace</h2>
+          <p data-i18n="trafficWorkbenchSub">Upload a clip, inspect candidate detections and send uncertain events to human review.</p>
+        </div>
+        <span class="traffic-offline-chip"><i></i><span data-i18n="localCpu">LOCAL CPU</span></span>
+      </div>
+
+      <div class="traffic-notice" id="trafficModelNotice">
+        <span class="notice-icon">ⓘ</span>
+        <div><strong id="trafficModelTitle" data-i18n="modelChecking">Checking local traffic model…</strong><p id="trafficModelMessage" data-i18n="modelCheckingSub">The app checks for an optional ONNX model. Without it, only moving regions can be estimated.</p></div>
+      </div>
+
+      <div class="traffic-grid">
+        <section class="traffic-column">
+          <div class="traffic-subpanel">
+            <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="videoInput">VIDEO INPUT</span><h3 data-i18n="uploadTrafficVideo">Upload traffic video</h3></div><span class="soft-chip" data-i18n="max40mb">MAX 40 MB</span></div>
+            <label class="upload-dropzone" for="trafficVideoInput" id="trafficDropzone">
+              <span class="upload-symbol">↑</span>
+              <strong data-i18n="chooseVideo">Choose a video file</strong>
+              <small data-i18n="supportedFormats">MP4, MOV, AVI, MKV or WebM</small>
+              <span class="button button-quiet button-small" data-i18n="browseFiles">Browse files</span>
+              <input type="file" id="trafficVideoInput" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,.mp4,.mov,.avi,.mkv,.webm" hidden>
+            </label>
+            <div class="sample-video-heading"><span data-i18n="orTrySamples">OR TRY AN INCLUDED SAMPLE</span><span data-i18n="syntheticOnly">SYNTHETIC ONLY</span></div>
+            <div class="sample-video-grid">
+              <button class="sample-video-button" type="button" data-sample-video="sample-lane.mp4">
+                <span class="sample-video-preview sample-lane-preview"><i></i><i></i><i></i></span>
+                <span><strong data-i18n="sampleLane">Lane traffic</strong><small>8 sec · 320 × 180</small></span><b>↗</b>
+              </button>
+              <button class="sample-video-button" type="button" data-sample-video="sample-intersection.mp4">
+                <span class="sample-video-preview sample-cross-preview"><i></i><i></i><i></i></span>
+                <span><strong data-i18n="sampleIntersection">Intersection</strong><small>8 sec · 320 × 180</small></span><b>↗</b>
+              </button>
+            </div>
+          </div>
+
+          <div class="traffic-subpanel">
+            <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="videoPreview">VIDEO PREVIEW</span><h3 data-i18n="selectedClip">Selected clip</h3></div><span class="soft-chip" id="trafficClipStatus" data-i18n="noClipSelected">NO CLIP SELECTED</span></div>
+            <video id="trafficVideoPlayer" class="traffic-video-player" controls playsinline preload="metadata"></video>
+            <div class="traffic-file-meta" id="trafficFileMeta" data-i18n="videoFileHint">Choose a sample or upload a local video to begin.</div>
+            <div class="traffic-processing-row">
+              <span id="trafficProcessingStatus" class="processing-status" data-i18n="waitingForVideo"><i></i> Waiting for video</span>
+              <button class="button button-primary button-small" id="processTrafficVideo" type="button" disabled><span data-i18n="analyseVideo">Analyse video</span> ↗</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="traffic-column">
+          <div class="traffic-subpanel">
+            <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="analysisSummary">ANALYSIS SUMMARY</span><h3 data-i18n="trafficMetrics">Traffic metrics</h3></div><span class="soft-chip" id="trafficModeChip">—</span></div>
+            <div class="traffic-metrics-grid">
+              <div class="traffic-metric"><small data-i18n="movingRegions">MOVING REGIONS</small><strong id="metricMovingObjects">—</strong><em data-i18n="sampledFrames">Across sampled frames</em></div>
+              <div class="traffic-metric"><small data-i18n="vehiclesIdentified">VEHICLES IDENTIFIED</small><strong id="metricVehicles">—</strong><em data-i18n="modelOnly">Model-based only</em></div>
+              <div class="traffic-metric"><small data-i18n="trafficDensity">TRAFFIC DENSITY</small><strong id="metricDensity">—</strong><em data-i18n="densityEstimate">Estimated indicator</em></div>
+              <div class="traffic-metric"><small data-i18n="sampledFramesLabel">FRAMES SAMPLED</small><strong id="metricFrames">—</strong><em data-i18n="cpuSampling">CPU-friendly sampling</em></div>
+            </div>
+            <p class="traffic-disclaimer" id="trafficDetectionDisclaimer" data-i18n="trafficDisclaimer">No semantic traffic model is installed. Motion fallback does not identify vehicles, helmets or riders.</p>
+          </div>
+
+          <div class="traffic-subpanel traffic-settings-panel">
+            <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="laneConfiguration">LANE CONFIGURATION</span><h3 data-i18n="processingSettings">Processing settings</h3></div></div>
+            <div class="traffic-settings-grid">
+              <label><span data-i18n="expectedDirection">Expected travel direction</span><select id="laneDirection"><option value="left_to_right">Left → Right</option><option value="right_to_left">Right → Left</option><option value="top_to_bottom">Top → Bottom</option><option value="bottom_to_top">Bottom → Top</option></select></label>
+              <label><span data-i18n="mediumThreshold">Medium density from</span><input id="densityMediumThreshold" type="number" min="1" max="100" value="3"></label>
+              <label><span data-i18n="highThreshold">High density from</span><input id="densityHighThreshold" type="number" min="2" max="150" value="7"></label>
+              <label><span data-i18n="frameInterval">Frame interval (ms)</span><input id="sampleInterval" type="number" min="250" max="3000" step="50" value="500"></label>
+            </div>
+            <button class="button button-quiet button-small" id="saveTrafficSettings" type="button" data-i18n="saveSettings">Save settings</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="traffic-subpanel candidate-panel">
+        <div class="traffic-subheading candidate-heading">
+          <div><span class="panel-kicker" data-i18n="humanReviewQueue">HUMAN REVIEW QUEUE</span><h3 data-i18n="candidateEvents">Candidate events</h3><p data-i18n="reviewHint">Review each candidate before treating it as a confirmed event.</p></div>
+          <div class="candidate-tools"><select id="candidateFilter" aria-label="Filter candidates"><option value="all">All events</option><option value="needs_review">Needs review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><button class="button button-quiet button-small" id="refreshTrafficCandidates" type="button" data-i18n="refresh">Refresh</button></div>
+        </div>
+        <div class="demo-scenario-row">
+          <div><strong data-i18n="demoScenario">Demo scenario fallback</strong><small data-i18n="demoScenarioSub">Creates a clearly labelled simulated event, never an AI detection.</small></div>
+          <select id="demoScenarioSelect"><option value="helmet_violation">Helmet violation</option><option value="triple_riding">Triple riding</option><option value="wrong_way">Wrong-side driving</option><option value="high_density">High traffic density</option></select>
+          <button class="button button-quiet button-small" id="addDemoScenario" type="button" data-i18n="addScenario">Add scenario</button>
+        </div>
+        <div id="trafficCandidates" class="traffic-candidates"><p class="empty-state" data-i18n="noTrafficCandidates">No candidates yet. Upload a clip or add a demo scenario.</p></div>
+      </div>
+    </div>
   </section>
 
   <footer class="site-footer section-wrap" id="siteFooter">
