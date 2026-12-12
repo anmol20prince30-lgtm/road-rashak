@@ -45,8 +45,7 @@ const translations = {
     chooseClipFirst:"Choose or upload a video first.", processingNow:"Processing video…", noClipSelectedStatus:"No clip selected", uploadBusy:"Uploading video…", densityLow:"Low", densityMedium:"Medium", densityHigh:"High", densityUnknown:"Unknown",
     noCandidatesFilter:"No events match this filter.", sourceDemo:"SIMULATED DEMO", sourceModel:"MODEL CANDIDATE", sourceMotion:"MOTION ESTIMATE", needsReview:"Needs review", approvedLabel:"Approved", rejectedLabel:"Rejected",
     unknownCount:"Not available", fileTooLarge:"Choose a video smaller than 40 MB.", videoPlaybackUnavailable:"Your browser could not preview this video. You can still analyse it.",
-    wrongWay:"Wrong-way movement", helmetViolation:"Helmet violation", tripleRiding:"Triple riding", highDensity:"High traffic density", confidenceLabel:"Confidence", approve:"Approve", reject:"Reject", noModelConfigured:"No semantic model configured."
-
+    wrongWay:"Wrong-way movement", helmetViolation:"Helmet violation", tripleRiding:"Triple riding", highDensity:"High traffic density", confidenceLabel:"Confidence", approve:"Approve", reject:"Reject", noModelConfigured:"No semantic model configured.",
     register:"Register", welcomeBack:"WELCOME BACK", loginTitle:"Sign in to your workspace", loginSub:"Choose your workspace role and continue.", username:"Username", password:"Password", workspaceRole:"Workspace role", continue:"Continue", phaseNote:"Secure local sign-in. Sessions expire after 12 hours.",
     createWorkspace:"CREATE YOUR WORKSPACE", registerTitle:"Join Road Rakshak", registerSub:"Create a local demo profile to get started.", fullName:"Full name", createAccount:"Create account", registerPhaseNote:"Driver accounts activate immediately. Police accounts require Owner Admin approval."
   },
@@ -96,8 +95,7 @@ const translations = {
     chooseClipFirst:"पहले वीडियो चुनें या अपलोड करें।", processingNow:"वीडियो प्रोसेस हो रहा है…", noClipSelectedStatus:"कोई क्लिप नहीं चुनी", uploadBusy:"वीडियो अपलोड हो रहा है…", densityLow:"कम", densityMedium:"मध्यम", densityHigh:"अधिक", densityUnknown:"अज्ञात",
     noCandidatesFilter:"इस फ़िल्टर से कोई घटना नहीं मिली।", sourceDemo:"सिम्युलेटेड डेमो", sourceModel:"मॉडल संकेत", sourceMotion:"मोशन अनुमान", needsReview:"समीक्षा आवश्यक", approvedLabel:"मंज़ूर", rejectedLabel:"अस्वीकृत",
     unknownCount:"उपलब्ध नहीं", fileTooLarge:"40 MB से छोटी वीडियो चुनें।", videoPlaybackUnavailable:"ब्राउज़र वीडियो प्रीव्यू नहीं चला सका। फिर भी विश्लेषण किया जा सकता है।",
-    wrongWay:"गलत दिशा में गति", helmetViolation:"हेलमेट उल्लंघन", tripleRiding:"ट्रिपल राइडिंग", highDensity:"अधिक ट्रैफिक घनत्व", confidenceLabel:"विश्वास स्तर", approve:"मंज़ूर करें", reject:"अस्वीकार करें", noModelConfigured:"कोई सेमांटिक मॉडल कॉन्फ़िगर नहीं है।"
-
+    wrongWay:"गलत दिशा में गति", helmetViolation:"हेलमेट उल्लंघन", tripleRiding:"ट्रिपल राइडिंग", highDensity:"अधिक ट्रैफिक घनत्व", confidenceLabel:"विश्वास स्तर", approve:"मंज़ूर करें", reject:"अस्वीकार करें", noModelConfigured:"कोई सेमांटिक मॉडल कॉन्फ़िगर नहीं है।",
     register:"रजिस्टर", welcomeBack:"वापस स्वागत है", loginTitle:"अपने वर्कस्पेस में लॉग इन करें", loginSub:"अपनी भूमिका चुनें और आगे बढ़ें।", username:"यूज़रनेम", password:"पासवर्ड", workspaceRole:"वर्कस्पेस भूमिका", continue:"आगे बढ़ें", phaseNote:"लोकल लॉगिन सुरक्षित है। सेशन 12 घंटे बाद समाप्त होगा।",
     createWorkspace:"अपना वर्कस्पेस बनाएँ", registerTitle:"Road Rakshak से जुड़ें", registerSub:"शुरू करने के लिए लोकल डेमो प्रोफ़ाइल बनाएँ।", fullName:"पूरा नाम", createAccount:"अकाउंट बनाएँ", registerPhaseNote:"Driver अकाउंट तुरंत सक्रिय होता है। Police अकाउंट के लिए Owner Admin की मंज़ूरी चाहिए।"
   }
