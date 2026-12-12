@@ -12,7 +12,7 @@
 - [ ] **Phase 2 — Browser verification:** open `dashboard/index.html` in Google Chrome on the target Windows 10 laptop and check desktop/mobile layout and language toggle.
 - [x] **Phase 3 — Authentication and database:** first-run single Owner Admin setup; PBKDF2-HMAC-SHA256 password hashing; random one-time demo Police/Driver credentials; 12-hour HttpOnly session cookies; Driver registration; Police pending approval; Owner Admin user management; server-side role checks; login/logout and session restore.
 - [x] **Phase 3 — Frontend integration:** login/register forms connected to FastAPI; first-run setup wizard; quick demo login within the current browser session; Owner Admin pending-Police approval workspace; root URL serves the local dashboard.
-- [x] **Phase 3 — Automated verification:** authentication, registration, approval, password hashing, session and root-dashboard tests pass in GitHub Actions through commit a74446c. A later validation-only commit is being checked.
+- [x] **Phase 3 — Automated verification:** authentication, registration, approval, password hashing, session and root-dashboard tests pass in GitHub Actions through commit a74446c. The latest backend CI run at commit 6d0b979 passed.
 - [ ] **Phase 2 — Browser verification:** still requires manual Google Chrome testing on the target Windows 10 laptop.
 - [ ] **Phase 4 onward:** not started.
 
