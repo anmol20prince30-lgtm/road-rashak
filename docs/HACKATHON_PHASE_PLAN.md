@@ -5,6 +5,15 @@
 **Target environment:** Windows 10, 4 GB RAM, Google Chrome, Python + VS Code  
 **Build mode:** Offline-first software prototype; no hardware purchase before selection.
 
+## Progress tracker — 12 December 2026
+
+- [x] **Phase 1 — Repository audit and foundation:** existing repository inspected; starter API, SQLite event store, tests and documentation preserved; a dedicated feature branch created; software-only scope recorded.
+- [x] **Phase 2 — UI/UX implementation:** responsive landing page, three module overview cards, Command Centre visual preview, English/Hindi toggle, mobile navigation, and login/register UI shell committed.
+- [ ] **Phase 2 — Browser verification:** open `dashboard/index.html` in Google Chrome on the target Windows 10 laptop and check desktop/mobile layout and language toggle.
+- [ ] **Phase 3 onward:** not started.
+
+The login/register forms in Phase 2 are visual previews only. Authentication and account creation are explicitly deferred to Phase 3. The dashboard preview contains illustrative sample values, not live telemetry.
+
 ## Scope lock
 
 The submission prototype has three modules:
