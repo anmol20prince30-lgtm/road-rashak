@@ -73,6 +73,7 @@ def initialise_auth_database() -> None:
         """)
         connection.execute("CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON auth_sessions(expires_at)")
         connection.execute("CREATE INDEX IF NOT EXISTS idx_users_role_status ON users(role,status)")
+        connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_single_owner_admin ON users(role) WHERE role='owner_admin'")
 
 
 def _now() -> datetime:
@@ -178,7 +179,7 @@ class OwnerAdminSetup(BaseModel):
     username: str = Field(min_length=3, max_length=32)
     password: str = Field(min_length=12, max_length=128)
 
-    @field_validator("full_name")
+    @field_validator("full_name", mode="before")
     @classmethod
     def clean_name(cls, value: str) -> str:
         return " ".join(value.split())
