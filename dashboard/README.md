@@ -1,39 +1,45 @@
 # Road Rakshak Dashboard
 
-The hackathon submission uses a lightweight **Vanilla HTML, CSS and JavaScript** dashboard served locally by the FastAPI backend.
+Phase 2 delivers a self-contained **Vanilla HTML, CSS and JavaScript** landing page and interface shell.
 
-## Design system
+## Preview locally
 
-- Dark Navy base, Red critical alerts, Amber warnings, Green normal status.
-- English is the default language; Hindi toggle is available.
-- Responsive Command Centre layout with separate module views.
-- Shield + AI + Road brand direction.
-- Google Chrome on Windows 10 is the primary target.
+1. Download or clone the repository.
+2. Open `dashboard/index.html` directly in Google Chrome.
+3. Use the top navigation to explore Platform, Modules and How it works.
+4. Use the language control to switch between English and Hindi.
+5. Use **Log in** or **Get started** to open the login/register UI preview.
 
-## Planned screens
+No Node.js, CDN, remote font, remote map tile or internet connection is required to preview this phase.
 
-- Landing page: project overview, modules, demo entry points.
-- Authentication: first-run Owner Admin setup, login and registration.
-- Command Centre: summary metrics, active alerts, recent events and module status.
-- AI Traffic Monitoring: upload/sample video, processing status, vehicle count, density, candidate violations and review queue.
-- Driver Safety: explicit camera start/stop, calibration, face visibility and prototype risk indicators.
-- Emergency Response: SOS, simulated crash countdown, fictional offline map and ambulance route.
-- Event History: filters, evidence snapshots, review state and export actions.
-- Admin Settings: users, thresholds, backup/restore, retention, privacy blur and demo reset.
+## What's included in Phase 2
 
-## Runtime rules
+- Dark Navy / Red / Amber visual system with Cyan highlights.
+- Shield + AI + Road inline SVG brand mark.
+- Responsive landing page and mobile navigation.
+- English default language and Hindi toggle.
+- Command Centre visual preview with explicitly labelled sample values.
+- Three module overview cards: Traffic Monitoring, Driver Safety and Emergency Response.
+- Workflow and safety-principles sections.
+- Login and registration dialog UI with role selectors.
 
-- The dashboard must work from localhost without external fonts, CDNs, map tiles or remote APIs.
-- The browser camera is requested only after the user starts Driver Monitoring.
-- All role permissions must also be enforced by the backend.
-- Simulated values and events must be labelled clearly.
-- Do not claim that a mock map, sensor value, breath reading or ambulance route is live.
+## Important current limitations
 
-## Folder direction
+- Login and registration forms are **UI previews only**. They do not authenticate, create accounts or save credentials. Secure authentication and first-run Owner Admin setup are Phase 3 work.
+- The Command Centre numbers and event rows are illustrative sample data, not live detections.
+- AI, webcam processing, event storage, reports and emergency workflows are not connected in this phase.
+- The language toggle translates the landing page and auth shell; later dashboard views will be added to the same translation system.
+
+## Design and runtime rules
+
+- Pure CSS, no Bootstrap, Tailwind, React or external font.
+- Local assets only.
+- Camera must not start from the landing page. Driver monitoring will request permission only after an explicit user action in a later phase.
+- Simulated values, demo events and AI candidates must remain clearly distinguished.
+- Google Chrome on Windows 10 is the primary presentation target.
+
+## Files
 
 - `dashboard/index.html`
-- `dashboard/assets/css/`
-- `dashboard/assets/js/`
-- `dashboard/assets/images/`
-
-The pages will be served by FastAPI; no React, TypeScript, Tailwind, Bootstrap or Node build step is required.
+- `dashboard/assets/css/styles.css`
+- `dashboard/assets/js/app.js`
