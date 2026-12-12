@@ -31,10 +31,9 @@ const translations = {
     registrationComplete:"Driver account created. You can now log in.", setupComplete:"Owner Admin created. Save the demo credentials shown here.",
     loginSuccess:"Signed in successfully.", logoutSuccess:"You have been logged out.", approvalSuccess:"Police account approved.",
     rejectSuccess:"Police registration rejected.", credentialsMissing:"Demo credentials are available only after first-run setup. Use your saved credentials to sign in.",
-    setupError:"Could not check local setup. Start Road Rakshak using the FastAPI launcher."
-
-    register:"Register", welcomeBack:"WELCOME BACK", loginTitle:"Sign in to your workspace", loginSub:"Choose your workspace role and continue.", username:"Username", password:"Password", workspaceRole:"Workspace role", continue:"Continue", phaseNote:"UI preview only. Secure sign-in will be connected in Phase 3.",
-    createWorkspace:"CREATE YOUR WORKSPACE", registerTitle:"Join Road Rakshak", registerSub:"Create a local demo profile to get started.", fullName:"Full name", createAccount:"Create account", registerPhaseNote:"Registration is a visual preview. Account creation will be connected in Phase 3."
+    setupError:"Could not check local setup. Start Road Rakshak using the FastAPI launcher.",
+    register:"Register", welcomeBack:"WELCOME BACK", loginTitle:"Sign in to your workspace", loginSub:"Choose your workspace role and continue.", username:"Username", password:"Password", workspaceRole:"Workspace role", continue:"Continue", phaseNote:"Secure local sign-in. Sessions expire after 12 hours.",
+    createWorkspace:"CREATE YOUR WORKSPACE", registerTitle:"Join Road Rakshak", registerSub:"Create a local demo profile to get started.", fullName:"Full name", createAccount:"Create account", registerPhaseNote:"Driver accounts activate immediately. Police accounts require Owner Admin approval."
   },
   hi: {
     navHome:"होम", navPlatform:"प्लेटफ़ॉर्म", navModules:"मॉड्यूल", navHow:"कैसे काम करता है", login:"लॉग इन", getStarted:"शुरू करें",
@@ -68,10 +67,9 @@ const translations = {
     registrationComplete:"Driver अकाउंट बन गया। अब लॉगिन कर सकते हैं।", setupComplete:"Owner Admin बन गया। नीचे दिखाए गए डेमो क्रेडेंशियल सुरक्षित सेव करें।",
     loginSuccess:"सफलतापूर्वक लॉगिन हो गया।", logoutSuccess:"आप लॉग आउट हो गए हैं।", approvalSuccess:"Police अकाउंट मंज़ूर हो गया।",
     rejectSuccess:"Police रजिस्ट्रेशन अस्वीकार हो गई।", credentialsMissing:"डेमो क्रेडेंशियल पहली बार सेटअप के बाद ही मिलते हैं। सेव किए गए क्रेडेंशियल से लॉगिन करें।",
-    setupError:"लोकल सेटअप जाँच नहीं हो सकी। FastAPI launcher से Road Rakshak शुरू करें।"
-
-    register:"रजिस्टर", welcomeBack:"वापस स्वागत है", loginTitle:"अपने वर्कस्पेस में लॉग इन करें", loginSub:"अपनी भूमिका चुनें और आगे बढ़ें।", username:"यूज़रनेम", password:"पासवर्ड", workspaceRole:"वर्कस्पेस भूमिका", continue:"आगे बढ़ें", phaseNote:"यह केवल UI प्रीव्यू है। सुरक्षित लॉगिन Phase 3 में जोड़ा जाएगा।",
-    createWorkspace:"अपना वर्कस्पेस बनाएँ", registerTitle:"Road Rakshak से जुड़ें", registerSub:"शुरू करने के लिए लोकल डेमो प्रोफ़ाइल बनाएँ।", fullName:"पूरा नाम", createAccount:"अकाउंट बनाएँ", registerPhaseNote:"यह रजिस्ट्रेशन का विज़ुअल प्रीव्यू है। अकाउंट निर्माण Phase 3 में जोड़ा जाएगा।"
+    setupError:"लोकल सेटअप जाँच नहीं हो सकी। FastAPI launcher से Road Rakshak शुरू करें।",
+    register:"रजिस्टर", welcomeBack:"वापस स्वागत है", loginTitle:"अपने वर्कस्पेस में लॉग इन करें", loginSub:"अपनी भूमिका चुनें और आगे बढ़ें।", username:"यूज़रनेम", password:"पासवर्ड", workspaceRole:"वर्कस्पेस भूमिका", continue:"आगे बढ़ें", phaseNote:"लोकल लॉगिन सुरक्षित है। सेशन 12 घंटे बाद समाप्त होगा।",
+    createWorkspace:"अपना वर्कस्पेस बनाएँ", registerTitle:"Road Rakshak से जुड़ें", registerSub:"शुरू करने के लिए लोकल डेमो प्रोफ़ाइल बनाएँ।", fullName:"पूरा नाम", createAccount:"अकाउंट बनाएँ", registerPhaseNote:"Driver अकाउंट तुरंत सक्रिय होता है। Police अकाउंट के लिए Owner Admin की मंज़ूरी चाहिए।"
   }
 };
 
