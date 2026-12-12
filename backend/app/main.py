@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import initialise_auth_database, router as auth_router
+from .traffic import initialise_traffic_database, router as traffic_router
 
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / "data" / "road_rakshak.db"
@@ -113,6 +114,7 @@ class RoadEvent(BaseModel):
 async def lifespan(_: FastAPI):
     initialise_database()
     initialise_auth_database()
+    initialise_traffic_database()
     yield
 
 
@@ -127,6 +129,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(traffic_router)
 
 
 @app.get("/healthz")
