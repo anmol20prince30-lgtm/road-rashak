@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "event_id": "8e1c9a20-1f01-4b7b-a70a-6b5f240ea100",
+  "event_type": "crash.candidate",
+  "module": "vehicle_sos",
+  "device_id": "demo-esp32-001",
+  "tenant_id": "demo-pilot",
+  "observed_at": "2026-12-12T14:00:00Z",
+  "sequence": 1042,
+  "location": {
+    "lat": 25.0,
+    "lon": 82.0,
+    "accuracy_m": 8.0,
+    "heading_deg": 142.0,
+    "speed_kph": 38.0
+  },
+  "confidence": 0.91,
+  "severity": "high",
+  "model": {"name": "crash-fusion-demo", "version": "0.1.0"},
+  "evidence": [],
+  "offline_generated": true,
+  "payload": {
+    "impact_g": 4.2,
+    "rollover_candidate": false,
+    "cancelled": false,
+    "test_event": true
+  },
+  "integrity": null
+}
