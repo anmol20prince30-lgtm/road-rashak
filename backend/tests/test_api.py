@@ -237,3 +237,135 @@ def test_dashboard_root_serves_landing_page():
     assert response.status_code == 200
     assert "ROAD RAKSHAK" in response.text
     assert 'id="languageToggle"' in response.text
+
+
+
+def _create_owner_session(client):
+    return client.post(
+        "/api/v1/auth/setup-owner-admin",
+        json={
+            "full_name": "Traffic Test Admin",
+            "username": "traffic.owner",
+            "password": "TrafficOwnerPassword!2026",
+        },
+    )
+
+
+def test_traffic_sample_video_upload_process_and_review(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "traffic.db"))
+    monkeypatch.setenv("ROADRAKSHAK_TRAFFIC_UPLOAD_DIR", str(tmp_path / "uploads"))
+    sample_path = Path(__file__).resolve().parents[2] / "dashboard" / "assets" / "samples" / "sample-lane.mp4"
+
+    with TestClient(app) as client:
+        setup = _create_owner_session(client)
+        assert setup.status_code == 201
+
+        model_status = client.get("/api/v1/traffic/model-status")
+        assert model_status.status_code == 200
+        assert model_status.json()["mode"] in {"opencv_motion_fallback", "onnx_cpu"}
+
+        upload = client.post(
+            "/api/v1/traffic/videos",
+            files={"file": ("sample-lane.mp4", sample_path.read_bytes(), "video/mp4")},
+        )
+        assert upload.status_code == 201
+        job_id = upload.json()["job_id"]
+        assert upload.json()["status"] == "uploaded"
+
+        preview = client.get(f"/api/v1/traffic/videos/{job_id}/file")
+        assert preview.status_code == 200
+        assert preview.headers["content-type"].startswith("video/")
+
+        started = client.post(f"/api/v1/traffic/videos/{job_id}/process")
+        assert started.status_code == 202
+
+        job = client.get(f"/api/v1/traffic/videos/{job_id}")
+        assert job.status_code == 200
+        assert job.json()["status"] == "completed"
+        assert job.json()["summary"]["sampled_frames"] > 0
+        assert job.json()["model_mode"] in {"opencv_motion_fallback", "onnx_cpu"}
+
+        saved_settings = client.put(
+            "/api/v1/traffic/settings",
+            json={
+                "lane_direction": "right_to_left",
+                "density_medium_threshold": 4,
+                "density_high_threshold": 8,
+                "min_motion_area": 500,
+                "sample_interval_ms": 750,
+            },
+        )
+        assert saved_settings.status_code == 200
+        assert client.get("/api/v1/traffic/settings").json()["lane_direction"] == "right_to_left"
+
+        scenario = client.post(
+            "/api/v1/traffic/demo-scenarios",
+            json={"scenario": "helmet_violation"},
+        )
+        assert scenario.status_code == 201
+        candidate = scenario.json()["candidate"]
+        assert candidate["source"] == "simulated_demo_scenario"
+        assert "simulated demo" in candidate["label"].lower()
+        assert candidate["status"] == "needs_review"
+
+        reviewed = client.post(
+            f"/api/v1/traffic/candidates/{candidate['candidate_id']}/review",
+            json={"status": "approved", "notes": "Reviewed in automated test"},
+        )
+        assert reviewed.status_code == 200
+        assert reviewed.json()["candidate"]["status"] == "approved"
+
+
+def test_driver_role_cannot_access_traffic_monitoring(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "traffic-role.db"))
+    with TestClient(app) as client:
+        setup = _create_owner_session(client)
+        assert setup.status_code == 201
+
+        registered = client.post(
+            "/api/v1/auth/register",
+            json={
+                "full_name": "Traffic Test Driver",
+                "username": "traffic.driver",
+                "password": "TrafficDriverPassword!2026",
+                "role": "driver",
+            },
+        )
+        assert registered.status_code == 201
+        client.post("/api/v1/auth/logout")
+
+        login = client.post(
+            "/api/v1/auth/login",
+            json={
+                "username": "traffic.driver",
+                "password": "TrafficDriverPassword!2026",
+                "role": "driver",
+            },
+        )
+        assert login.status_code == 200
+        blocked = client.get("/api/v1/traffic/model-status")
+        assert blocked.status_code == 403
+
+
+def test_traffic_upload_rejects_unsupported_file_type(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "traffic-type.db"))
+    monkeypatch.setenv("ROADRAKSHAK_TRAFFIC_UPLOAD_DIR", str(tmp_path / "uploads"))
+    with TestClient(app) as client:
+        setup = _create_owner_session(client)
+        assert setup.status_code == 201
+        response = client.post(
+            "/api/v1/traffic/videos",
+            files={"file": ("notes.txt", b"not a video", "text/plain")},
+        )
+    assert response.status_code == 415
+
+
+def test_traffic_density_thresholds():
+    from app.traffic import _density_level
+
+    settings = {"density_medium_threshold": 3, "density_high_threshold": 7}
+    assert _density_level(1, settings) == "low"
+    assert _density_level(4, settings) == "medium"
+    assert _density_level(7, settings) == "high"
