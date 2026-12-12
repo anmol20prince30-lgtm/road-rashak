@@ -1,0 +1,60 @@
+# Road Rakshak — Hackathon Software MVP Plan
+
+**Tagline:** Detect. Protect. Respond.  
+**Submission deadline:** 20 December 2026  
+**Target environment:** Windows 10, 4 GB RAM, Google Chrome, Python + VS Code  
+**Build mode:** Offline-first software prototype; no hardware purchase before selection.
+
+## Scope lock
+
+The submission prototype has three modules:
+
+1. **AI Traffic Monitoring** — recorded video upload and sample clips; vehicle detection/counting; experimental helmet, triple-riding and wrong-side candidates; configurable traffic-density thresholds; human review for uncertain detections.
+2. **Driver Safety** — manually controlled webcam monitoring; face visibility/calibration; prototype-level eye-closure, yawning, head-nod and distraction indicators; three-level visual/sound alerts.
+3. **Emergency Response** — manual SOS; simulated impact values; 10-second cancellation window for automatic crash simulation; fictional offline map; simulated ambulance route; Police dispatch/cancel/resolve controls.
+
+Alcohol detection is **simulation-only** for this submission. GPS coordinates and ambulance movement are simulated. No real emergency service, public traffic signal, eChallan, or government system is connected.
+
+## Phase plan
+
+| Phase | Target window | Work | Exit criteria |
+|---|---|---|---|
+| 1. Repository audit and foundation | 12 Dec | Inspect current repository, preserve documentation, confirm stack and branch strategy, publish this plan. | Clean feature branch and agreed application structure. |
+| 2. UI shell and landing page | 13 Dec | Dark Navy / Red / Amber theme; shield-road-AI visual identity; landing, login, registration, responsive navigation; English default and Hindi toggle. | All screens navigate; no dead buttons; Chrome layout checked. |
+| 3. Authentication and data foundation | 14 Dec | First-run Owner Admin setup; password hashing; Police/Driver demo accounts; Driver registration; Police approval; role checks; SQLite schema and event history. | Login, logout, role restrictions and persistent data pass tests. |
+| 4. Traffic Monitoring MVP | 15–16 Dec | Video upload/sample selector; video playback; lightweight CPU vehicle detection path; counting and density; lane-direction setup; candidate/review workflow; honest demo fallback. | At least one repeatable traffic-video demonstration; mock/demo events clearly labelled. |
+| 5. Driver Safety MVP | 16–17 Dec | Camera permission and manual start/stop; face visibility; calibration guidance; drowsiness/distraction indicators; alert acknowledgement and event snapshots. | Webcam test runs on target laptop; face-loss pauses monitoring; limits displayed. |
+| 6. Emergency Response MVP | 17 Dec | Manual SOS; simulated impact trigger; 10-second cancel countdown; fictional map; ambulance-route animation; Police controls and event logging. | Complete offline emergency scenario works end-to-end. |
+| 7. Integration and admin tools | 18 Dec | Command Centre summaries; CSV/PDF export; demo-data-only reset with password confirmation; backup/restore; daily backup rotation; snapshot retention and optional blur setting. | Main workflows integrate and records persist. |
+| 8. QA and submission | 19–20 Dec | Offline run; 4 GB RAM performance checks; launcher; clean install notes; regression tests; screenshots; English PPT and report; final GitHub README. | Submission package runs from a fresh setup and limitations are disclosed. |
+
+## Priority rules
+
+**Must work for the submission:** app launch, role-based demo login, SQLite event records, clear Demo Mode labels, traffic-video playback and repeatable demo events, webcam start/stop, simulated alcohol/crash flows, Police emergency controls, and a polished Command Centre.
+
+**Attempt as real local AI where feasible:** lightweight vehicle/person detection and webcam face/eye/mouth indicators. Treat results as experimental candidates, not enforcement decisions.
+
+**Fallback:** predefined demo scenarios may be used when a model is unavailable or too slow. Demo events must be visibly labelled as simulated; they must never be presented as model detections.
+
+**Deferred until selection:** ESP32, MPU6050, MQ-3, physical buzzer/LED/SOS button, physical GPS and hardware communications.
+
+## Technical structure
+
+- `backend/`: FastAPI application, SQLite access, authentication, APIs and tests.
+- `dashboard/`: Vanilla HTML, CSS and JavaScript served locally by FastAPI.
+- `contracts/`: shared event schemas and sample payloads.
+- `docs/`: architecture, safety, hardware roadmap and submission plan.
+- `firmware/`: future hardware reference only; not part of the software-only demo.
+
+No React, Tailwind, Bootstrap, Docker requirement, cloud API or internet dependency at runtime.
+
+## Development rules
+
+1. Work on `feature/software-hackathon-mvp`; keep `main` unchanged until the work is reviewed.
+2. Complete and test one phase before calling it done.
+3. Keep dependencies lean for 4 GB RAM and Windows 10.
+4. Store passwords as secure hashes; never commit credentials or secrets.
+5. Protect role boundaries on the server, not only in the browser.
+6. Keep camera processing local; camera is off until the user starts it.
+7. Keep real detections, uncertain candidates and simulated events distinct.
+8. Make no claim that this prototype is a certified breathalyser, medical device, traffic-enforcement system or real emergency-dispatch service.
