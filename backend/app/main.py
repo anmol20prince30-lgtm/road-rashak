@@ -10,6 +10,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import initialise_auth_database, router as auth_router
@@ -198,3 +199,8 @@ def get_event(event_id: UUID) -> dict[str, Any]:
     if row is None:
         raise HTTPException(status_code=404, detail="Event not found")
     return json.loads(row["event_json"])
+
+# Serve the self-contained frontend from the same local origin as the API.
+DASHBOARD_DIR = Path(__file__).resolve().parents[2] / "dashboard"
+if DASHBOARD_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(DASHBOARD_DIR), html=True), name="dashboard")
