@@ -46,7 +46,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="publicMain">
     <section class="hero section-wrap" id="home">
       <div class="hero-copy">
         <div class="eyebrow"><span class="status-pulse"></span><span data-i18n="heroEyebrow">OFFLINE-FIRST ROAD SAFETY PLATFORM</span></div>
@@ -200,7 +200,36 @@
     </section>
   </main>
 
-  <footer class="site-footer section-wrap">
+
+  <section class="workspace section-wrap" id="workspacePage" hidden>
+    <div class="workspace-heading">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="secureWorkspace">SECURE LOCAL WORKSPACE</span></div>
+        <h1 id="workspaceTitle">Workspace</h1>
+        <p id="workspaceWelcome">You are signed in.</p>
+      </div>
+      <button class="button button-quiet" id="logoutButton" type="button" data-i18n="logout">Log out</button>
+    </div>
+    <div class="workspace-role-banner">
+      <span class="workspace-role-icon">✓</span>
+      <div><strong id="workspaceRoleName">Role</strong><small data-i18n="phase3Notice">Phase 3 authentication is active. Operational modules will be enabled in later phases.</small></div>
+    </div>
+    <div class="workspace-panel" id="workspaceAdminPanel" hidden>
+      <div class="workspace-panel-heading"><div><span class="eyebrow-line"></span><h2 data-i18n="userManagement">User management</h2><p data-i18n="userManagementSub">Approve or reject new Traffic Police registrations.</p></div><button class="button button-quiet button-small" id="refreshUsers" type="button" data-i18n="refresh">Refresh</button></div>
+      <div id="usersList" class="users-list"><p class="empty-state" data-i18n="loadingUsers">Loading users…</p></div>
+    </div>
+    <div class="workspace-panel" id="workspaceRolePanel">
+      <h2 data-i18n="workspaceReady">Your workspace is ready</h2>
+      <p data-i18n="workspaceReadySub">Your account is authenticated. This role-specific dashboard will grow as the next Road Rakshak phases are completed.</p>
+      <div class="workspace-coming-grid">
+        <div><span>01</span><strong data-i18n="moduleTraffic">AI Traffic Monitoring</strong><small data-i18n="comingPhase4">Planned in Phase 4</small></div>
+        <div><span>02</span><strong data-i18n="moduleDriver">Driver Safety</strong><small data-i18n="comingPhase5">Planned in Phase 5</small></div>
+        <div><span>03</span><strong data-i18n="moduleEmergency">Emergency Response</strong><small data-i18n="comingPhase6">Planned in Phase 6</small></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer section-wrap" id="siteFooter">
     <a class="brand footer-brand" href="#home">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="shield" d="M24 3.8 40 9.7v12.1c0 10.2-6.4 17.7-16 22.4C14.4 39.5 8 32 8 21.8V9.7L24 3.8Z"/><path class="road-line" d="M24 13.5v5.3m0 5.2v4.8m0 5v2.7"/><path class="circuit" d="M13.4 20.8h5.1l2.2 2.2m14-2.2h-5.1l-2.2 2.2"/><circle cx="13.4" cy="20.8" r="1.8"/><circle cx="34.6" cy="20.8" r="1.8"/></svg></span>
       <span class="brand-copy"><strong>ROAD <b>RAKSHAK</b></strong><small>DETECT. PROTECT. RESPOND.</small></span>
@@ -214,26 +243,44 @@
       <button class="dialog-close" id="closeAuth" type="button" aria-label="Close dialog">×</button>
       <div class="dialog-brand"><span class="brand-mark"><svg viewBox="0 0 48 48"><path class="shield" d="M24 3.8 40 9.7v12.1c0 10.2-6.4 17.7-16 22.4C14.4 39.5 8 32 8 21.8V9.7L24 3.8Z"/><path class="road-line" d="M24 13.5v5.3m0 5.2v4.8m0 5v2.7"/><path class="circuit" d="M13.4 20.8h5.1l2.2 2.2m14-2.2h-5.1l-2.2 2.2"/><circle cx="13.4" cy="20.8" r="1.8"/><circle cx="34.6" cy="20.8" r="1.8"/></svg></span><span>ROAD <b>RAKSHAK</b></span></div>
       <div class="dialog-tabs"><button class="dialog-tab active" type="button" data-auth-tab="login" data-i18n="login">Log in</button><button class="dialog-tab" type="button" data-auth-tab="register" data-i18n="register">Register</button></div>
+      <form id="setupForm" class="auth-form" hidden>
+        <div class="dialog-heading"><span class="eyebrow-line"></span><span data-i18n="firstRunSetup">FIRST-RUN SETUP</span></div>
+        <h2 id="authTitle" data-i18n="createOwnerAdmin">Create Owner Admin</h2>
+        <p data-i18n="ownerSetupSub">Set up the master account. This can only be done once.</p>
+        <label><span data-i18n="fullName">Full name</span><input name="full_name" autocomplete="name" required minlength="2" maxlength="80></label>
+        <label><span data-i18n="username">Username</span><input name="username" autocomplete="username" required minlength="3" maxlength="32"></label>
+        <label><span data-i18n="password">Password</span><input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+        <p class="form-note" data-i18n="passwordHint">Use at least 12 characters. Passwords are stored as secure hashes.</p>
+        <button class="button button-primary button-full" type="submit" data-i18n="createOwner">Create Owner Admin</button>
+      </form>
+      <div class="demo-credentials" id="demoCredentialsPanel" hidden>
+        <div class="dialog-heading"><span class="eyebrow-line"></span><span data-i18n="saveDemoCredentials">SAVE DEMO CREDENTIALS</span></div>
+        <h3 data-i18n="demoCreatedTitle">Demo accounts created</h3>
+        <p data-i18n="demoCreatedSub">These generated passwords are shown only once. Save them securely now.</p>
+        <div id="demoCredentialsList"></div>
+        <button class="button button-primary button-full" id="continueAfterSetup" type="button" data-i18n="continueToWorkspace">Continue to workspace</button>
+      </div>
       <form id="loginForm" class="auth-form">
         <div class="dialog-heading"><span class="eyebrow-line"></span><span data-i18n="welcomeBack">WELCOME BACK</span></div>
         <h2 id="authTitle" data-i18n="loginTitle">Sign in to your workspace</h2>
         <p data-i18n="loginSub">Choose your workspace role and continue.</p>
         <label><span data-i18n="username">Username</span><input name="username" autocomplete="username" placeholder="Enter your username" required></label>
         <label><span data-i18n="password">Password</span><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
-        <label><span data-i18n="workspaceRole">Workspace role</span><select name="role"><option value="police">Traffic Police</option><option value="driver">Driver</option><option value="admin">Owner Admin</option></select></label>
+        <label><span data-i18n="workspaceRole">Workspace role</span><select name="role"><option value="traffic_police">Traffic Police</option><option value="driver">Driver</option><option value="owner_admin">Owner Admin</option></select></label>
+        <div class="quick-demo"><span data-i18n="quickDemo">QUICK DEMO LOGIN</span><div><button type="button" id="quickPolice" class="quick-demo-button">Police demo ↗</button><button type="button" id="quickDriver" class="quick-demo-button">Driver demo ↗</button></div></div>
         <button class="button button-primary button-full" type="submit" data-i18n="continue">Continue <span aria-hidden="true">→</span></button>
-        <p class="form-note" data-i18n="phaseNote">UI preview only. Secure sign-in will be connected in Phase 3.</p>
+        <p class="form-note" data-i18n="phaseNote">Secure local sign-in. Sessions expire after 12 hours.</p>
       </form>
       <form id="registerForm" class="auth-form" hidden>
         <div class="dialog-heading"><span class="eyebrow-line"></span><span data-i18n="createWorkspace">CREATE YOUR WORKSPACE</span></div>
         <h2 data-i18n="registerTitle">Join Road Rakshak</h2>
         <p data-i18n="registerSub">Create a local demo profile to get started.</p>
-        <label><span data-i18n="fullName">Full name</span><input name="name" autocomplete="name" placeholder="Enter your full name" required></label>
+        <label><span data-i18n="fullName">Full name</span><input name="full_name" autocomplete="name" placeholder="Enter your full name" required></label>
         <label><span data-i18n="username">Username</span><input name="username" autocomplete="username" placeholder="Choose a username" required></label>
         <label><span data-i18n="password">Password</span><input name="password" type="password" autocomplete="new-password" placeholder="Create a password" required></label>
-        <label><span data-i18n="workspaceRole">Workspace role</span><select name="role"><option value="driver">Driver</option><option value="police">Traffic Police (approval required)</option></select></label>
+        <label><span data-i18n="workspaceRole">Workspace role</span><select name="role"><option value="driver">Driver</option><option value="traffic_police">Traffic Police (approval required)</option></select></label>
         <button class="button button-primary button-full" type="submit" data-i18n="createAccount">Create account <span aria-hidden="true">→</span></button>
-        <p class="form-note" data-i18n="registerPhaseNote">Registration is a visual preview. Account creation will be connected in Phase 3.</p>
+        <p class="form-note" data-i18n="registerPhaseNote">Driver accounts activate immediately. Police accounts require Owner Admin approval.</p>
       </form>
     </div>
   </dialog>
