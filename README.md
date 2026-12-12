@@ -4,14 +4,15 @@
 
 Road Rakshak is a software-first road-safety prototype being prepared for a hackathon submission on **20 December 2026**. The submission build is scoped to three connected modules: AI Traffic Monitoring, Driver Safety and Emergency Response.
 
-> **Current status:** Phase-wise development is in progress. The repository currently contains a FastAPI event-ingestion starter, SQLite event storage, API tests and project documentation. The landing page and Phase 3 local authentication flow are implemented. AI monitoring and operational module workflows are still in development. Do not present planned features as completed functionality.
+> **Current status:** Phase-wise development is in progress. The repository currently contains a FastAPI event-ingestion starter, SQLite event storage, API tests and project documentation. The landing page, Phase 3 local authentication and Phase 4 Traffic Monitoring core workflow are implemented. Driver Safety and Emergency Response are still in development. Do not present planned features as completed functionality.
 
 ## Hackathon scope
 
 ### 1. AI Traffic Monitoring
 - Recorded traffic video upload and preloaded sample videos.
-- Lightweight CPU-based vehicle/person detection and vehicle counting where feasible.
-- Experimental helmet, triple-riding and wrong-side candidate detection.
+- Local video upload/playback and CPU-based OpenCV frame sampling.
+- Optional ONNX object-model inference; without model weights the app estimates moving regions only.
+- Wrong-way candidates require a semantic vehicle model; helmet and triple-riding need specialist classes.
 - Low/medium/high traffic-density indicators with configurable thresholds.
 - Uncertain candidates go to a human-review queue.
 
@@ -31,8 +32,10 @@ Road Rakshak is a software-first road-safety prototype being prepared for a hack
 ## What is real and what is simulated
 
 - The existing event API and SQLite persistence are implemented as a starter.
+- Phase 4 adds authenticated traffic-video upload (40 MB limit), two synthetic offline sample clips, OpenCV CPU processing, configurable lane direction/density settings, candidate review and clearly labelled demo scenarios.
 - Phase 3 adds first-run Owner Admin setup, PBKDF2 password hashing, random one-time demo credentials, database-backed sessions, driver registration, Police approval and role-protected user management.
 - AI detections will be treated as experimental candidates and must be reviewed before any enforcement decision.
+- No semantic ONNX traffic model is bundled by default. See [optional model setup](models/README.md); never interpret the default motion fallback as vehicle or violation detection.
 - Predefined scenarios are **simulated demo events**, not AI detections.
 - Alcohol readings, GPS coordinates and ambulance movement are simulated.
 - No real ambulance service, emergency number, public traffic signal, eChallan or government system is connected.
