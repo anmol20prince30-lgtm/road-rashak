@@ -12,6 +12,8 @@ from uuid import UUID
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from .auth import initialise_auth_database, router as auth_router
+
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / "data" / "road_rakshak.db"
 
@@ -109,6 +111,7 @@ class RoadEvent(BaseModel):
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialise_database()
+    initialise_auth_database()
     yield
 
 
@@ -121,6 +124,8 @@ app = FastAPI(
     ),
     lifespan=lifespan,
 )
+
+app.include_router(auth_router)
 
 
 @app.get("/healthz")
