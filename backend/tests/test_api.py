@@ -277,6 +277,7 @@ def test_traffic_sample_video_upload_process_and_review(tmp_path, monkeypatch):
         preview = client.get(f"/api/v1/traffic/videos/{job_id}/file")
         assert preview.status_code == 200
         assert preview.headers["content-type"].startswith("video/")
+        assert preview.headers["content-disposition"].startswith("inline;")
 
         started = client.post(f"/api/v1/traffic/videos/{job_id}/process")
         assert started.status_code == 202
