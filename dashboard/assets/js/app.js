@@ -68,7 +68,7 @@ const translations = {
     monitoring:"Monitoring", faceMissing:"Face not visible", eyesVisible:"Visible", eyesMissing:"Not detected", attentionNormal:"Centred", attentionShift:"Possible shift",
     eventAcknowledged:"Event acknowledged.", alcoholDemoAdded:"Simulated alcohol-status event added.", cameraStoppedToast:"Camera stopped and local session ended.", acknowledgedLabel:"Acknowledged",
     driverEventFaceMissing:"Face not visible — monitoring paused.", driverEventEyesMissing:"Eye regions not visible — possible cue, not a diagnosis.",
-    driverEventAttentionShift:"Face position shifted from calibration centre — possible attention cue.", driverEventAlcohol:"Alcohol status — simulated demo.",
+    driverEventAttentionShift:"Face position shifted from calibration centre — possible attention cue.", driverEventAlcohol:"Alcohol status — simulated demo.", alcoholLevel_clear:"clear", alcoholLevel_warning:"warning", alcoholLevel_critical:"critical",
     driverCueMultipleFaces:"Multiple faces or no single face detected. Monitoring cues are paused.",
     driverCueEyesMissing:"Eyes are not being detected. Take a safe break and verify the camera view.",
     driverCueAttentionShift:"Face position shifted from calibration. This is only a rough attention cue.",
@@ -84,7 +84,7 @@ const translations = {
     impactConfirmation:"Impact confirmation pending", countdownRemaining:"seconds remaining to cancel this simulated alert.", cancelAlert:"Cancel alert",
     fictionalOfflineMap:"FICTIONAL OFFLINE MAP", mapWaiting:"WAITING FOR ALERT", mapDisclaimer:"Illustrative zones and route only. Distances and ETAs are demo values, not navigation data.",
     responseDetails:"RESPONSE DETAILS", ambulanceRoute:"Ambulance route", demoRoute:"DEMO ROUTE", incidentZone:"INCIDENT ZONE", destination:"DESTINATION", routeDistance:"DISTANCE", estimatedTime:"EST. TIME",
-    routeIdle:"No simulated ambulance has been dispatched.", routeDispatched:"Simulated ambulance is moving on the fictional route.", routeNotDispatched:"Dispatch a confirmed alert to animate the demo route.",
+    routeIdle:"No simulated ambulance has been dispatched.", routeDispatched:"Simulated ambulance is moving on the fictional route.", routeNotDispatched:"Dispatch a confirmed alert to animate the demo route.", routeClosed:"This alert is closed. No simulated route is active.", alertAlreadyActive:"This alert is already active. No second alert was created.", emergencyConnectionLost:"Connection lost. The alert list may be out of date.",
     policeResponseQueue:"POLICE RESPONSE QUEUE", emergencyAlerts:"Emergency alerts", noEmergencyAlerts:"No demo alerts have been raised.",
     alertCreated:"Demo alert created.", impactCreated:"Simulated impact created. You have 10 seconds to cancel.", emergencyCancelled:"Demo alert cancelled.", ambulanceDispatched:"Simulated ambulance dispatched.", alertResolved:"Demo alert marked resolved.",
     awaitingConfirm:"Awaiting confirmation", openStatus:"Open", dispatchedStatus:"Dispatched", resolvedStatus:"Resolved", cancelledStatus:"Cancelled", manualSosSource:"MANUAL SOS", impactSource:"SIMULATED IMPACT",
@@ -118,7 +118,7 @@ const translations = {
     adminDangerZone:"DANGER ZONE", adminResetTitle:"Reset demo data",
     adminResetNote:"Deletes traffic jobs/candidates, Driver Safety events/sessions, Emergency alerts/actions, event API records and uploaded traffic clips. User accounts, login sessions and settings remain. A backup is created first.",
     resetDemoData:"Reset demo data", adminNotLoaded:"Command Centre not refreshed yet.", adminRefreshSuccess:"Command Centre refreshed.",
-    adminBackupCreated:"Backup created successfully.", adminSettingsSaved:"Admin settings saved and retention applied.", adminMaintenanceDone:"Backup created and retention applied.",
+    adminBackupCreated:"Backup created successfully.", adminNotRestorable:"Too large to restore from this screen", adminSettingsSaved:"Admin settings saved and retention applied.", adminMaintenanceDone:"Backup created and retention applied.",
     adminCsvFailed:"Could not download CSV report.", adminPrintBlocked:"Allow pop-ups to open the printable report.", adminRestoreSuccess:"Backup restored and Owner Admin session renewed.",
     adminResetSuccess:"Demo data cleared. Accounts and settings were preserved.", adminConfirmPassword:"Enter your current Owner Admin password first.",
     adminNoActivity:"No recent module activity.", adminNoBackups:"No local backups found.", adminDownload:"Download"
@@ -192,7 +192,7 @@ const translations = {
     monitoring:"मॉनिटरिंग", faceMissing:"चेहरा नहीं दिख रहा", eyesVisible:"दिख रही हैं", eyesMissing:"पहचान नहीं हुई", attentionNormal:"बीच में", attentionShift:"संभावित बदलाव",
     eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।",
     driverEventFaceMissing:"चेहरा नहीं दिखा — मॉनिटरिंग रोक दी गई।", driverEventEyesMissing:"आँखों का क्षेत्र नहीं दिखा — यह संकेत है, निदान नहीं।",
-    driverEventAttentionShift:"चेहरे की स्थिति कैलिब्रेशन से बदली — ध्यान से जुड़ा संभावित संकेत।", driverEventAlcohol:"अल्कोहल स्थिति — सिम्युलेटेड डेमो।",
+    driverEventAttentionShift:"चेहरे की स्थिति कैलिब्रेशन से बदली — ध्यान से जुड़ा संभावित संकेत।", driverEventAlcohol:"अल्कोहल स्थिति — सिम्युलेटेड डेमो।", alcoholLevel_clear:"सामान्य", alcoholLevel_warning:"चेतावनी", alcoholLevel_critical:"गंभीर",
     driverCueMultipleFaces:"एक चेहरा स्पष्ट नहीं मिला या कई चेहरे दिखे। मॉनिटरिंग संकेत रोक दिए गए।",
     driverCueEyesMissing:"आँखें पहचान में नहीं आ रहीं। सुरक्षित जगह पर ब्रेक लें और कैमरे की स्थिति जाँचें।",
     driverCueAttentionShift:"चेहरे की स्थिति कैलिब्रेशन से बदली है। यह केवल एक सामान्य ध्यान-संबंधी संकेत है।",
@@ -215,7 +215,7 @@ const translations = {
     impactConfirmation:"इम्पैक्ट पुष्टि की प्रतीक्षा", countdownRemaining:"सेकंड शेष — इस सिम्युलेटेड अलर्ट को रद्द कर सकते हैं।", cancelAlert:"अलर्ट रद्द करें",
     fictionalOfflineMap:"काल्पनिक ऑफलाइन नक्शा", mapWaiting:"अलर्ट की प्रतीक्षा", mapDisclaimer:"केवल उदाहरण के लिए ज़ोन और रूट। दूरी और ETA डेमो मान हैं, नेविगेशन डेटा नहीं।",
     responseDetails:"प्रतिक्रिया विवरण", ambulanceRoute:"एम्बुलेंस रूट", demoRoute:"डेमो रूट", incidentZone:"घटना क्षेत्र", destination:"गंतव्य", routeDistance:"दूरी", estimatedTime:"अनुमानित समय",
-    routeIdle:"कोई सिम्युलेटेड एम्बुलेंस डिस्पैच नहीं हुई है।", routeDispatched:"सिम्युलेटेड एम्बुलेंस काल्पनिक रूट पर चल रही है।", routeNotDispatched:"डेमो रूट देखने के लिए पुष्ट अलर्ट डिस्पैच करें।",
+    routeIdle:"कोई सिम्युलेटेड एम्बुलेंस डिस्पैच नहीं हुई है।", routeDispatched:"सिम्युलेटेड एम्बुलेंस काल्पनिक रूट पर चल रही है।", routeNotDispatched:"डेमो रूट देखने के लिए पुष्ट अलर्ट डिस्पैच करें।", routeClosed:"यह अलर्ट बंद हो चुका है। कोई सिम्युलेटेड रूट सक्रिय नहीं है।", alertAlreadyActive:"यह अलर्ट पहले से सक्रिय है। दूसरा अलर्ट नहीं बनाया गया।", emergencyConnectionLost:"कनेक्शन टूट गया है। अलर्ट सूची पुरानी हो सकती है।",
     policeResponseQueue:"पुलिस प्रतिक्रिया सूची", emergencyAlerts:"इमरजेंसी अलर्ट", noEmergencyAlerts:"अभी कोई डेमो अलर्ट नहीं भेजा गया है।",
     alertCreated:"डेमो अलर्ट बनाया गया।", impactCreated:"सिम्युलेटेड इम्पैक्ट बना। रद्द करने के लिए 10 सेकंड हैं।", emergencyCancelled:"डेमो अलर्ट रद्द हुआ।", ambulanceDispatched:"सिम्युलेटेड एम्बुलेंस डिस्पैच हुई।", alertResolved:"डेमो अलर्ट हल किया गया।",
     awaitingConfirm:"पुष्टि की प्रतीक्षा", openStatus:"खुला", dispatchedStatus:"डिस्पैच हुआ", resolvedStatus:"हल किया गया", cancelledStatus:"रद्द", manualSosSource:"मैन्युअल SOS", impactSource:"सिम्युलेटेड इम्पैक्ट",
@@ -241,7 +241,7 @@ const translations = {
     adminDangerZone:"खतरे वाला क्षेत्र", adminResetTitle:"डेमो डेटा रीसेट",
     adminResetNote:"Traffic jobs/candidates, Driver Safety events/sessions, Emergency alerts/actions, event API records और अपलोडेड ट्रैफिक क्लिप हटेंगे। यूज़र अकाउंट, लॉगिन सेशन और सेटिंग सुरक्षित रहेंगे। पहले बैकअप बनेगा।",
     resetDemoData:"डेमो डेटा रीसेट करें", adminNotLoaded:"कमांड सेंटर अभी रिफ्रेश नहीं हुआ।", adminRefreshSuccess:"कमांड सेंटर रिफ्रेश हुआ।",
-    adminBackupCreated:"बैकअप सफलतापूर्वक बना।", adminSettingsSaved:"एडमिन सेटिंग सेव और रिटेंशन लागू हुआ।", adminMaintenanceDone:"बैकअप बना और रिटेंशन लागू हुआ।",
+    adminBackupCreated:"बैकअप सफलतापूर्वक बना।", adminNotRestorable:"इस स्क्रीन से रीस्टोर करने के लिए बहुत बड़ा", adminSettingsSaved:"एडमिन सेटिंग सेव और रिटेंशन लागू हुआ।", adminMaintenanceDone:"बैकअप बना और रिटेंशन लागू हुआ।",
     adminCsvFailed:"CSV रिपोर्ट डाउनलोड नहीं हो सकी।", adminPrintBlocked:"प्रिंटेबल रिपोर्ट के लिए पॉप-अप अनुमति दें।", adminRestoreSuccess:"बैकअप रीस्टोर हुआ और Owner Admin सेशन रिन्यू हुआ।",
     adminResetSuccess:"डेमो डेटा हटाया गया। अकाउंट और सेटिंग सुरक्षित हैं।", adminConfirmPassword:"पहले वर्तमान Owner Admin पासवर्ड डालें।",
     adminNoActivity:"कोई हाल की मॉड्यूल गतिविधि नहीं।", adminNoBackups:"कोई लोकल बैकअप नहीं मिला।", adminDownload:"डाउनलोड"
@@ -342,6 +342,7 @@ const hindiApiErrors = {
   "Candidate has already been reviewed":"इस संभावित इवेंट की समीक्षा पहले ही हो चुकी है।",
   "Database file is not available yet":"डेटाबेस फ़ाइल अभी उपलब्ध नहीं है।",
   "Backup contains too many files":"बैकअप में बहुत अधिक फ़ाइलें हैं।",
+  "A traffic video is still processing. Try again when it finishes.":"ट्रैफिक वीडियो अभी प्रोसेस हो रहा है। पूरा होने के बाद फिर कोशिश करें।",
   "Backup archive contains an unsafe path":"बैकअप ZIP में असुरक्षित फ़ाइल पाथ है।",
   "Backup archive cannot contain symbolic links":"बैकअप ZIP में symbolic link की अनुमति नहीं है।",
   "Backup expands beyond the allowed size":"बैकअप खोलने पर कुल आकार निर्धारित सीमा से अधिक हो जाता है।",
@@ -400,6 +401,8 @@ function driverEventDisplayLabel(item) {
     attention_shift:"driverEventAttentionShift",
     alcohol_status_demo:"driverEventAlcohol",
   };
+  const level = item.payload && item.payload.level;
+  if (item.event_type === "alcohol_status_demo" && level) return t("driverEventAlcohol") + " (" + t("alcoholLevel_" + level) + ")";
   return keys[item.event_type] ? t(keys[item.event_type]) : localiseServerText(item.label);
 }
 
@@ -1368,7 +1371,8 @@ function renderEmergencyMap(alert) {
   etaValue.textContent = alert.eta_minutes + " min";
   const dispatched = alert.status === "dispatched";
   mapStatus.textContent = dispatched ? t("dispatchedStatus").toUpperCase() : emergencyStatusLabel(alert.status).toUpperCase();
-  routeStatus.textContent = dispatched ? t("routeDispatched") : t("routeNotDispatched");
+  const closed = ["resolved", "cancelled"].includes(alert.status);
+  routeStatus.textContent = dispatched ? t("routeDispatched") : (closed ? t("routeClosed") : t("routeNotDispatched"));
   if (dispatched) {
     document.getElementById(alert.zone === "ZONE-B" ? "emergencyRouteB" : (alert.zone === "ZONE-C" ? "emergencyRouteC" : "emergencyRouteA")).classList.add("active");
     animateEmergencyRoute(alert);
@@ -1416,7 +1420,9 @@ function renderEmergencyAlerts(items) {
   } else {
     countdown.hidden = true;
   }
-  const selected = items.find((item) => item.status === "dispatched") || items[0];
+  const selected = items.find((item) => item.status === "dispatched")
+    || items.find((item) => ["awaiting_confirmation", "open"].includes(item.status))
+    || items[0];
   renderEmergencyMap(selected);
   if (unchanged) return;
   container.replaceChildren();
@@ -1476,14 +1482,18 @@ async function loadEmergencyWorkspace() {
     list.textContent = error.message;
   }
   if (emergencyPollTimer) window.clearInterval(emergencyPollTimer);
+  let failedPolls = 0;
   emergencyPollTimer = window.setInterval(async () => {
     if (!currentUser || document.hidden || document.getElementById("emergencyWorkbench").hidden || emergencyRequestBusy) return;
     try {
       const result = await apiRequest("/api/v1/emergency/alerts?limit=50");
       emergencyAlertsCache = result.items || [];
       renderEmergencyAlerts(emergencyAlertsCache);
+      failedPolls = 0;
     } catch (_) {
-      // Keep the most recent local view while the API is temporarily unavailable.
+      // Keep the last view, but say once that it may be out of date.
+      failedPolls += 1;
+      if (failedPolls === 3 && currentUser) showToast(t("emergencyConnectionLost"));
     }
   }, 1000);
 }
@@ -1492,8 +1502,9 @@ async function createManualEmergencySos() {
   if (emergencyRequestBusy) return;
   emergencyRequestBusy = true;
   try {
-    await apiRequest("/api/v1/emergency/alerts/manual-sos", { method: "POST" });
-    showToast(t("alertCreated"));
+    const zone = document.getElementById("emergencyImpactZone").value;
+    const result = await apiRequest("/api/v1/emergency/alerts/manual-sos", { method: "POST", body: { zone } });
+    showToast(result.duplicate ? t("alertAlreadyActive") : t("alertCreated"));
     await loadEmergencyWorkspace();
   } catch (error) { showToast(error.message); }
   finally { emergencyRequestBusy = false; }
@@ -1504,8 +1515,8 @@ async function createEmergencyImpactDemo() {
   emergencyRequestBusy = true;
   try {
     const zone = document.getElementById("emergencyImpactZone").value;
-    await apiRequest("/api/v1/emergency/alerts/impact-simulation", { method: "POST", body: { zone } });
-    showToast(t("impactCreated"));
+    const result = await apiRequest("/api/v1/emergency/alerts/impact-simulation", { method: "POST", body: { zone } });
+    showToast(result.duplicate ? t("alertAlreadyActive") : t("impactCreated"));
     await loadEmergencyWorkspace();
   } catch (error) { showToast(error.message); }
   finally { emergencyRequestBusy = false; }
@@ -1657,7 +1668,8 @@ async function loadAdminBackups() {
     const name = document.createElement("strong");
     name.textContent = backup.filename;
     const meta = document.createElement("small");
-    meta.textContent = new Date(backup.created_at).toLocaleString() + " · " + formatBytes(backup.size_bytes);
+    meta.textContent = new Date(backup.created_at).toLocaleString() + " · " + formatBytes(backup.size_bytes)
+      + (backup.restorable ? "" : " · " + t("adminNotRestorable"));
     details.append(name, meta);
     const download = document.createElement("button");
     download.type = "button";
@@ -1708,8 +1720,8 @@ async function saveAdminSettings() {
 
 async function createAdminBackup() {
   try {
-    await apiRequest("/api/v1/admin-tools/backups", { method: "POST" });
-    showToast(t("adminBackupCreated"));
+    const result = await apiRequest("/api/v1/admin-tools/backups", { method: "POST" });
+    showToast(result.backup.restorable ? t("adminBackupCreated") : t("adminNotRestorable"));
     await loadAdminBackups();
   } catch (error) { showToast(error.message); }
 }
@@ -1809,8 +1821,7 @@ async function restoreAdminBackup() {
     document.getElementById("adminRestoreFile").value = "";
     document.getElementById("adminRestorePassword").value = "";
     showToast(t("adminRestoreSuccess"));
-    await loadAdminTools();
-    await loadAdminUsers();
+    await Promise.all([loadAdminTools(), loadAdminUsers(), loadTrafficWorkspace(), loadDriverSafetyEvents(), loadEmergencyWorkspace()]);
   } catch (error) { showToast(error.message); }
 }
 

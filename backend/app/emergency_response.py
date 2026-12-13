@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import get_current_user
@@ -18,6 +18,7 @@ router = APIRouter(prefix="/api/v1/emergency", tags=["emergency response"])
 _CONFIRM_WINDOW_SECONDS = 10
 _DRIVER_ROLES = {"driver", "owner_admin"}
 _POLICE_ROLES = {"traffic_police", "owner_admin"}
+_ACTIVE_STATUSES = "('awaiting_confirmation','open','dispatched')"
 
 # Fictional coordinates and route values for the offline hackathon demonstration.
 # No real GPS, hospital, ambulance or public-safety service is connected.
@@ -41,12 +42,15 @@ def _parse_datetime(value: str) -> datetime:
 
 
 @contextmanager
-def _database():
+def _database(write: bool = False):
+    """Use write=True for check-then-change work, so two requests cannot both pass the check."""
     path = Path(os.getenv("ROADRAKSHAK_DB_PATH", str(Path(__file__).resolve().parents[1] / "data" / "road_rakshak.db")))
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path)
     connection.row_factory = sqlite3.Row
     try:
+        if write:
+            connection.execute("BEGIN IMMEDIATE")
         yield connection
         connection.commit()
     except Exception:
@@ -124,10 +128,12 @@ def _auto_confirm_expired(connection: sqlite3.Connection) -> int:
         WHERE status='awaiting_confirmation' AND confirmation_deadline<=?
     """, (_iso(now),)).fetchall()
     for row in rows:
-        connection.execute("""
+        updated = connection.execute("""
             UPDATE emergency_alerts SET status='open',confirmed_at=?
             WHERE alert_id=? AND status='awaiting_confirmation'
         """, (_iso(now), row["alert_id"]))
+        if updated.rowcount != 1:
+            continue  # another request confirmed it first
         _add_action(
             connection, row["alert_id"], row["reporter_user_id"], "impact_auto_confirmed",
             "10-second demo cancellation window expired without cancellation.",
@@ -166,6 +172,12 @@ def _alert(connection: sqlite3.Connection, row: sqlite3.Row, include_history: bo
     return item
 
 
+def confirm_expired_alerts() -> None:
+    """Apply the cancellation timeout before admin statistics or exports are read."""
+    with _database() as connection:
+        _auto_confirm_expired(connection)
+
+
 def _fetch_owned_alert(alert_id: str, user: dict, police_view: bool = False) -> sqlite3.Row:
     with _database() as connection:
         _auto_confirm_expired(connection)
@@ -186,12 +198,18 @@ class ImpactSimulationRequest(BaseModel):
     zone: Literal["ZONE-A", "ZONE-B", "ZONE-C"] = "ZONE-A"
 
 
+class ManualSosRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    zone: Literal["ZONE-A", "ZONE-B", "ZONE-C"] = "ZONE-A"
+
+
 class ResolveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     note: str = Field(default="Resolved in the offline demo.", max_length=300)
 
 
-def _create_alert(user: dict, source: str, zone: str, pending: bool) -> dict:
+def _create_alert(user: dict, source: str, zone: str, pending: bool) -> tuple[dict, bool]:
+    """Return (alert, duplicate). One active alert per reporter and source."""
     route = DEMO_ZONES[zone]
     alert_id = str(uuid.uuid4())
     now = _utc_now()
@@ -204,7 +222,15 @@ def _create_alert(user: dict, source: str, zone: str, pending: bool) -> dict:
     )
     status = "awaiting_confirmation" if pending else "open"
     severity = "high" if pending else "critical"
-    with _database() as connection:
+    with _database(write=True) as connection:
+        _auto_confirm_expired(connection)
+        existing = connection.execute(
+            "SELECT * FROM emergency_alerts WHERE reporter_user_id=? AND source=? "
+            f"AND status IN {_ACTIVE_STATUSES} ORDER BY created_at DESC LIMIT 1",
+            (user["user_id"], source),
+        ).fetchone()
+        if existing is not None:
+            return _alert(connection, existing), True
         connection.execute("""
             INSERT INTO emergency_alerts(
                 alert_id,reporter_user_id,source,status,severity,title,details,zone,
@@ -219,21 +245,32 @@ def _create_alert(user: dict, source: str, zone: str, pending: bool) -> dict:
                     "manual_sos_raised" if not pending else "impact_simulated",
                     "All location and response values are fictional demo data.")
         row = connection.execute("SELECT * FROM emergency_alerts WHERE alert_id=?", (alert_id,)).fetchone()
-        return _alert(connection, row)
+        return _alert(connection, row), False
 
 
 @router.post("/alerts/manual-sos", status_code=201)
-def raise_manual_sos(user: dict = Depends(_require_driver_or_admin)) -> dict:
-    alert = _create_alert(user, "manual_sos", "ZONE-A", pending=False)
-    return {"message": "Manual SOS added to the simulated Police response queue.", "alert": alert, "is_simulated": True}
+def raise_manual_sos(response: Response, data: ManualSosRequest | None = None,
+                     user: dict = Depends(_require_driver_or_admin)) -> dict:
+    alert, duplicate = _create_alert(user, "manual_sos", data.zone if data else "ZONE-A", pending=False)
+    if duplicate:
+        response.status_code = 200
+    message = ("Your manual SOS is already active. No second alert was created." if duplicate
+               else "Manual SOS added to the simulated Police response queue.")
+    return {"message": message, "alert": alert, "duplicate": duplicate, "is_simulated": True}
 
 
 @router.post("/alerts/impact-simulation", status_code=201)
-def simulate_impact(data: ImpactSimulationRequest, user: dict = Depends(_require_driver_or_admin)) -> dict:
-    alert = _create_alert(user, "impact_simulation", data.zone, pending=True)
+def simulate_impact(data: ImpactSimulationRequest, response: Response,
+                    user: dict = Depends(_require_driver_or_admin)) -> dict:
+    alert, duplicate = _create_alert(user, "impact_simulation", data.zone, pending=True)
+    if duplicate:
+        response.status_code = 200
+    message = ("A simulated impact alert is already active. No second alert was created." if duplicate
+               else "Simulated impact created. The 10-second cancellation window is now active.")
     return {
-        "message": "Simulated impact created. The 10-second cancellation window is now active.",
+        "message": message,
         "alert": alert,
+        "duplicate": duplicate,
         "cancel_window_seconds": _CONFIRM_WINDOW_SECONDS,
         "is_simulated": True,
     }
@@ -246,11 +283,13 @@ def list_alerts(limit: int = 50, user: dict = Depends(get_current_user)) -> dict
         _auto_confirm_expired(connection)
         if user["role"] in _POLICE_ROLES:
             rows = connection.execute(
-                "SELECT * FROM emergency_alerts ORDER BY created_at DESC LIMIT ?", (safe_limit,)
+                "SELECT * FROM emergency_alerts "
+                f"ORDER BY status IN {_ACTIVE_STATUSES} DESC, created_at DESC LIMIT ?", (safe_limit,)
             ).fetchall()
         else:
             rows = connection.execute(
-                "SELECT * FROM emergency_alerts WHERE reporter_user_id=? ORDER BY created_at DESC LIMIT ?",
+                "SELECT * FROM emergency_alerts WHERE reporter_user_id=? "
+                f"ORDER BY status IN {_ACTIVE_STATUSES} DESC, created_at DESC LIMIT ?",
                 (user["user_id"], safe_limit),
             ).fetchall()
         return {"count": len(rows), "items": [_alert(connection, row) for row in rows],
@@ -259,7 +298,7 @@ def list_alerts(limit: int = 50, user: dict = Depends(get_current_user)) -> dict
 
 @router.post("/alerts/{alert_id}/confirm")
 def confirm_impact(alert_id: str, user: dict = Depends(_require_driver_or_admin)) -> dict:
-    with _database() as connection:
+    with _database(write=True) as connection:
         row = connection.execute(
             "SELECT * FROM emergency_alerts WHERE alert_id=? AND reporter_user_id=?",
             (alert_id, user["user_id"]),
@@ -286,7 +325,7 @@ def cancel_alert(alert_id: str, user: dict = Depends(get_current_user)) -> dict:
     is_police = user["role"] in _POLICE_ROLES
     if user["role"] not in _DRIVER_ROLES | _POLICE_ROLES:
         raise HTTPException(status_code=403, detail="Emergency alert cancellation is not available for this role")
-    with _database() as connection:
+    with _database(write=True) as connection:
         _auto_confirm_expired(connection)
         if is_police:
             row = connection.execute("SELECT * FROM emergency_alerts WHERE alert_id=?", (alert_id,)).fetchone()
@@ -314,7 +353,7 @@ def cancel_alert(alert_id: str, user: dict = Depends(get_current_user)) -> dict:
 
 @router.post("/alerts/{alert_id}/dispatch")
 def dispatch_alert(alert_id: str, user: dict = Depends(_require_police_or_admin)) -> dict:
-    with _database() as connection:
+    with _database(write=True) as connection:
         _auto_confirm_expired(connection)
         row = connection.execute("SELECT * FROM emergency_alerts WHERE alert_id=?", (alert_id,)).fetchone()
         if row is None:
@@ -334,7 +373,7 @@ def dispatch_alert(alert_id: str, user: dict = Depends(_require_police_or_admin)
 
 @router.post("/alerts/{alert_id}/resolve")
 def resolve_alert(alert_id: str, data: ResolveRequest, user: dict = Depends(_require_police_or_admin)) -> dict:
-    with _database() as connection:
+    with _database(write=True) as connection:
         row = connection.execute("SELECT * FROM emergency_alerts WHERE alert_id=?", (alert_id,)).fetchone()
         if row is None:
             raise HTTPException(status_code=404, detail="Emergency alert not found")

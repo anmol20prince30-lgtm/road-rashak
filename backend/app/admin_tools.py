@@ -9,6 +9,7 @@ import stat
 import tempfile
 import uuid
 import zipfile
+import zlib
 from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 from io import StringIO
@@ -19,12 +20,16 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import _create_session, _verify_password, get_current_user, initialise_auth_database, require_owner_admin
-from .driver_safety import _SESSION_STATE as DRIVER_SESSION_STATE
+from .driver_safety import _SESSION_STATE as DRIVER_SESSION_STATE, initialise_driver_safety_database
+from .emergency_response import confirm_expired_alerts, initialise_emergency_database
+from .traffic import initialise_traffic_database
 
 
 router = APIRouter(prefix="/api/v1/admin-tools", tags=["admin tools"])
 MAX_BACKUP_UPLOAD_BYTES = 128 * 1024 * 1024
 MAX_BACKUP_UNPACKED_BYTES = 300 * 1024 * 1024
+MAX_BACKUP_DATABASE_BYTES = 64 * 1024 * 1024
+MAX_BACKUP_MEMBERS = 501
 REQUIRED_TABLES = {
     "users", "auth_sessions", "traffic_jobs", "traffic_candidates", "traffic_settings",
     "driver_safety_sessions", "driver_safety_events", "emergency_alerts",
@@ -153,6 +158,7 @@ def _create_backup(reason: str, daily: bool = False) -> dict:
         safe_reason = "".join(ch for ch in reason.lower() if ch.isalnum() or ch in "-_")[:24] or "manual"
         filename = f"road_rakshak_{safe_reason}_{now:%Y%m%dT%H%M%SZ}_{uuid.uuid4().hex[:6]}.zip"
     target = _backup_dir() / filename
+    partial = target.with_name(target.name + ".partial")
 
     snapshot_fd, snapshot_name = tempfile.mkstemp(prefix="rr_snapshot_", suffix=".db", dir=_backup_dir())
     os.close(snapshot_fd)
@@ -160,17 +166,41 @@ def _create_backup(reason: str, daily: bool = False) -> dict:
     try:
         with closing(sqlite3.connect(database_path)) as source, closing(sqlite3.connect(snapshot_path)) as destination:
             source.backup(destination)
-        with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            # Sign-ins are never restored, so they are not stored in backups either.
+            if destination.execute("SELECT 1 FROM sqlite_master WHERE name='auth_sessions'").fetchone():
+                destination.execute("DELETE FROM auth_sessions")
+                destination.commit()
+                destination.execute("VACUUM")
+        with zipfile.ZipFile(partial, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
             archive.write(snapshot_path, arcname="road_rakshak.db")
             upload_folder = _uploads_dir()
             if upload_folder.is_dir():
                 for item in upload_folder.iterdir():
                     if item.is_file() and not item.is_symlink():
                         archive.write(item, arcname=f"traffic_uploads/{item.name}")
+        # Only a complete archive gets the .zip name.
+        partial.replace(target)
     finally:
         snapshot_path.unlink(missing_ok=True)
+        partial.unlink(missing_ok=True)
     _rotate_backups()
     return _backup_metadata(target)
+
+
+def _is_restorable(path: Path) -> bool:
+    """Check a backup against the limits that restore enforces."""
+    try:
+        if path.stat().st_size > MAX_BACKUP_UPLOAD_BYTES:
+            return False
+        with zipfile.ZipFile(path) as archive:
+            members = archive.infolist()
+    except (OSError, zipfile.BadZipFile):
+        return False
+    return (
+        len(members) <= MAX_BACKUP_MEMBERS
+        and sum(item.file_size for item in members) <= MAX_BACKUP_UNPACKED_BYTES
+        and all(item.file_size <= MAX_BACKUP_DATABASE_BYTES for item in members if item.filename == "road_rakshak.db")
+    )
 
 
 def _backup_metadata(path: Path) -> dict:
@@ -178,6 +208,7 @@ def _backup_metadata(path: Path) -> dict:
     return {
         "filename": path.name,
         "size_bytes": stat_result.st_size,
+        "restorable": _is_restorable(path),
         "created_at": datetime.fromtimestamp(stat_result.st_mtime, timezone.utc).isoformat(),
     }
 
@@ -196,7 +227,8 @@ def run_daily_maintenance() -> None:
         _create_backup("daily", daily=True)
     except (OSError, sqlite3.Error, zipfile.BadZipFile):
         # App startup must remain available even when backup storage is full or unavailable.
-        pass
+        # Nothing is deleted when there is no fresh backup.
+        return
     _apply_retention_policy()
     _rotate_backups()
 
@@ -215,7 +247,7 @@ def _apply_retention_policy() -> dict:
         old_jobs = connection.execute(
             "SELECT job_id,stored_name FROM traffic_jobs WHERE created_at<?", (upload_cutoff,)
         ).fetchall()
-        removed_files = [_uploads_dir() / row["stored_name"] for row in old_jobs]
+        removed_files = [_uploads_dir() / Path(row["stored_name"]).name for row in old_jobs]
         old_job_ids = [row["job_id"] for row in old_jobs]
         if old_job_ids:
             placeholders = ",".join("?" for _ in old_job_ids)
@@ -240,7 +272,9 @@ def _apply_retention_policy() -> dict:
         ).rowcount
         old_alert_ids = [
             row["alert_id"] for row in connection.execute(
-                "SELECT alert_id FROM emergency_alerts WHERE created_at<?", (event_cutoff,)
+                # Alerts still waiting for a response are kept however old they are.
+                "SELECT alert_id FROM emergency_alerts WHERE created_at<? AND status IN ('resolved','cancelled')",
+                (event_cutoff,)
             ).fetchall()
         ]
         if old_alert_ids:
@@ -262,6 +296,7 @@ def _apply_retention_policy() -> dict:
 
 
 def _overview() -> dict:
+    confirm_expired_alerts()
     with _database() as connection:
         user_rows = connection.execute(
             "SELECT role,status,COUNT(*) AS total FROM users GROUP BY role,status"
@@ -332,10 +367,23 @@ def _overview() -> dict:
     }
 
 
+def _csv_safe(value):
+    """Stop spreadsheet programs from running user text as a formula."""
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
+
+
+class _SafeDictWriter(csv.DictWriter):
+    def writerow(self, row):
+        return super().writerow({key: _csv_safe(value) for key, value in row.items()})
+
+
 def _csv_export() -> str:
+    confirm_expired_alerts()
     output = StringIO(newline="")
     fields = ["module", "record_type", "record_id", "status", "severity", "title", "source", "created_at", "updated_at", "details"]
-    writer = csv.DictWriter(output, fieldnames=fields, extrasaction="ignore")
+    writer = _SafeDictWriter(output, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
     with _database() as connection:
         queries = [
@@ -381,7 +429,7 @@ def _validate_backup_archive(archive_path: Path, staging_dir: Path) -> tuple[Pat
     try:
         with zipfile.ZipFile(archive_path, "r") as archive:
             members = archive.infolist()
-            if len(members) > 501:
+            if len(members) > MAX_BACKUP_MEMBERS:
                 raise HTTPException(status_code=413, detail="Backup contains too many files")
             for info in members:
                 name = info.filename
@@ -399,7 +447,7 @@ def _validate_backup_archive(archive_path: Path, staging_dir: Path) -> tuple[Pat
                 if name == "road_rakshak.db":
                     target = staged_db
                     found_database = True
-                    if info.file_size > 64 * 1024 * 1024:
+                    if info.file_size > MAX_BACKUP_DATABASE_BYTES:
                         raise HTTPException(status_code=413, detail="Database in backup is too large")
                 elif len(pure.parts) == 2 and pure.parts[0] == "traffic_uploads":
                     target = staged_uploads / pure.parts[1]
@@ -409,7 +457,8 @@ def _validate_backup_archive(archive_path: Path, staging_dir: Path) -> tuple[Pat
                     raise HTTPException(status_code=400, detail="Backup archive contains an unexpected file")
                 with archive.open(info, "r") as source, target.open("wb") as destination:
                     shutil.copyfileobj(source, destination, length=1024 * 1024)
-    except zipfile.BadZipFile as exc:
+    except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError, NotImplementedError) as exc:
+        # Damaged, password-protected or unsupported compression.
         raise HTTPException(status_code=400, detail="Uploaded backup is not a valid ZIP archive") from exc
     if not found_database or not staged_db.is_file():
         raise HTTPException(status_code=400, detail="Backup archive does not contain road_rakshak.db")
@@ -459,6 +508,13 @@ def _validate_database_snapshot(path: Path, user: dict) -> None:
         raise HTTPException(status_code=400, detail="Backup database could not be opened") from exc
 
 
+def _refuse_while_processing() -> None:
+    with _database() as connection:
+        busy = connection.execute("SELECT 1 FROM traffic_jobs WHERE status='processing' LIMIT 1").fetchone()
+    if busy:
+        raise HTTPException(status_code=409, detail="A traffic video is still processing. Try again when it finishes.")
+
+
 @router.get("/overview")
 def get_overview(_: dict = Depends(require_owner_admin)) -> dict:
     return _overview()
@@ -466,7 +522,7 @@ def get_overview(_: dict = Depends(require_owner_admin)) -> dict:
 
 @router.get("/export.csv")
 def export_csv(_: dict = Depends(require_owner_admin)) -> Response:
-    content = _csv_export()
+    content = "\ufeff" + _csv_export()  # BOM so Excel reads Hindi and dashes correctly
     filename = f"road_rakshak_report_{_utc_now():%Y%m%dT%H%M%SZ}.csv"
     return Response(
         content=content,
@@ -489,6 +545,10 @@ def get_admin_settings(_: dict = Depends(require_owner_admin)) -> dict:
 @router.put("/settings")
 def update_admin_settings(data: AdminSettingsUpdate, _: dict = Depends(require_owner_admin)) -> dict:
     values = data.model_dump()
+    current = _settings()
+    # A shorter retention period deletes records at once, so keep a copy first.
+    if any(values[key] < current[key] for key in ("traffic_upload_retention_days", "event_retention_days")):
+        _create_backup("pre_settings")
     with _database() as connection:
         connection.execute(
             "UPDATE admin_settings SET settings_json=?,updated_at=? WHERE singleton_id=1",
@@ -539,6 +599,7 @@ async def restore_backup(
     if Path(file.filename or "").suffix.lower() != ".zip":
         raise HTTPException(status_code=415, detail="Upload a Road Rakshak .zip backup")
     _verify_current_admin_password(user, password)
+    _refuse_while_processing()
     archive_fd, archive_name = tempfile.mkstemp(prefix="rr_restore_", suffix=".zip", dir=_backup_dir())
     os.close(archive_fd)
     archive_path = Path(archive_name)
@@ -587,6 +648,11 @@ async def restore_backup(
         if staged_old_uploads.exists():
             shutil.rmtree(staged_old_uploads, ignore_errors=True)
         DRIVER_SESSION_STATE.clear()
+        # Upgrade an older backup's tables and close work that cannot resume.
+        initialise_traffic_database()
+        initialise_driver_safety_database()
+        initialise_emergency_database()
+        initialise_admin_tools_database()
         _create_session(response, user["user_id"])
         return {
             "message": "Backup restored successfully. Your Owner Admin session has been renewed.",
@@ -604,6 +670,7 @@ async def restore_backup(
 @router.post("/reset-demo-data")
 def reset_demo_data(data: PasswordConfirmation, user: dict = Depends(require_owner_admin)) -> dict:
     _verify_current_admin_password(user, data.password)
+    _refuse_while_processing()
     safety_backup = _create_backup("pre_reset")
     counts: dict[str, int] = {}
     with _database() as connection:

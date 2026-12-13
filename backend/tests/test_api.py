@@ -631,7 +631,7 @@ def test_admin_backup_download_and_restore(tmp_path, monkeypatch):
         assert created_backup.status_code == 200
         filename = created_backup.json()["backup"]["filename"]
 
-        second = client.post("/api/v1/emergency/alerts/manual-sos")
+        second = client.post("/api/v1/emergency/alerts/impact-simulation", json={"zone": "ZONE-B"})
         assert second.status_code == 201
         assert client.get("/api/v1/emergency/alerts").json()["count"] == 2
 
