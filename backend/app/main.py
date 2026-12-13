@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from .admin_tools import initialise_admin_tools_database, router as admin_tools_router, run_daily_maintenance
 from .auth import initialise_auth_database, router as auth_router
 from .driver_safety import initialise_driver_safety_database, router as driver_safety_router
 from .emergency_response import initialise_emergency_database, router as emergency_router
@@ -119,6 +120,8 @@ async def lifespan(_: FastAPI):
     initialise_traffic_database()
     initialise_driver_safety_database()
     initialise_emergency_database()
+    initialise_admin_tools_database()
+    run_daily_maintenance()
     yield
 
 
@@ -136,6 +139,7 @@ app.include_router(auth_router)
 app.include_router(traffic_router)
 app.include_router(driver_safety_router)
 app.include_router(emergency_router)
+app.include_router(admin_tools_router)
 
 
 @app.get("/healthz")

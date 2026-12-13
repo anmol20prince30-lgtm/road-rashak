@@ -82,6 +82,19 @@ Driver and Owner Admin accounts can raise a manual SOS or start a simulated impa
 
 This is a demonstration workflow only. Do not use it to contact or coordinate a real emergency response.
 
+## Phase 7 — Integration & Admin Tools
+
+The Owner Admin workspace includes a local Command Centre summary across Traffic Monitoring, Driver Safety and Emergency Response, plus recent activity.
+
+- Download operational records as CSV or open a printable report and use the browser's Print → Save as PDF.
+- Demo-data reset requires the current Owner Admin password. It creates a safety backup first and clears module records plus uploaded traffic clips, while preserving user accounts, login sessions and module settings.
+- Manual ZIP backups include the SQLite database and uploaded traffic video files. Restore validates the archive, SQLite integrity and the currently signed-in Owner Admin identity/password. A pre-restore safety backup is created, and the Admin session is renewed after restore.
+- The application attempts one daily backup on startup and rotates old backups according to the configured retention count. Backup files are stored locally under \`backend/data/backups\` unless \`ROADRAKSHAK_BACKUP_DIR\` is configured.
+- Retention settings control uploaded traffic clips, event metadata and backup count. The optional webcam blur affects only the on-screen Driver Safety preview; frames sent for analysis remain unblurred and are not stored.
+- Driver Safety does not save image snapshots, so no snapshot archive is retained.
+
+Backups contain sensitive local operational data. Keep the backup folder private and copy it to a secure location for off-device protection.
+
 ## Design and runtime rules
 
 - Pure CSS; no Bootstrap, Tailwind, React or external fonts.

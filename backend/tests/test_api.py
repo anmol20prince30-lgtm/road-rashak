@@ -536,3 +536,107 @@ def test_emergency_impact_cannot_be_confirmed_before_ten_seconds(tmp_path, monke
         early = client.post(f"/api/v1/emergency/alerts/{alert_id}/confirm")
         assert early.status_code == 409
         assert "10-second" in early.json()["detail"]
+
+
+def test_admin_tools_overview_csv_and_role_protection(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "admin-overview.db"))
+    monkeypatch.setenv("ROADRAKSHAK_BACKUP_DIR", str(tmp_path / "backups"))
+    with TestClient(app) as client:
+        setup = _create_owner_session(client)
+        assert setup.status_code == 201
+        overview = client.get("/api/v1/admin-tools/overview")
+        assert overview.status_code == 200
+        assert overview.json()["users"]["owner_admin"] == 1
+        assert overview.json()["mode"] == "local_demo"
+
+        exported = client.get("/api/v1/admin-tools/export.csv")
+        assert exported.status_code == 200
+        assert "text/csv" in exported.headers["content-type"]
+        assert "record_type" in exported.text
+        assert "password_hash" not in exported.text
+
+        privacy = client.get("/api/v1/admin-tools/privacy-settings")
+        assert privacy.status_code == 200
+        assert privacy.json()["webcam_preview_blur"] is False
+
+        assert _register_and_login_driver(client).status_code == 200
+        assert client.get("/api/v1/admin-tools/overview").status_code == 403
+        assert client.get("/api/v1/admin-tools/export.csv").status_code == 403
+
+
+def test_admin_settings_and_retention_configuration(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "admin-settings.db"))
+    monkeypatch.setenv("ROADRAKSHAK_BACKUP_DIR", str(tmp_path / "backups"))
+    with TestClient(app) as client:
+        assert _create_owner_session(client).status_code == 201
+        saved = client.put("/api/v1/admin-tools/settings", json={
+            "traffic_upload_retention_days": 14,
+            "event_retention_days": 45,
+            "backup_retention_count": 5,
+            "webcam_preview_blur": True,
+        })
+        assert saved.status_code == 200
+        assert saved.json()["settings"]["webcam_preview_blur"] is True
+        assert saved.json()["settings"]["event_retention_days"] == 45
+        assert client.get("/api/v1/admin-tools/privacy-settings").json()["webcam_preview_blur"] is True
+
+
+def test_admin_reset_requires_password_and_preserves_accounts(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "admin-reset.db"))
+    monkeypatch.setenv("ROADRAKSHAK_BACKUP_DIR", str(tmp_path / "backups"))
+    with TestClient(app) as client:
+        setup = _create_owner_session(client)
+        assert setup.status_code == 201
+        password = "TrafficOwnerPassword!2026"
+        raised = client.post("/api/v1/emergency/alerts/manual-sos")
+        assert raised.status_code == 201
+
+        wrong = client.post("/api/v1/admin-tools/reset-demo-data", json={"password": "wrong-password"})
+        assert wrong.status_code == 401
+        assert client.get("/api/v1/emergency/alerts").json()["count"] == 1
+
+        reset = client.post("/api/v1/admin-tools/reset-demo-data", json={"password": password})
+        assert reset.status_code == 200
+        assert reset.json()["deleted"]["emergency_alerts"] == 1
+        assert reset.json()["safety_backup"]["filename"].endswith(".zip")
+        assert client.get("/api/v1/emergency/alerts").json()["count"] == 0
+        assert client.get("/api/v1/auth/admin/users").json()["count"] == 3
+        assert client.get("/api/v1/auth/me").status_code == 200
+
+
+def test_admin_backup_download_and_restore(tmp_path, monkeypatch):
+    import io
+    import zipfile
+
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "admin-restore.db"))
+    monkeypatch.setenv("ROADRAKSHAK_BACKUP_DIR", str(tmp_path / "backups"))
+    with TestClient(app) as client:
+        setup = _create_owner_session(client)
+        assert setup.status_code == 201
+
+        first = client.post("/api/v1/emergency/alerts/manual-sos")
+        assert first.status_code == 201
+        created_backup = client.post("/api/v1/admin-tools/backups")
+        assert created_backup.status_code == 200
+        filename = created_backup.json()["backup"]["filename"]
+
+        second = client.post("/api/v1/emergency/alerts/manual-sos")
+        assert second.status_code == 201
+        assert client.get("/api/v1/emergency/alerts").json()["count"] == 2
+
+        downloaded = client.get(f"/api/v1/admin-tools/backups/{filename}")
+        assert downloaded.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(downloaded.content)) as archive:
+            assert "road_rakshak.db" in archive.namelist()
+
+        restored = client.post(
+            "/api/v1/admin-tools/backups/restore",
+            data={"password": "TrafficOwnerPassword!2026"},
+            files={"file": (filename, downloaded.content, "application/zip")},
+        )
+        assert restored.status_code == 200
+        assert client.get("/api/v1/emergency/alerts").json()["count"] == 1
+        assert client.get("/api/v1/auth/me").status_code == 200
+        backups = client.get("/api/v1/admin-tools/backups")
+        assert backups.status_code == 200
+        assert backups.json()["count"] >= 2
