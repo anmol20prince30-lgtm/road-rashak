@@ -79,6 +79,14 @@ const translations = {
     policeResponseQueue:"POLICE RESPONSE QUEUE", emergencyAlerts:"Emergency alerts", noEmergencyAlerts:"No demo alerts have been raised.",
     alertCreated:"Demo alert created.", impactCreated:"Simulated impact created. You have 10 seconds to cancel.", emergencyCancelled:"Demo alert cancelled.", ambulanceDispatched:"Simulated ambulance dispatched.", alertResolved:"Demo alert marked resolved.",
     awaitingConfirm:"Awaiting confirmation", openStatus:"Open", dispatchedStatus:"Dispatched", resolvedStatus:"Resolved", cancelledStatus:"Cancelled", manualSosSource:"MANUAL SOS", impactSource:"SIMULATED IMPACT",
+    manualSosTitle:"Manual SOS alert", impactTitle:"Simulated impact alert",
+    manualSosDetail:"Driver manually raised an SOS in the Road Rakshak offline demonstration.",
+    impactDetail:"A simulated impact event needs driver confirmation. Cancel within 10 seconds if this is a false alarm.",
+    demoDistanceSuffix:"(demo values)",
+    actionManualSos:"Manual SOS raised", actionImpactSimulated:"Impact simulation created",
+    actionImpactAutoConfirmed:"Impact alert auto-confirmed after the cancellation window",
+    actionImpactConfirmed:"Driver confirmed the simulated impact", actionAlertCancelled:"Alert cancelled",
+    actionAmbulanceDispatched:"Simulated ambulance dispatched", actionAlertResolved:"Alert marked resolved",
     dispatch:"Dispatch ambulance", resolve:"Resolve", countdownText:"seconds left — cancel now if this is a false alarm.", actionHistory:"Action history", demoAlertOnly:"SIMULATED EVENT", chooseZone:"Choose a fictional zone.",
     phase6DriverNote:"Drivers can raise an SOS or simulated impact alert. They can cancel only during the 10-second impact window.",
     policeControlsOnly:"Police/Admin response controls", autoConfirmed:"10-second window elapsed. Impact alert auto-confirmed.",
@@ -171,7 +179,25 @@ const translations = {
     eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।",
     driverEventFaceMissing:"चेहरा नहीं दिखा — मॉनिटरिंग रोक दी गई।", driverEventEyesMissing:"आँखों का क्षेत्र नहीं दिखा — यह संकेत है, निदान नहीं।",
     driverEventAttentionShift:"चेहरे की स्थिति कैलिब्रेशन से बदली — ध्यान से जुड़ा संभावित संकेत।", driverEventAlcohol:"अल्कोहल स्थिति — सिम्युलेटेड डेमो।",
-    loadOlderDriverEvents:"पुराने इवेंट दिखाएँ", pendingDriverEventCount:"स्वीकृति लंबित: ", backgroundMonitoringPaused:"यह टैब छिपने के कारण वेबकैम मॉनिटरिंग रोक दी गई।", acknowledgedLabel:"स्वीकार किया गया", cameraLost:"कैमरा बंद हो गया या हट गया। मॉनिटरिंग समाप्त कर दी गई है।", cameraDenied:"कैमरा की अनुमति नहीं मिली। ब्राउज़र में इस साइट के लिए कैमरा की अनुमति दें और फिर कोशिश करें।", cameraMissing:"इस कंप्यूटर पर कोई कैमरा नहीं मिला।", cameraBusy:"कैमरा नहीं खुल सका। कैमरा इस्तेमाल कर रहे दूसरे ऐप बंद करें और फिर कोशिश करें।",
+    driverCueMultipleFaces:"एक चेहरा स्पष्ट नहीं मिला या कई चेहरे दिखे। मॉनिटरिंग संकेत रोक दिए गए।",
+    driverCueEyesMissing:"आँखें पहचान में नहीं आ रहीं। सुरक्षित जगह पर ब्रेक लें और कैमरे की स्थिति जाँचें।",
+    driverCueAttentionShift:"चेहरे की स्थिति कैलिब्रेशन से बदली है। यह केवल एक सामान्य ध्यान-संबंधी संकेत है।",
+    driverCueEyesUnclear:"आँखें स्पष्ट नहीं दिख रहीं। रोशनी, चश्मा या सिर का कोण परिणाम बदल सकता है।",
+    driverCueVisible:"चेहरा और आँखों का क्षेत्र दिखाई दे रहा है.",
+    driverCueMultipleFaces:"एक चेहरा स्पष्ट नहीं मिला या कई चेहरे दिखे। मॉनिटरिंग संकेत रोक दिए गए।",
+    driverCueEyesMissing:"आँखें पहचान में नहीं आ रहीं। सुरक्षित जगह पर ब्रेक लें और कैमरे की स्थिति जाँचें।",
+    driverCueAttentionShift:"चेहरे की स्थिति कैलिब्रेशन से बदली है। यह केवल एक सामान्य ध्यान-संबंधी संकेत है।",
+    driverCueEyesUnclear:"आँखें स्पष्ट नहीं दिख रहीं। रोशनी, चश्मा या सिर का कोण परिणाम बदल सकता है।",
+    driverCueVisible:"चेहरा और आँखों का क्षेत्र दिखाई दे रहा है।",
+    manualSosTitle:"मैन्युअल SOS अलर्ट", impactTitle:"सिम्युलेटेड इम्पैक्ट अलर्ट",
+    manualSosDetail:"Driver ने Road Rakshak ऑफलाइन डेमो में मैन्युअल SOS भेजा।",
+    impactDetail:"सिम्युलेटेड इम्पैक्ट घटना की Driver से पुष्टि आवश्यक है। गलत अलर्ट हो तो 10 सेकंड में रद्द करें।",
+    actionManualSos:"मैन्युअल SOS भेजा गया", actionImpactSimulated:"इम्पैक्ट सिमुलेशन बनाया गया",
+    actionImpactAutoConfirmed:"रद्द करने की अवधि के बाद इम्पैक्ट अलर्ट अपने आप पुष्ट हुआ",
+    actionImpactConfirmed:"Driver ने सिम्युलेटेड इम्पैक्ट की पुष्टि की", actionAlertCancelled:"अलर्ट रद्द किया गया",
+    actionAmbulanceDispatched:"सिम्युलेटेड एम्बुलेंस डिस्पैच हुई", actionAlertResolved:"अलर्ट हल किया गया",
+    demoDistanceSuffix:"(डेमो मान)", loadOlderDriverEvents:"पुराने इवेंट दिखाएँ",
+    pendingDriverEventCount:"स्वीकृति लंबित: ", backgroundMonitoringPaused:"यह टैब छिपने के कारण वेबकैम मॉनिटरिंग रोक दी गई।", acknowledgedLabel:"स्वीकार किया गया", cameraLost:"कैमरा बंद हो गया या हट गया। मॉनिटरिंग समाप्त कर दी गई है।", cameraDenied:"कैमरा की अनुमति नहीं मिली। ब्राउज़र में इस साइट के लिए कैमरा की अनुमति दें और फिर कोशिश करें।", cameraMissing:"इस कंप्यूटर पर कोई कैमरा नहीं मिला।", cameraBusy:"कैमरा नहीं खुल सका। कैमरा इस्तेमाल कर रहे दूसरे ऐप बंद करें और फिर कोशिश करें।",
     cameraRequestFailed:"कैमरा शुरू नहीं हो सका।", processingFrame:"वेबकैम संकेत जाँचे जा रहे हैं…", facePaused:"चेहरा नहीं दिख रहा — थकान संकेत रोक दिए गए।",
     alertNormal:"सामान्य", alertMedium:"सावधानी", alertHigh:"चेतावनी", experimentalEvent:"प्रयोगात्मक संकेत", simulatedEvent:"सिम्युलेटेड डेमो", acknowledge:"स्वीकार करें", noCameraSession:"सेशन शुरू करने के लिए कैमरा चालू करें।",
     emergencyModuleLabel:"मॉड्यूल 03 · आपातकालीन प्रतिक्रिया", emergencyTitle:"इमरजेंसी रिस्पॉन्स सेंटर", emergencySubtitle:"डेमो SOS भेजें, सिम्युलेटेड इम्पैक्ट की पुष्टि करें और काल्पनिक प्रतिक्रिया प्रक्रिया देखें।",
@@ -184,6 +210,14 @@ const translations = {
     policeResponseQueue:"पुलिस प्रतिक्रिया सूची", emergencyAlerts:"इमरजेंसी अलर्ट", noEmergencyAlerts:"अभी कोई डेमो अलर्ट नहीं भेजा गया है।",
     alertCreated:"डेमो अलर्ट बनाया गया।", impactCreated:"सिम्युलेटेड इम्पैक्ट बना। रद्द करने के लिए 10 सेकंड हैं।", emergencyCancelled:"डेमो अलर्ट रद्द हुआ।", ambulanceDispatched:"सिम्युलेटेड एम्बुलेंस डिस्पैच हुई।", alertResolved:"डेमो अलर्ट हल किया गया।",
     awaitingConfirm:"पुष्टि की प्रतीक्षा", openStatus:"खुला", dispatchedStatus:"डिस्पैच हुआ", resolvedStatus:"हल किया गया", cancelledStatus:"रद्द", manualSosSource:"मैन्युअल SOS", impactSource:"सिम्युलेटेड इम्पैक्ट",
+    manualSosTitle:"मैन्युअल SOS अलर्ट", impactTitle:"सिम्युलेटेड इम्पैक्ट अलर्ट",
+    manualSosDetail:"Driver ने Road Rakshak ऑफलाइन डेमो में मैन्युअल SOS भेजा।",
+    impactDetail:"सिम्युलेटेड इम्पैक्ट घटना की Driver से पुष्टि आवश्यक है। गलत अलर्ट हो तो 10 सेकंड में रद्द करें।",
+    demoDistanceSuffix:"(डेमो मान)",
+    actionManualSos:"मैन्युअल SOS भेजा गया", actionImpactSimulated:"इम्पैक्ट सिमुलेशन बनाया गया",
+    actionImpactAutoConfirmed:"रद्द करने की अवधि के बाद इम्पैक्ट अलर्ट अपने आप पुष्ट हुआ",
+    actionImpactConfirmed:"Driver ने सिम्युलेटेड इम्पैक्ट की पुष्टि की", actionAlertCancelled:"अलर्ट रद्द किया गया",
+    actionAmbulanceDispatched:"सिम्युलेटेड एम्बुलेंस डिस्पैच हुई", actionAlertResolved:"अलर्ट हल किया गया",
     dispatch:"एम्बुलेंस डिस्पैच", resolve:"हल करें", countdownText:"सेकंड बाकी — गलत अलर्ट हो तो अभी रद्द करें।", actionHistory:"एक्शन हिस्ट्री", demoAlertOnly:"सिम्युलेटेड इवेंट", chooseZone:"काल्पनिक ज़ोन चुनें।",
     phase6DriverNote:"Driver SOS या सिम्युलेटेड इम्पैक्ट अलर्ट भेज सकता है। Impact अलर्ट केवल 10 सेकंड की अवधि में रद्द कर सकता है।",
     policeControlsOnly:"Police/Admin रिस्पॉन्स नियंत्रण", autoConfirmed:"10 सेकंड पूरे। इम्पैक्ट अलर्ट अपने आप पुष्ट हो गया।",
@@ -254,10 +288,87 @@ const hindiApiErrors = {
   "Traffic Police or Owner Admin access required":"Traffic Police या Owner Admin अनुमति आवश्यक है।",
   "Police account is awaiting Owner Admin approval":"Police अकाउंट Owner Admin की मंज़ूरी की प्रतीक्षा में है।",
   "This impact alert is not awaiting confirmation":"यह इम्पैक्ट अलर्ट पुष्टि की प्रतीक्षा में नहीं है।",
-  "Event acknowledged":"इवेंट स्वीकार किया गया।"
+  "Event acknowledged":"इवेंट स्वीकार किया गया।",
+  "Username must be 3–32 characters using letters, numbers, dot, underscore or hyphen.":"यूज़रनेम 3–32 अक्षरों का हो और उसमें केवल अक्षर, अंक, dot, underscore या hyphen हों।",
+  "Owner Admin is already configured":"Owner Admin पहले से सेटअप है।",
+  "Username or demo account already exists":"यूज़रनेम या डेमो अकाउंट पहले से मौजूद है।",
+  "Owner Admin setup is required first":"पहले Owner Admin सेटअप करना आवश्यक है।",
+  "Username is already in use":"यह यूज़रनेम पहले से इस्तेमाल हो रहा है।",
+  "Selected role does not match this account":"चुनी गई भूमिका इस अकाउंट से मेल नहीं खाती।",
+  "Pending Police registration not found":"मंज़ूरी के लिए लंबित Police रजिस्ट्रेशन नहीं मिला।",
+  "Active Traffic Police account not found":"सक्रिय Traffic Police अकाउंट नहीं मिला।",
+  "Disabled Traffic Police account not found":"बंद Traffic Police अकाउंट नहीं मिला।",
+  "Password must not be the same as the username.":"पासवर्ड यूज़रनेम जैसा नहीं होना चाहिए।",
+  "Driver Safety is available to Driver and Owner Admin accounts":"Driver Safety केवल Driver और Owner Admin अकाउंट के लिए उपलब्ध है।",
+  "Driver Safety session not found":"Driver Safety सेशन नहीं मिला।",
+  "Camera frame is empty":"कैमरे का फ़्रेम खाली है।",
+  "Camera frame is not a valid JPEG or PNG image":"कैमरा फ़्रेम मान्य JPEG या PNG इमेज नहीं है।",
+  "Camera frame resolution is too large":"कैमरा फ़्रेम का रिज़ॉल्यूशन बहुत बड़ा है।",
+  "Camera frame is too small":"कैमरा फ़्रेम बहुत छोटा है।",
+  "OpenCV face/eye cascade files are unavailable":"OpenCV की face/eye cascade फ़ाइलें उपलब्ध नहीं हैं।",
+  "This Driver Safety session is not active":"यह Driver Safety सेशन सक्रिय नहीं है।",
+  "Camera frame exceeds the 1 MB limit":"कैमरा फ़्रेम 1 MB की सीमा से बड़ा है।",
+  "No single face detected. Ensure only the driver is in frame, improve lighting and try again.":"एक ही चेहरा स्पष्ट नहीं मिला। फ्रेम में केवल Driver रखें, रोशनी बेहतर करें और फिर कोशिश करें।",
+  "Eyes not detected. Improve lighting, remove obstructions and look toward the camera before calibrating.":"आँखें पहचान में नहीं आईं। रोशनी बेहतर करें, रुकावट हटाएँ और कैलिब्रेशन से पहले कैमरे की ओर देखें।",
+  "Driver Safety event not found":"Driver Safety इवेंट नहीं मिला।",
+  "Only Driver and Owner Admin accounts can raise a demo SOS":"डेमो SOS केवल Driver और Owner Admin अकाउंट भेज सकते हैं।",
+  "Traffic Police or Owner Admin access required":"Traffic Police या Owner Admin अनुमति आवश्यक है।",
+  "Emergency alert not found":"इमरजेंसी अलर्ट नहीं मिला।",
+  "This impact alert is not awaiting confirmation":"यह इम्पैक्ट अलर्ट पुष्टि की प्रतीक्षा में नहीं है।",
+  "Wait for the full 10-second cancellation window or cancel the demo alert":"पूरे 10 सेकंड की अवधि पूरी होने दें या डेमो अलर्ट रद्द करें।",
+  "Emergency alert cancellation is not available for this role":"इस भूमिका के लिए इमरजेंसी अलर्ट रद्द करने की अनुमति नहीं है।",
+  "This alert can no longer be cancelled":"यह अलर्ट अब रद्द नहीं किया जा सकता।",
+  "Drivers can only cancel their impact alert during the 10-second window":"Driver केवल अपने इम्पैक्ट अलर्ट को 10 सेकंड की अवधि में रद्द कर सकता है।",
+  "Only open, confirmed alerts can be dispatched":"केवल खुले और पुष्ट अलर्ट डिस्पैच किए जा सकते हैं।",
+  "Only open or dispatched alerts can be resolved":"केवल खुले या डिस्पैच किए गए अलर्ट हल किए जा सकते हैं।",
+  "Owner Admin or Police access required":"Owner Admin या Police अनुमति आवश्यक है।",
+  "Event not found":"इवेंट नहीं मिला।",
+  "Supported formats: MP4, MOV, AVI, MKV and WebM":"समर्थित फ़ॉर्मेट: MP4, MOV, AVI, MKV और WebM।",
+  "Maximum video upload size is 40 MB":"वीडियो अपलोड की अधिकतम सीमा 40 MB है।",
+  "The uploaded file is empty or too small to be a valid video":"अपलोड की गई फ़ाइल खाली है या मान्य वीडियो के लिए बहुत छोटी है।",
+  "This file is not a readable video. Try a standard MP4 (H.264) clip.":"यह वीडियो फ़ाइल पढ़ी नहीं जा सकी। सामान्य MP4 (H.264) क्लिप आज़माएँ।",
+  "Traffic video job not found":"Traffic वीडियो जॉब नहीं मिली।",
+  "Video file is no longer available":"वीडियो फ़ाइल अब उपलब्ध नहीं है।",
+  "This video is already processing":"यह वीडियो अभी प्रोसेस हो रहा है।",
+  "This video has already been processed":"इस वीडियो का प्रोसेसिंग पहले ही हो चुका है।",
+  "Candidate not found":"संभावित इवेंट नहीं मिला।",
+  "Candidate has already been reviewed":"इस संभावित इवेंट की समीक्षा पहले ही हो चुकी है।",
+  "Database file is not available yet":"डेटाबेस फ़ाइल अभी उपलब्ध नहीं है।",
+  "Backup contains too many files":"बैकअप में बहुत अधिक फ़ाइलें हैं।",
+  "Backup archive contains an unsafe path":"बैकअप ZIP में असुरक्षित फ़ाइल पाथ है।",
+  "Backup archive cannot contain symbolic links":"बैकअप ZIP में symbolic link की अनुमति नहीं है।",
+  "Backup expands beyond the allowed size":"बैकअप खोलने पर कुल आकार निर्धारित सीमा से अधिक हो जाता है।",
+  "Database in backup is too large":"बैकअप में डेटाबेस फ़ाइल बहुत बड़ी है।",
+  "Backup contains an unsafe media filename":"बैकअप में मीडिया फ़ाइल का नाम असुरक्षित है।",
+  "Backup archive contains an unexpected file":"बैकअप ZIP में अनपेक्षित फ़ाइल है।",
+  "Uploaded backup is not a valid ZIP archive":"अपलोड किया गया बैकअप मान्य ZIP फ़ाइल नहीं है।",
+  "Backup archive does not contain road_rakshak.db":"बैकअप ZIP में road_rakshak.db मौजूद नहीं है।",
+  "Current Owner Admin account is no longer active":"वर्तमान Owner Admin अकाउंट अब सक्रिय नहीं है।",
+  "Backup Owner Admin identity could not be preserved":"बैकअप में Owner Admin पहचान सुरक्षित नहीं रखी जा सकी।",
+  "Could not preserve the current Owner Admin credential in the backup":"बैकअप में वर्तमान Owner Admin क्रेडेंशियल सुरक्षित नहीं रखा जा सका।",
+  "Backup database failed its integrity check":"बैकअप डेटाबेस की integrity जाँच विफल हुई।",
+  "Backup database is missing required Road Rakshak tables":"बैकअप डेटाबेस में Road Rakshak की आवश्यक tables नहीं हैं।",
+  "Backup does not belong to the currently signed-in Owner Admin identity":"यह बैकअप वर्तमान में साइन-इन Owner Admin का नहीं है।",
+  "Backup database could not be opened":"बैकअप डेटाबेस खोला नहीं जा सका।",
+  "Invalid backup filename":"बैकअप फ़ाइल का नाम मान्य नहीं है।",
+  "Backup file not found":"बैकअप फ़ाइल नहीं मिली।",
+  "Upload a Road Rakshak .zip backup":"Road Rakshak की .zip बैकअप फ़ाइल अपलोड करें।",
+  "Backup archive upload exceeds 128 MB":"बैकअप अपलोड 128 MB की सीमा से बड़ा है।",
+  "Event storage failed":"इवेंट सेव नहीं हो सका।",
+  "Manual SOS added to the simulated Police response queue.":"मैन्युअल SOS सिम्युलेटेड Police प्रतिक्रिया सूची में जुड़ गया।",
+  "Simulated impact created. The 10-second cancellation window is now active.":"सिम्युलेटेड इम्पैक्ट बना। 10 सेकंड की रद्द करने की अवधि शुरू हो गई है।",
+  "Simulated impact confirmed and sent to the Police response queue.":"सिम्युलेटेड इम्पैक्ट पुष्ट होकर Police प्रतिक्रिया सूची में भेजा गया।",
+  "Emergency demo alert cancelled.":"इमरजेंसी डेमो अलर्ट रद्द हुआ।",
+  "Simulated ambulance dispatched on the demo route.":"सिम्युलेटेड एम्बुलेंस डेमो रूट पर डिस्पैच हुई।",
+  "Demo alert marked resolved.":"डेमो अलर्ट हल किया गया।",
+  "No single face is available (face missing or multiple faces detected). Monitoring cues are paused.":"एक चेहरा स्पष्ट नहीं है या कई चेहरे दिखे हैं। मॉनिटरिंग संकेत रोक दिए गए हैं।",
+  "Eyes are not being detected. Take a safe break and verify the camera view.":"आँखें पहचान में नहीं आ रहीं। सुरक्षित जगह पर ब्रेक लें और कैमरे का दृश्य जाँचें।",
+  "Face position shifted from calibration. This is only a rough attention cue.":"चेहरे की स्थिति कैलिब्रेशन से बदली है। यह केवल एक सामान्य ध्यान-संबंधी संकेत है।",
+  "Eyes are not clearly visible. Lighting, glasses or head angle may affect this result.":"आँखें स्पष्ट नहीं दिख रहीं। रोशनी, चश्मा या सिर का कोण परिणाम बदल सकता है।",
+  "Face and eye regions are visible.":"चेहरा और आँखों का क्षेत्र दिखाई दे रहा है।"
 };
 
-function localiseApiError(message) {
+function localiseServerText(message) {
   if (currentLanguage !== "hi" || typeof message !== "string") return message;
   if (message.startsWith("Too many wrong passwords. Try again in ")) {
     const seconds = message.match(/(\\d+) seconds/);
@@ -299,7 +410,7 @@ async function apiRequest(path, options = {}) {
     const detail = Array.isArray(payload.detail)
       ? payload.detail.map((item) => `${(item.loc || []).slice(1).join(" ")} ${item.msg.replace(/^Value error, /, "")}`.trim().replace(/_/g, " ")).join("; ")
       : payload.detail;
-    const error = new Error(localiseApiError(detail || payload.message || `Request failed (${response.status})`));
+    const error = new Error(localiseServerText(detail || payload.message || `Request failed (${response.status})`));
     error.status = response.status;
     const sessionEnded = response.status === 401
       && ["Authentication required", "Session expired or invalid"].includes(payload.detail);
@@ -753,7 +864,7 @@ async function loadTrafficCandidates() {
       const body = document.createElement("div");
       body.className = "traffic-candidate-body";
       const title = document.createElement("strong");
-      title.textContent = candidate.label || candidateTypeLabel(candidate.event_type);
+      title.textContent = candidateTypeLabel(candidate.event_type);
       const meta = document.createElement("small");
       const sourceText = candidate.source === "simulated_demo_scenario" ? t("sourceDemo") :
         (candidate.source.includes("onnx") ? t("sourceModel") : t("sourceMotion"));
@@ -940,7 +1051,7 @@ async function calibrateDriverMonitoring() {
     const result = await postDriverFrame("/api/v1/driver-safety/sessions/" + encodeURIComponent(driverSafetySession.session_id) + "/calibrate");
     driverSafetyCalibrated = true;
     setDriverStatus(t("calibrationSuccess"), "success");
-    document.getElementById("driverCurrentAlert").textContent = result.message;
+    document.getElementById("driverCurrentAlert").textContent = localiseServerText(result.message);
     clearDriverFrameTimer();
     driverFrameTimer = window.setInterval(sendDriverSafetyFrame, 650);
     sendDriverSafetyFrame();
@@ -1161,6 +1272,19 @@ let emergencyAnimationStart = 0;
 let emergencyCurrentRoute = null;
 let emergencyRequestBusy = false;
 
+function emergencyActionLabel(action) {
+  const labels = {
+    manual_sos_raised:"actionManualSos",
+    impact_simulated:"actionImpactSimulated",
+    impact_auto_confirmed:"actionImpactAutoConfirmed",
+    impact_confirmed:"actionImpactConfirmed",
+    alert_cancelled:"actionAlertCancelled",
+    ambulance_dispatched:"actionAmbulanceDispatched",
+    alert_resolved:"actionAlertResolved"
+  };
+  return labels[action] ? t(labels[action]) : action.replaceAll("_", " ");
+}
+
 function emergencyStatusLabel(status) {
   const labels = {
     awaiting_confirmation: t("awaitingConfirm"),
@@ -1288,7 +1412,7 @@ function renderEmergencyAlerts(items) {
     const copy = document.createElement("div");
     copy.className = "emergency-alert-copy";
     const title = document.createElement("strong");
-    title.textContent = item.title;
+    title.textContent = item.source === "manual_sos" ? t("manualSosTitle") : t("impactTitle");
     const meta = document.createElement("small");
     const sourceLabel = item.source === "manual_sos" ? t("manualSosSource") : t("impactSource");
     meta.textContent = sourceLabel + " · " + item.zone + " · " + new Date(item.created_at).toLocaleString();
@@ -1300,11 +1424,12 @@ function renderEmergencyAlerts(items) {
     card.append(top);
     const details = document.createElement("p");
     details.className = "emergency-alert-details";
-    details.textContent = item.details + " · " + item.route_distance_km.toFixed(1) + " km / " + item.eta_minutes + " min (demo)";
+    const baseDetails = item.source === "manual_sos" ? t("manualSosDetail") : t("impactDetail");
+    details.textContent = baseDetails + " · " + item.route_distance_km.toFixed(1) + " km / " + item.eta_minutes + " min " + t("demoDistanceSuffix");
     card.append(details);
     const history = document.createElement("small");
     history.className = "emergency-history";
-    history.textContent = t("actionHistory") + ": " + item.history.map((action) => action.action.replaceAll("_", " ")).join(" → ");
+    history.textContent = t("actionHistory") + ": " + item.history.map((action) => emergencyActionLabel(action.action)).join(" → ");
     card.append(history);
     const actions = document.createElement("div");
     actions.className = "emergency-card-actions";
