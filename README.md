@@ -4,7 +4,7 @@
 
 Road Rakshak is a software-first road-safety prototype being prepared for a hackathon submission on **20 December 2026**. The submission build is scoped to three connected modules: AI Traffic Monitoring, Driver Safety and Emergency Response.
 
-> **Current status:** Phase-wise development is in progress. The repository currently contains a FastAPI event-ingestion starter, SQLite event storage, API tests and project documentation. The landing page, Phase 3 local authentication and Phase 4 Traffic Monitoring core workflow are implemented. Driver Safety and Emergency Response are still in development. Do not present planned features as completed functionality.
+> **Current status (13 December 2026):** Core implementation for Phases 1–7 is on the `feature/software-hackathon-mvp` branch. This includes authentication, Traffic Monitoring, experimental Driver Safety cues, simulated Emergency Response, the Admin Command Centre, reports, password-confirmed reset and local backup/restore. Manual verification on the target Windows 10 / 4 GB RAM laptop and Phase 8 submission QA remain pending.
 
 ## Hackathon scope
 
@@ -19,7 +19,7 @@ Road Rakshak is a software-first road-safety prototype being prepared for a hack
 ### 2. Driver Safety
 - Local webcam monitoring with explicit start/stop controls.
 - Face visibility and calibration guidance.
-- Prototype-level eye-closure, yawning, head-nod and distraction indicators.
+- Experimental Haar-cascade face visibility, eye-region visibility and face-position-shift cues. These are not eye-closure, gaze or medical-grade drowsiness detection.
 - Three-level warnings and local event history.
 - Alcohol detection is software simulation only in this submission.
 
@@ -29,11 +29,21 @@ Road Rakshak is a software-first road-safety prototype being prepared for a hack
 - Fictional offline map with simulated coordinates and ambulance route.
 - Police demo controls to dispatch, cancel or resolve a simulated incident.
 
+### 4. Integration & Admin Tools
+- Owner Admin Command Centre overview for user, traffic, Driver Safety and Emergency Response records.
+- CSV export and browser print-to-PDF summary.
+- Password-confirmed demo-data reset with a pre-reset safety backup; accounts and module settings are preserved.
+- ZIP backup/restore for the SQLite database and uploaded traffic clips, with current Owner Admin identity/password validation.
+- Daily backup attempt on application startup, configurable backup rotation and traffic-upload/event-metadata retention.
+- Optional blur of the on-screen webcam preview; source frames are still processed locally and never saved.
+
 ## What is real and what is simulated
 
 - The existing event API and SQLite persistence are implemented as a starter.
 - Phase 4 adds authenticated traffic-video upload (40 MB limit), two synthetic offline sample clips, OpenCV CPU processing, configurable lane direction/density settings, candidate review and clearly labelled demo scenarios.
 - Phase 3 adds first-run Owner Admin setup, PBKDF2 password hashing, random one-time demo credentials, database-backed sessions, driver registration, Police approval and role-protected user management.
+- Phase 7 adds integrated operational summaries, CSV/printable reports, demo-data reset, local ZIP backup/restore and configurable retention.
+- Driver Safety does not save camera snapshots. Backup archives include SQLite data and uploaded traffic clips, but not optional ONNX model weights.
 - AI detections will be treated as experimental candidates and must be reviewed before any enforcement decision.
 - No semantic ONNX traffic model is bundled by default. See [optional model setup](models/README.md); never interpret the default motion fallback as vehicle or violation detection.
 - Predefined scenarios are **simulated demo events**, not AI detections.

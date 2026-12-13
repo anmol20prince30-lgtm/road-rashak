@@ -31,7 +31,7 @@ The landing-page Command Centre values remain illustrative sample data. Default 
 The submission prototype has three modules:
 
 1. **AI Traffic Monitoring** — recorded video upload and synthetic sample clips; optional ONNX vehicle/person detection; motion-region fallback when no model is installed; wrong-way candidates with a semantic model; specialist no_helmet/triple_riding classes where available; configurable density thresholds and human review.
-2. **Driver Safety** — manually controlled webcam monitoring; face visibility/calibration; prototype-level eye-closure, yawning, head-nod and distraction indicators; three-level visual/sound alerts.
+2. **Driver Safety** — manually controlled webcam monitoring; face visibility/calibration; experimental Haar-cascade eye-region visibility and face-position-shift cues; three-level visual/sound alerts. It does not detect confirmed eye closure, yawning or gaze direction.
 3. **Emergency Response** — manual SOS; simulated impact values; server-enforced 10-second cancellation window; fictional offline map; simulated ambulance route; Police dispatch/cancel/resolve controls. No real GPS, ambulance, hospital or emergency service is connected.
 
 Alcohol detection is **simulation-only** for this submission. GPS coordinates and ambulance movement are simulated. No real emergency service, public traffic signal, eChallan, or government system is connected.
@@ -53,7 +53,7 @@ Alcohol detection is **simulation-only** for this submission. GPS coordinates an
 
 **Must work for the submission:** app launch, role-based demo login, SQLite event records, clear Demo Mode labels, traffic-video playback and repeatable demo events, webcam start/stop, simulated alcohol/crash flows, Police emergency controls, and a polished Command Centre.
 
-**Attempt as real local AI where feasible:** lightweight vehicle/person detection and webcam face/eye/mouth indicators. Treat results as experimental candidates, not enforcement decisions.
+**Attempt as real local AI where feasible:** lightweight vehicle/person detection and webcam face/eye visibility cues. Treat results as experimental candidates, not enforcement decisions.
 
 **Fallback:** predefined demo scenarios may be used when a model is unavailable or too slow. Demo events must be visibly labelled as simulated; they must never be presented as model detections.
 
