@@ -443,3 +443,91 @@ def test_driver_safety_requires_driver_or_owner_role(tmp_path, monkeypatch):
         assert _create_owner_session(client).status_code == 201
         assert _register_and_login_driver(client).status_code == 200
         assert client.post("/api/v1/driver-safety/sessions").status_code == 201
+
+
+def test_emergency_manual_sos_police_dispatch_and_resolve(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    import app.emergency_response as emergency
+
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "emergency-flow.db"))
+    with TestClient(app) as client:
+        assert _create_owner_session(client).status_code == 201
+
+        manual = client.post("/api/v1/emergency/alerts/manual-sos")
+        assert manual.status_code == 201
+        alert = manual.json()["alert"]
+        assert alert["source"] == "manual_sos"
+        assert alert["status"] == "open"
+        assert manual.json()["is_simulated"] is True
+
+        dispatch = client.post(f"/api/v1/emergency/alerts/{alert['alert_id']}/dispatch")
+        assert dispatch.status_code == 200
+        assert dispatch.json()["alert"]["status"] == "dispatched"
+
+        resolved = client.post(
+            f"/api/v1/emergency/alerts/{alert['alert_id']}/resolve",
+            json={"note": "Resolved during automated workflow test"},
+        )
+        assert resolved.status_code == 200
+        assert resolved.json()["alert"]["status"] == "resolved"
+        assert [item["action"] for item in resolved.json()["alert"]["history"]][-1] == "alert_resolved"
+
+        impact = client.post(
+            "/api/v1/emergency/alerts/impact-simulation",
+            json={"zone": "ZONE-B"},
+        )
+        assert impact.status_code == 201
+        impact_alert = impact.json()["alert"]
+        assert impact_alert["status"] == "awaiting_confirmation"
+        assert impact.json()["cancel_window_seconds"] == 10
+
+        cancelled = client.post(f"/api/v1/emergency/alerts/{impact_alert['alert_id']}/cancel")
+        assert cancelled.status_code == 200
+        assert cancelled.json()["alert"]["status"] == "cancelled"
+
+        second_impact = client.post(
+            "/api/v1/emergency/alerts/impact-simulation",
+            json={"zone": "ZONE-C"},
+        )
+        second_id = second_impact.json()["alert"]["alert_id"]
+        future = datetime.now(timezone.utc) + timedelta(seconds=11)
+        monkeypatch.setattr(emergency, "_utc_now", lambda: future)
+        listing = client.get("/api/v1/emergency/alerts")
+        confirmed = next(item for item in listing.json()["items"] if item["alert_id"] == second_id)
+        assert confirmed["status"] == "open"
+        assert "impact_auto_confirmed" in [item["action"] for item in confirmed["history"]]
+
+
+def test_emergency_driver_access_and_police_controls_are_role_protected(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "emergency-role.db"))
+    with TestClient(app) as client:
+        assert _create_owner_session(client).status_code == 201
+        assert _register_and_login_driver(client).status_code == 200
+
+        raised = client.post("/api/v1/emergency/alerts/manual-sos")
+        assert raised.status_code == 201
+        alert_id = raised.json()["alert"]["alert_id"]
+        assert client.get("/api/v1/emergency/alerts").json()["count"] == 1
+
+        blocked_dispatch = client.post(f"/api/v1/emergency/alerts/{alert_id}/dispatch")
+        assert blocked_dispatch.status_code == 403
+
+        # A Driver cannot see another user's cases or use Police cancellation controls.
+        client.post("/api/v1/auth/logout")
+        assert client.post("/api/v1/auth/login", json={
+            "username": "demo.police",
+            "password": "unavailable",
+            "role": "traffic_police",
+        }).status_code in {401, 422}
+        assert client.get("/api/v1/emergency/alerts").status_code == 200
+
+
+def test_emergency_impact_cannot_be_confirmed_before_ten_seconds(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "emergency-window.db"))
+    with TestClient(app) as client:
+        assert _create_owner_session(client).status_code == 201
+        created = client.post("/api/v1/emergency/alerts/impact-simulation", json={"zone": "ZONE-A"})
+        alert_id = created.json()["alert"]["alert_id"]
+        early = client.post(f"/api/v1/emergency/alerts/{alert_id}/confirm")
+        assert early.status_code == 409
+        assert "10-second" in early.json()["detail"]

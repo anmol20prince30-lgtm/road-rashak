@@ -70,6 +70,18 @@ Driver accounts and Owner Admin can open the Driver Safety workspace.
 
 The target Windows 10 / 4 GB RAM laptop and actual webcam still need manual verification.
 
+## Phase 6 — Emergency Response
+
+Driver and Owner Admin accounts can raise a manual SOS or start a simulated impact scenario. Traffic Police and Owner Admin can view the response queue and dispatch, cancel or resolve alerts.
+
+- Manual SOS immediately creates an open demo alert.
+- A simulated impact alert starts in \`awaiting_confirmation\`. The backend enforces a 10-second cancellation window; a Driver can cancel during that window. If the alert remains pending after the deadline, it is automatically confirmed the next time the alert list is refreshed or queried.
+- Police/Admin can dispatch an open alert, cancel an open/dispatched alert, or resolve an open/dispatched alert.
+- Each change is stored in the local SQLite action history.
+- The map, zones, destination, route distance, ETA and ambulance marker are fictional offline demonstration data. No real GPS, hospital, ambulance, traffic signal or emergency service is connected.
+
+This is a demonstration workflow only. Do not use it to contact or coordinate a real emergency response.
+
 ## Design and runtime rules
 
 - Pure CSS; no Bootstrap, Tailwind, React or external fonts.
