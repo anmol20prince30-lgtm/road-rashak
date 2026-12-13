@@ -51,7 +51,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 [hidden] { display: none !important; }
 
 .ambient { position: absolute; z-index: -1; pointer-events: none; filter: blur(90px); border-radius: 50%; }
-.ambient-one { width: 420px; height: 420px; top: 120px; right: -220px; background: rgba(14,130,154,.12); }
+.ambient-one { width: 420px; height: 420px; top: 120px; right: 0; background: rgba(14,130,154,.12); }
 .ambient-two { width: 280px; height: 280px; top: 900px; left: -180px; background: rgba(195,95,76,.09); }
 .section-wrap { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
 
@@ -169,7 +169,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .chip-top { top: -21px; right: -16px; }.chip-bottom { bottom: -22px; left: -28px; }
 .chip-icon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; font-size: 14px; }.chip-ai { color: var(--cyan); background: var(--cyan-soft); }.chip-safe { color: var(--green); background: var(--green-soft); }
 .floating-chip span:last-child { display: flex; flex-direction: column; gap: 0; }.floating-chip b { color: #e2eaf2; font-size: 9px; }.floating-chip small { color: #8295a9; font-size: 8px; }
-.hero-grid-glow { position: absolute; z-index: -1; width: 65%; height: 70%; right: -9%; top: 13%; opacity: .2; background-image: radial-gradient(rgba(93,216,230,.42) .7px, transparent .7px); background-size: 17px 17px; mask-image: radial-gradient(ellipse, black, transparent 70%); }
+.hero-grid-glow { position: absolute; z-index: -1; width: 65%; height: 70%; right: 0; top: 13%; opacity: .2; background-image: radial-gradient(rgba(93,216,230,.42) .7px, transparent .7px); background-size: 17px 17px; mask-image: radial-gradient(ellipse, black, transparent 70%); }
 
 .trust-strip { display: grid; grid-template-columns: 1.25fr repeat(3, 1fr); align-items: center; gap: 22px; min-height: 112px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .strip-kicker { color: #71859c; font-size: 9px; font-weight: 800; letter-spacing: .15em; }

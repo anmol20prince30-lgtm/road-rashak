@@ -122,6 +122,12 @@ def initialise_traffic_database() -> None:
             )
         """)
         connection.execute("CREATE INDEX IF NOT EXISTS idx_traffic_jobs_created ON traffic_jobs(created_at)")
+        # Processing runs inside this server process, so a job still marked "processing"
+        # at startup was interrupted and would otherwise stay locked forever.
+        connection.execute(
+            "UPDATE traffic_jobs SET status='failed',error_message=?,updated_at=? WHERE status='processing'",
+            ("Processing was interrupted. Press Process to run it again.", _now()),
+        )
         connection.execute("CREATE INDEX IF NOT EXISTS idx_traffic_candidates_status ON traffic_candidates(status,created_at)")
         connection.execute("""
             CREATE TABLE IF NOT EXISTS traffic_settings (
