@@ -9,12 +9,12 @@ from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from .admin_tools import initialise_admin_tools_database, router as admin_tools_router, run_daily_maintenance
-from .auth import initialise_auth_database, router as auth_router
+from .auth import get_current_user, initialise_auth_database, require_owner_admin, router as auth_router
 from .driver_safety import initialise_driver_safety_database, router as driver_safety_router
 from .emergency_response import initialise_emergency_database, router as emergency_router
 from .traffic import initialise_traffic_database, router as traffic_router
@@ -113,6 +113,12 @@ class RoadEvent(BaseModel):
     integrity: IntegrityInfo | None = None
 
 
+def require_event_reader(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] not in {"owner_admin", "traffic_police"}:
+        raise HTTPException(status_code=403, detail="Owner Admin or Police access required")
+    return user
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialise_database()
@@ -148,7 +154,9 @@ def health() -> dict[str, str]:
 
 
 @app.post("/api/v1/events", status_code=202)
-def ingest_event(event: RoadEvent) -> dict[str, Any]:
+def ingest_event(
+    event: RoadEvent, _: dict = Depends(require_owner_admin)
+) -> dict[str, Any]:
     event_json = event.model_dump(mode="json")
     received_at = datetime.now(timezone.utc).isoformat()
     try:
@@ -187,6 +195,7 @@ def ingest_event(event: RoadEvent) -> dict[str, Any]:
 def list_events(
     limit: int = Query(default=50, ge=1, le=200),
     event_type: str | None = Query(default=None, max_length=100),
+    _: dict = Depends(require_event_reader),
 ) -> dict[str, Any]:
     with database() as connection:
         if event_type:
@@ -204,7 +213,9 @@ def list_events(
 
 
 @app.get("/api/v1/events/{event_id}")
-def get_event(event_id: UUID) -> dict[str, Any]:
+def get_event(
+    event_id: UUID, _: dict = Depends(require_event_reader)
+) -> dict[str, Any]:
     with database() as connection:
         row = connection.execute(
             "SELECT event_json FROM events WHERE event_id = ?", (str(event_id),)

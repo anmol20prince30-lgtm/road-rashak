@@ -26,6 +26,10 @@ def test_health_endpoint():
 def test_event_ingestion_is_idempotent(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "events.db"))
     with TestClient(app) as client:
+        client.post(
+            "/api/v1/auth/setup-owner-admin",
+            json={"full_name": "Event Owner", "username": "event.owner", "password": "Test-Only-Password-2026"},
+        )
         first = client.post("/api/v1/events", json=SAMPLE_EVENT)
         second = client.post("/api/v1/events", json=SAMPLE_EVENT)
         listing = client.get("/api/v1/events")
@@ -46,6 +50,10 @@ def test_invalid_confidence_is_rejected(tmp_path, monkeypatch):
         "confidence": 1.5,
     }
     with TestClient(app) as client:
+        client.post(
+            "/api/v1/auth/setup-owner-admin",
+            json={"full_name": "Event Owner", "username": "event.owner", "password": "Test-Only-Password-2026"},
+        )
         response = client.post("/api/v1/events", json=invalid)
     assert response.status_code == 422
 

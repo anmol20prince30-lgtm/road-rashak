@@ -39,7 +39,7 @@ Road Rakshak is a software-first road-safety prototype being prepared for a hack
 
 ## What is real and what is simulated
 
-- The existing event API and SQLite persistence are implemented as a starter.
+- The existing event API and SQLite persistence are implemented as a starter. The event API requires a signed-in session: Owner Admin to write, Owner Admin or Police to read.
 - Phase 4 adds authenticated traffic-video upload (40 MB limit), two synthetic offline sample clips, OpenCV CPU processing, configurable lane direction/density settings, candidate review and clearly labelled demo scenarios.
 - Phase 3 adds first-run Owner Admin setup, PBKDF2 password hashing, random one-time demo credentials, database-backed sessions, driver registration, Police approval and role-protected user management.
 - Phase 7 adds integrated operational summaries, CSV/printable reports, demo-data reset, local ZIP backup/restore and configurable retention.
@@ -72,7 +72,7 @@ road-rashak/
 └── .github/workflows/        # CI checks
 ```
 
-See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md), [Hackathon Demo Runbook](docs/HACKATHON_DEMO_RUNBOOK.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
+See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md), [Hackathon Demo Runbook](docs/HACKATHON_DEMO_RUNBOOK.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), [Phase 1 Audit](docs/PHASE1_AUDIT.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
 
 ## Current backend quick start
 
@@ -96,6 +96,8 @@ Run the current backend tests:
 cd backend
 pytest -q
 ```
+
+Tests use temporary folders and do not touch your local data. The optional Docker setup serves the API only, without the dashboard.
 
 The app will use a local SQLite file by default. Set ROADRAKSHAK_DB_PATH to use a different path.
 

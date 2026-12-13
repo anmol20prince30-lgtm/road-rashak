@@ -9,7 +9,7 @@ import stat
 import tempfile
 import uuid
 import zipfile
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 from io import StringIO
 from pathlib import Path, PurePosixPath
@@ -158,7 +158,7 @@ def _create_backup(reason: str, daily: bool = False) -> dict:
     os.close(snapshot_fd)
     snapshot_path = Path(snapshot_name)
     try:
-        with sqlite3.connect(database_path) as source, sqlite3.connect(snapshot_path) as destination:
+        with closing(sqlite3.connect(database_path)) as source, closing(sqlite3.connect(snapshot_path)) as destination:
             source.backup(destination)
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
             archive.write(snapshot_path, arcname="road_rakshak.db")
@@ -418,7 +418,7 @@ def _validate_backup_archive(archive_path: Path, staging_dir: Path) -> tuple[Pat
 
 def _validate_database_snapshot(path: Path, user: dict, password: str) -> None:
     try:
-        with sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True) as connection:
+        with closing(sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)) as connection:
             check = connection.execute("PRAGMA integrity_check").fetchone()[0]
             if check != "ok":
                 raise HTTPException(status_code=400, detail="Backup database failed its integrity check")
@@ -548,7 +548,7 @@ async def restore_backup(
         moved_new_uploads = True
 
         try:
-            with sqlite3.connect(staged_db) as source, sqlite3.connect(_db_path()) as destination:
+            with closing(sqlite3.connect(staged_db)) as source, closing(sqlite3.connect(_db_path())) as destination:
                 source.backup(destination)
         except Exception:
             if moved_new_uploads and uploads_target.exists():

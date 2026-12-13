@@ -10,3 +10,7 @@ data/
 # Local runtime data and backup archives
 backend/data/backups/
 backend/data/traffic_uploads/
+
+# Local virtual environments and optional model weights
+venv/
+models/*.onnx

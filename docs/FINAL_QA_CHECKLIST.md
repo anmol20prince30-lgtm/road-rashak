@@ -10,7 +10,7 @@ This checklist separates automated checks from tests that require the actual Win
 
 | Area | Evidence | Status |
 |---|---|---|
-| Backend regression | Latest successful GitHub Actions run: 22 passed, 1 warning. The following commit changed docs only; backend code was unchanged. | Automated pass |
+| Backend regression | Latest successful GitHub Actions run: 22 passed, 1 warning. The following commit changed docs only; backend code was unchanged. After the Phase 1 repairs, 26 tests passed locally on Linux (Python 3.11 and 3.13); CI has not yet run on those changes. | Local pass; CI pending |
 | Dashboard JavaScript/reference checks | Syntax, DOM references and translation keys checked during development. | Partial automated pass |
 | Windows clean install | Not yet verified on the submission laptop. | Manual pending |
 | Chrome responsive layout | Not yet verified on the submission laptop. | Manual pending |
