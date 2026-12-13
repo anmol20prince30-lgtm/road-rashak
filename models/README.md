@@ -6,7 +6,7 @@ Road Rakshak does **not** bundle model weights by default. The app is designed t
 
 Run `get_traffic_model.bat` from the project folder, then restart the app. It downloads YOLOv5n (about 4 MB) from the official Ultralytics release and checks its SHA-256. YOLOv5 is licensed **AGPL-3.0**: check that this fits your event's rules, credit Ultralytics, and do not commit the file.
 
-With it, the app detects people and vehicles and can flag wrong-way candidates. It still has **no helmet or triple-riding classes**. To go back to motion fallback, delete `models/traffic.onnx`.
+With it, the app can produce COCO person/vehicle class candidates and rule-based wrong-way candidates. This model path has **not been measured on representative real-road footage**, so no road-level accuracy claim is supported. It still has **no helmet or triple-riding classes**. To go back to motion fallback, delete `models/traffic.onnx`.
 
 ## Enable a local ONNX object detector
 

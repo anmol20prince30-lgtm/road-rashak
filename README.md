@@ -19,7 +19,8 @@ Road Rakshak is a software-first road-safety prototype being prepared for a hack
 ### 2. Driver Safety
 - Local webcam monitoring with explicit start/stop controls.
 - Face visibility and calibration guidance.
-- Experimental Haar-cascade face visibility, eye-region visibility and face-position-shift cues. These are not eye-closure, gaze or medical-grade drowsiness detection.
+- Experimental Haar-cascade face visibility, eye-region visibility and face-position-shift cues. Multi-face frames are treated as ambiguous and monitoring pauses rather than selecting the largest face. These are not eye-closure, gaze or medical-grade drowsiness detection.
+- Webcam monitoring pauses when the browser tab is hidden; emergency queue refreshes when the tab becomes visible again. Background notifications are not guaranteed.
 - Three-level warnings and local event history.
 - Alcohol detection is software simulation only in this submission.
 

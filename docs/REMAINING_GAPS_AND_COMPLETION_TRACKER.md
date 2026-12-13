@@ -13,10 +13,10 @@
 | 5 | Driver Safety is an experimental Haar cue | DOCUMENTED LIMITATION | Keep claims limited to face/eye-region visibility and face-position shift. |
 | 6 | Largest face may not be the driver | FIX COMMITTED — TEST ADDED | Multi-face frames are treated as ambiguous; the detector no longer selects the largest face. Browser/manual camera checks pending. |
 | 7 | GPS, dispatch, signals and MQ-3 are simulated/offline | HARDWARE / API DEPENDENCY | Keep simulation labels; integrate only with real hardware/services after testing. |
-| 8 | Approved Police account cannot be disabled | IMPLEMENTED — TESTED | Owner Admin can disable/enable active Police accounts; disabling revokes active sessions. CI passed. |
-| 9 | User/Admin password change is missing | IMPLEMENTED — TESTED | Masked password form, current-password verification, session revocation and current-session renewal; CI passed. |
-| 10 | Login lockout is short and memory-only | IMPLEMENTED — TESTED | SQLite-backed five-attempt lockout escalates from 60 seconds up to 15 minutes and survives process-state reset. CI passed. |
-| 11 | Old backup requires the old password hash | IMPLEMENTED — TESTED | Restore verifies the live password and preserves its current PBKDF2 hash after backup identity validation. CI passed. |
+| 8 | Approved Police account cannot be disabled | IMPLEMENTED — TESTED | Owner Admin can disable/enable active Police accounts; disabling revokes active sessions. Latest CI includes the regression suite. |
+| 9 | User/Admin password change is missing | IMPLEMENTED — TESTED | Masked password form, current-password verification, session revocation and current-session renewal; CI check pending for final UI commit. |
+| 10 | Login lockout is short and memory-only | IMPLEMENTED — TESTED | SQLite-backed five-attempt lockout escalates from 60 seconds up to 15 minutes and survives process-state reset. CI check pending for final auth update. |
+| 11 | Old backup requires the old password hash | IMPLEMENTED — TESTED | Restore verifies the live password and preserves its current PBKDF2 hash after backup identity validation. Earlier CI passed; final branch check pending. |
 | 12 | Hindi mode leaves backend messages/event labels in English | PARTIALLY IMPLEMENTED | Common auth/Driver Safety API errors and Driver Safety event labels translate; unknown errors and some module labels may remain English. |
 | 13 | Phase 6/7 audit was interrupted | AUDIT COMPLETED | See `PHASE6_AUDIT.md` and `PHASE7_AUDIT.md`; implementation gaps remain listed here. |
 | 14 | Main and feature branches differ | VERIFIED / BRANCH MANAGEMENT | Main is at 452d8b2; feature contains newer Phase 3–5 fixes. Branches diverge. Keep developing on feature; do not merge automatically. |
