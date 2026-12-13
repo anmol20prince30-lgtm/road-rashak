@@ -316,6 +316,70 @@
         <div id="trafficCandidates" class="traffic-candidates"><p class="empty-state" data-i18n="noTrafficCandidates">No candidates yet. Upload a clip or add a demo scenario.</p></div>
       </div>
     </div>
+
+    <div class="workspace-panel driver-safety-workbench" id="driverSafetyWorkbench" hidden>
+      <div class="traffic-workbench-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="driverSafetyModuleLabel">MODULE 02 · DRIVER SAFETY</span></div>
+          <h2 data-i18n="driverSafetyTitle">Driver safety monitor</h2>
+          <p data-i18n="driverSafetySub">A manually controlled webcam awareness prototype for face and eye visibility cues.</p>
+        </div>
+        <span class="traffic-offline-chip"><i></i><span data-i18n="localCpu">LOCAL CPU</span></span>
+      </div>
+      <div class="traffic-notice driver-safety-warning">
+        <span class="notice-icon">ⓘ</span>
+        <div><strong data-i18n="driverSafetyLimitsTitle">Experimental demo — not a certified safety system</strong>
+          <p data-i18n="driverSafetyLimits">This does not diagnose drowsiness, track gaze or detect alcohol. Haar-cascade cues can be wrong. Never use or interact with this prototype while driving; it is for a stationary demo only.</p>
+        </div>
+      </div>
+      <div class="driver-safety-grid">
+        <section class="traffic-subpanel driver-camera-panel">
+          <div class="traffic-subheading">
+            <div><span class="panel-kicker" data-i18n="cameraInput">CAMERA INPUT</span><h3 data-i18n="webcamPreview">Webcam preview</h3></div>
+            <span class="soft-chip" data-i18n="notRecorded">NOT RECORDED</span>
+          </div>
+          <div class="driver-camera-frame">
+            <video id="driverCameraPreview" muted playsinline></video>
+            <div class="driver-camera-placeholder" id="driverCameraPlaceholder">
+              <span>◎</span><strong data-i18n="cameraStopped">Camera is off</strong><small data-i18n="cameraStartHint">Press Start Camera to request browser permission.</small>
+            </div>
+          </div>
+          <canvas id="driverFrameCanvas" width="320" height="240" hidden></canvas>
+          <div class="driver-camera-actions">
+            <button class="button button-primary button-small" id="driverStartCamera" type="button" data-i18n="startCamera">Start camera</button>
+            <button class="button button-quiet button-small" id="driverCalibrateCamera" type="button" disabled data-i18n="calibrateCamera">Calibrate</button>
+            <button class="button button-quiet button-small" id="driverStopCamera" type="button" disabled data-i18n="stopCamera">Stop</button>
+          </div>
+          <p class="driver-session-status" id="driverSessionStatus" role="status" data-i18n="cameraNotStarted">Camera has not been started.</p>
+          <div class="driver-guidance"><strong data-i18n="calibrationGuideTitle">Calibration guide</strong><span data-i18n="calibrationGuide">Sit still, face the camera and keep your face centred. Click Calibrate once your face is clearly visible.</span></div>
+        </section>
+        <section class="traffic-subpanel">
+          <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="liveIndicators">LIVE INDICATORS</span><h3 data-i18n="awarenessStatus">Awareness status</h3></div><span class="soft-chip" id="driverAlertLevel">IDLE</span></div>
+          <div class="driver-metrics">
+            <div class="driver-metric"><small data-i18n="faceVisibility">FACE VISIBILITY</small><strong id="driverFaceMetric">—</strong></div>
+            <div class="driver-metric"><small data-i18n="eyeVisibility">EYE VISIBILITY</small><strong id="driverEyesMetric">—</strong></div>
+            <div class="driver-metric"><small data-i18n="attentionCue">ATTENTION CUE</small><strong id="driverAttentionMetric">—</strong></div>
+          </div>
+          <div class="driver-current-alert" id="driverCurrentAlert" aria-live="polite" data-i18n="awaitingCamera">Waiting for camera calibration.</div>
+          <label class="driver-sound-option"><input type="checkbox" id="driverSoundAlerts" checked><span data-i18n="soundAlerts">Enable simple alert tones</span></label>
+          <div class="driver-safety-subheading"><h3 data-i18n="alcoholSimulation">Alcohol status demo</h3><span class="soft-chip" data-i18n="simulatedOnly">SIMULATED ONLY</span></div>
+          <p class="driver-small-note" data-i18n="alcoholSimulationNote">No MQ-3 or breath sensor is connected. Choose a demo state to add a clearly labelled event.</p>
+          <div class="driver-demo-controls">
+            <select id="driverAlcoholDemoLevel" aria-label="Simulated alcohol status">
+              <option value="clear" data-i18n="demoClear">Clear demo</option>
+              <option value="warning" data-i18n="demoWarning">Warning demo</option>
+              <option value="critical" data-i18n="demoCritical">Critical demo</option>
+            </select>
+            <button class="button button-quiet button-small" id="driverAddAlcoholDemo" type="button" data-i18n="addDemoEvent">Add demo event</button>
+          </div>
+        </section>
+      </div>
+      <section class="traffic-subpanel driver-events-panel">
+        <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="eventTimeline">EVENT TIMELINE</span><h3 data-i18n="driverEvents">Driver safety events</h3></div><button class="button button-quiet button-small" id="refreshDriverEvents" type="button" data-i18n="refresh">Refresh</button></div>
+        <div class="driver-events-list" id="driverEventsList"><p class="empty-state" data-i18n="noDriverEvents">No driver safety events yet.</p></div>
+      </section>
+    </div>
+
   </section>
 
   <footer class="site-footer section-wrap" id="siteFooter">

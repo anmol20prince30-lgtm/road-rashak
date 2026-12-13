@@ -47,7 +47,22 @@ const translations = {
     unknownCount:"Not available", fileTooLarge:"Choose a video smaller than 40 MB.", videoPlaybackUnavailable:"Your browser could not preview this video. You can still analyse it.",
     wrongWay:"Wrong-way movement", helmetViolation:"Helmet violation", tripleRiding:"Triple riding", highDensity:"High traffic density", confidenceLabel:"Confidence", approve:"Approve", reject:"Reject", noModelConfigured:"No semantic model configured.",
     register:"Register", welcomeBack:"WELCOME BACK", loginTitle:"Sign in to your workspace", loginSub:"Choose your workspace role and continue.", username:"Username", password:"Password", workspaceRole:"Workspace role", continue:"Continue", phaseNote:"Secure local sign-in. Sessions expire after 12 hours.",
-    createWorkspace:"CREATE YOUR WORKSPACE", registerTitle:"Join Road Rakshak", registerSub:"Create a local demo profile to get started.", fullName:"Full name", createAccount:"Create account", registerPhaseNote:"Driver accounts activate immediately. Police accounts require Owner Admin approval."
+    createWorkspace:"CREATE YOUR WORKSPACE", registerTitle:"Join Road Rakshak", registerSub:"Create a local demo profile to get started.", fullName:"Full name", createAccount:"Create account", registerPhaseNote:"Driver accounts activate immediately. Police accounts require Owner Admin approval.",
+    driverSafetyModuleLabel:"MODULE 02 · DRIVER SAFETY", driverSafetyTitle:"Driver safety monitor", driverSafetySub:"A manually controlled webcam awareness prototype for face and eye visibility cues.",
+    driverSafetyLimitsTitle:"Experimental demo — not a certified safety system", driverSafetyLimits:"This does not diagnose drowsiness, track gaze or detect alcohol. Haar-cascade cues can be wrong. Never use or interact with this prototype while driving; it is for a stationary demo only.",
+    cameraInput:"CAMERA INPUT", webcamPreview:"Webcam preview", notRecorded:"NOT RECORDED", cameraStopped:"Camera is off", cameraStartHint:"Press Start Camera to request browser permission.",
+    startCamera:"Start camera", calibrateCamera:"Calibrate", stopCamera:"Stop", cameraNotStarted:"Camera has not been started.", calibrationGuideTitle:"Calibration guide", calibrationGuide:"Sit still, face the camera and keep your face centred. Click Calibrate once your face is clearly visible.",
+    liveIndicators:"LIVE INDICATORS", awarenessStatus:"Awareness status", faceVisibility:"FACE VISIBILITY", eyeVisibility:"EYE VISIBILITY", attentionCue:"ATTENTION CUE",
+    awaitingCamera:"Waiting for camera calibration.", soundAlerts:"Enable simple alert tones", alcoholSimulation:"Alcohol status demo", simulatedOnly:"SIMULATED ONLY",
+    alcoholSimulationNote:"No MQ-3 or breath sensor is connected. Choose a demo state to add a clearly labelled event.",
+    demoClear:"Clear demo", demoWarning:"Warning demo", demoCritical:"Critical demo", addDemoEvent:"Add demo event",
+    eventTimeline:"EVENT TIMELINE", driverEvents:"Driver safety events", noDriverEvents:"No driver safety events yet.",
+    cameraPermissionDenied:"Camera permission was denied or no camera is available.", cameraUnsupported:"This browser does not support webcam access.", cameraStarted:"Camera started. Centre your face and complete calibration.",
+    calibrationSuccess:"Calibration saved. Monitoring is active.", calibrationFailed:"Calibration failed. Face the camera with better lighting and try again.",
+    monitoring:"Monitoring", faceMissing:"Face not visible", eyesVisible:"Visible", eyesMissing:"Not detected", attentionNormal:"Centred", attentionShift:"Possible shift",
+    eventAcknowledged:"Event acknowledged.", alcoholDemoAdded:"Simulated alcohol-status event added.", cameraStoppedToast:"Camera stopped and local session ended.",
+    cameraRequestFailed:"Could not start the camera.", processingFrame:"Processing webcam cues…", facePaused:"Face not visible — fatigue cues paused.",
+    alertNormal:"NORMAL", alertMedium:"CAUTION", alertHigh:"WARNING", experimentalEvent:"EXPERIMENTAL CUE", simulatedEvent:"SIMULATED DEMO", acknowledge:"Acknowledge", noCameraSession:"Start the camera to begin a session."
   },
   hi: {
     navHome:"होम", navPlatform:"प्लेटफ़ॉर्म", navModules:"मॉड्यूल", navHow:"कैसे काम करता है", login:"लॉग इन", getStarted:"शुरू करें",
@@ -97,7 +112,22 @@ const translations = {
     unknownCount:"उपलब्ध नहीं", fileTooLarge:"40 MB से छोटी वीडियो चुनें।", videoPlaybackUnavailable:"ब्राउज़र वीडियो प्रीव्यू नहीं चला सका। फिर भी विश्लेषण किया जा सकता है।",
     wrongWay:"गलत दिशा में गति", helmetViolation:"हेलमेट उल्लंघन", tripleRiding:"ट्रिपल राइडिंग", highDensity:"अधिक ट्रैफिक घनत्व", confidenceLabel:"विश्वास स्तर", approve:"मंज़ूर करें", reject:"अस्वीकार करें", noModelConfigured:"कोई सेमांटिक मॉडल कॉन्फ़िगर नहीं है।",
     register:"रजिस्टर", welcomeBack:"वापस स्वागत है", loginTitle:"अपने वर्कस्पेस में लॉग इन करें", loginSub:"अपनी भूमिका चुनें और आगे बढ़ें।", username:"यूज़रनेम", password:"पासवर्ड", workspaceRole:"वर्कस्पेस भूमिका", continue:"आगे बढ़ें", phaseNote:"लोकल लॉगिन सुरक्षित है। सेशन 12 घंटे बाद समाप्त होगा।",
-    createWorkspace:"अपना वर्कस्पेस बनाएँ", registerTitle:"Road Rakshak से जुड़ें", registerSub:"शुरू करने के लिए लोकल डेमो प्रोफ़ाइल बनाएँ।", fullName:"पूरा नाम", createAccount:"अकाउंट बनाएँ", registerPhaseNote:"Driver अकाउंट तुरंत सक्रिय होता है। Police अकाउंट के लिए Owner Admin की मंज़ूरी चाहिए।"
+    createWorkspace:"अपना वर्कस्पेस बनाएँ", registerTitle:"Road Rakshak से जुड़ें", registerSub:"शुरू करने के लिए लोकल डेमो प्रोफ़ाइल बनाएँ।", fullName:"पूरा नाम", createAccount:"अकाउंट बनाएँ", registerPhaseNote:"Driver अकाउंट तुरंत सक्रिय होता है। Police अकाउंट के लिए Owner Admin की मंज़ूरी चाहिए।",
+    driverSafetyModuleLabel:"मॉड्यूल 02 · ड्राइवर सुरक्षा", driverSafetyTitle:"ड्राइवर सुरक्षा मॉनिटर", driverSafetySub:"चेहरे और आँखों की दृश्यता के संकेतों के लिए मैन्युअल वेबकैम प्रोटोटाइप।",
+    driverSafetyLimitsTitle:"प्रयोगात्मक डेमो — प्रमाणित सुरक्षा सिस्टम नहीं", driverSafetyLimits:"यह उनींदापन का निदान, नज़र की दिशा ट्रैक या अल्कोहल की जाँच नहीं करता। Haar-cascade संकेत गलत हो सकते हैं। इसे ड्राइविंग के दौरान कभी इस्तेमाल न करें; यह केवल स्थिर डेमो के लिए है।",
+    cameraInput:"कैमरा इनपुट", webcamPreview:"वेबकैम प्रीव्यू", notRecorded:"रिकॉर्ड नहीं होता", cameraStopped:"कैमरा बंद है", cameraStartHint:"ब्राउज़र अनुमति माँगने के लिए Start Camera दबाएँ।",
+    startCamera:"कैमरा शुरू करें", calibrateCamera:"कैलिब्रेट करें", stopCamera:"रोकें", cameraNotStarted:"कैमरा अभी शुरू नहीं हुआ है।", calibrationGuideTitle:"कैलिब्रेशन निर्देश", calibrationGuide:"सीधे बैठें, कैमरे की ओर देखें और चेहरा बीच में रखें। चेहरा साफ़ दिखने पर Calibrate दबाएँ।",
+    liveIndicators:"लाइव संकेत", awarenessStatus:"जागरूकता स्थिति", faceVisibility:"चेहरा", eyeVisibility:"आँखें", attentionCue:"ध्यान संकेत",
+    awaitingCamera:"कैमरा कैलिब्रेशन की प्रतीक्षा है।", soundAlerts:"सरल अलर्ट ध्वनि चालू करें", alcoholSimulation:"अल्कोहल स्थिति डेमो", simulatedOnly:"केवल सिम्युलेटेड",
+    alcoholSimulationNote:"कोई MQ-3 या ब्रीथ सेंसर कनेक्ट नहीं है। स्पष्ट रूप से सिम्युलेटेड इवेंट जोड़ने के लिए एक डेमो स्थिति चुनें।",
+    demoClear:"क्लियर डेमो", demoWarning:"चेतावनी डेमो", demoCritical:"गंभीर डेमो", addDemoEvent:"डेमो इवेंट जोड़ें",
+    eventTimeline:"इवेंट टाइमलाइन", driverEvents:"ड्राइवर सुरक्षा इवेंट", noDriverEvents:"अभी कोई ड्राइवर सुरक्षा इवेंट नहीं है।",
+    cameraPermissionDenied:"कैमरा अनुमति नहीं मिली या कैमरा उपलब्ध नहीं है।", cameraUnsupported:"इस ब्राउज़र में वेबकैम सुविधा उपलब्ध नहीं है।", cameraStarted:"कैमरा शुरू हुआ। चेहरा बीच में रखकर कैलिब्रेशन करें।",
+    calibrationSuccess:"कैलिब्रेशन सेव हुआ। मॉनिटरिंग चालू है।", calibrationFailed:"कैलिब्रेशन विफल। बेहतर रोशनी में कैमरे की ओर देखें और फिर प्रयास करें।",
+    monitoring:"मॉनिटरिंग", faceMissing:"चेहरा नहीं दिख रहा", eyesVisible:"दिख रही हैं", eyesMissing:"पहचान नहीं हुई", attentionNormal:"बीच में", attentionShift:"संभावित बदलाव",
+    eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।",
+    cameraRequestFailed:"कैमरा शुरू नहीं हो सका।", processingFrame:"वेबकैम संकेत जाँचे जा रहे हैं…", facePaused:"चेहरा नहीं दिख रहा — थकान संकेत रोक दिए गए।",
+    alertNormal:"सामान्य", alertMedium:"सावधानी", alertHigh:"चेतावनी", experimentalEvent:"प्रयोगात्मक संकेत", simulatedEvent:"सिम्युलेटेड डेमो", acknowledge:"स्वीकार करें", noCameraSession:"सेशन शुरू करने के लिए कैमरा चालू करें।"
   }
 };
 
@@ -344,10 +374,13 @@ function showWorkspace(user) {
   document.getElementById("workspaceRoleName").textContent = roleLabels[user.role] || user.role;
   workspaceAdminPanel.hidden = user.role !== "owner_admin";
   const canUseTraffic = user.role === "owner_admin" || user.role === "traffic_police";
-  workspaceRolePanel.hidden = canUseTraffic;
+  const canUseDriverSafety = user.role === "owner_admin" || user.role === "driver";
+  workspaceRolePanel.hidden = canUseTraffic || canUseDriverSafety;
   document.getElementById("trafficWorkbench").hidden = !canUseTraffic;
+  document.getElementById("driverSafetyWorkbench").hidden = !canUseDriverSafety;
   if (user.role === "owner_admin") loadAdminUsers();
   if (canUseTraffic) loadTrafficWorkspace();
+  if (canUseDriverSafety) loadDriverSafetyEvents();
 }
 
 
@@ -651,7 +684,231 @@ document.getElementById("refreshTrafficCandidates").addEventListener("click", lo
 document.getElementById("candidateFilter").addEventListener("change", loadTrafficCandidates);
 document.getElementById("addDemoScenario").addEventListener("click", addTrafficDemoScenario);
 
+
+let driverMediaStream = null;
+let driverSafetySession = null;
+let driverFrameTimer = null;
+let driverFrameBusy = false;
+let driverSafetyCalibrated = false;
+let driverLastToneEvent = "";
+
+function setDriverStatus(message, state) {
+  const element = document.getElementById("driverSessionStatus");
+  element.textContent = message;
+  element.className = "driver-session-status" + (state ? " status-" + state : "");
+}
+
+function getDriverFrameBlob() {
+  const video = document.getElementById("driverCameraPreview");
+  const canvas = document.getElementById("driverFrameCanvas");
+  if (!video.videoWidth || !video.videoHeight) return Promise.reject(new Error(t("cameraRequestFailed")));
+  const scale = Math.min(1, 320 / video.videoWidth);
+  canvas.width = Math.max(80, Math.round(video.videoWidth * scale));
+  canvas.height = Math.max(60, Math.round(video.videoHeight * scale));
+  canvas.getContext("2d", { alpha: false }).drawImage(video, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(t("cameraRequestFailed"))), "image/jpeg", 0.58);
+  });
+}
+
+async function postDriverFrame(endpoint) {
+  const blob = await getDriverFrameBlob();
+  const form = new FormData();
+  form.append("frame", blob, "camera-frame.jpg");
+  return apiRequest(endpoint, { method: "POST", body: form });
+}
+
+async function startDriverMonitoring() {
+  const startButton = document.getElementById("driverStartCamera");
+  startButton.disabled = true;
+  setDriverStatus(t("processingFrame"), "busy");
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(t("cameraUnsupported"));
+    driverMediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 5, max: 8 } }
+    });
+    const video = document.getElementById("driverCameraPreview");
+    video.srcObject = driverMediaStream;
+    await video.play();
+    driverSafetySession = await apiRequest("/api/v1/driver-safety/sessions", { method: "POST" });
+    document.getElementById("driverCameraPlaceholder").hidden = true;
+    document.getElementById("driverStopCamera").disabled = false;
+    document.getElementById("driverCalibrateCamera").disabled = false;
+    document.getElementById("driverAlertLevel").textContent = t("alertNormal");
+    setDriverStatus(t("cameraStarted"), "success");
+  } catch (error) {
+    if (driverMediaStream) driverMediaStream.getTracks().forEach((track) => track.stop());
+    driverMediaStream = null;
+    document.getElementById("driverCameraPreview").srcObject = null;
+    startButton.disabled = false;
+    setDriverStatus(error.message || t("cameraRequestFailed"), "error");
+    showToast(error.message || t("cameraRequestFailed"));
+  }
+}
+
+async function calibrateDriverMonitoring() {
+  if (!driverMediaStream || !driverSafetySession) return;
+  const button = document.getElementById("driverCalibrateCamera");
+  button.disabled = true;
+  try {
+    const result = await postDriverFrame("/api/v1/driver-safety/sessions/" + encodeURIComponent(driverSafetySession.session_id) + "/calibrate");
+    driverSafetyCalibrated = true;
+    setDriverStatus(t("calibrationSuccess"), "success");
+    document.getElementById("driverCurrentAlert").textContent = result.message;
+    driverFrameTimer = window.setInterval(sendDriverSafetyFrame, 650);
+    sendDriverSafetyFrame();
+  } catch (error) {
+    setDriverStatus(error.message || t("calibrationFailed"), "error");
+    showToast(error.message || t("calibrationFailed"));
+  } finally {
+    button.disabled = !driverMediaStream;
+  }
+}
+
+function playDriverAlertTone(level, eventId) {
+  if (eventId === driverLastToneEvent || !document.getElementById("driverSoundAlerts").checked) return;
+  driverLastToneEvent = eventId;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    const audio = new AudioContextClass();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = level === "high" ? 880 : 560;
+    gain.gain.value = 0.07;
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start();
+    oscillator.stop(audio.currentTime + (level === "high" ? 0.36 : 0.18));
+    oscillator.onended = () => audio.close();
+  } catch (_) {
+    // Sound is optional; visual alerts remain available.
+  }
+}
+
+function updateDriverIndicators(result) {
+  document.getElementById("driverFaceMetric").textContent = result.face_present ? t("eyesVisible") : t("faceMissing");
+  document.getElementById("driverEyesMetric").textContent = result.face_present ? (result.eyes_visible ? t("eyesVisible") : t("eyesMissing")) : "—";
+  const shifted = result.cues.includes("possible_attention_shift") || result.status === "possible_attention_shift";
+  document.getElementById("driverAttentionMetric").textContent = shifted ? t("attentionShift") : (result.face_present ? t("attentionNormal") : "—");
+  const level = document.getElementById("driverAlertLevel");
+  level.textContent = result.alert_level === "high" ? t("alertHigh") : (result.alert_level === "medium" ? t("alertMedium") : t("alertNormal"));
+  level.className = "soft-chip driver-level-" + result.alert_level;
+  document.getElementById("driverCurrentAlert").textContent = result.message;
+}
+
+async function sendDriverSafetyFrame() {
+  if (!driverMediaStream || !driverSafetySession || !driverSafetyCalibrated || driverFrameBusy) return;
+  driverFrameBusy = true;
+  try {
+    const result = await postDriverFrame("/api/v1/driver-safety/sessions/" + encodeURIComponent(driverSafetySession.session_id) + "/frame");
+    updateDriverIndicators(result);
+    if (result.new_events && result.new_events.length) {
+      result.new_events.forEach((item) => playDriverAlertTone(item.severity, item.event_id));
+      await loadDriverSafetyEvents();
+    }
+  } catch (error) {
+    setDriverStatus(error.message || t("processingFrame"), "error");
+  } finally {
+    driverFrameBusy = false;
+  }
+}
+
+async function stopDriverMonitoring(silent) {
+  if (driverFrameTimer) { window.clearInterval(driverFrameTimer); driverFrameTimer = null; }
+  if (driverMediaStream) {
+    driverMediaStream.getTracks().forEach((track) => track.stop());
+    driverMediaStream = null;
+  }
+  const video = document.getElementById("driverCameraPreview");
+  if (video) video.srcObject = null;
+  const placeholder = document.getElementById("driverCameraPlaceholder");
+  if (placeholder) placeholder.hidden = false;
+  const session = driverSafetySession;
+  driverSafetySession = null;
+  driverSafetyCalibrated = false;
+  driverFrameBusy = false;
+  document.getElementById("driverStartCamera").disabled = false;
+  document.getElementById("driverStopCamera").disabled = true;
+  document.getElementById("driverCalibrateCamera").disabled = true;
+  document.getElementById("driverAlertLevel").textContent = "IDLE";
+  if (session) {
+    try {
+      await apiRequest("/api/v1/driver-safety/sessions/" + encodeURIComponent(session.session_id) + "/stop", { method: "POST" });
+    } catch (_) {
+      // Browser camera tracks are already stopped.
+    }
+  }
+  setDriverStatus(t("cameraNotStarted"));
+  if (!silent && session) showToast(t("cameraStoppedToast"));
+}
+
+async function acknowledgeDriverEvent(eventId) {
+  try {
+    await apiRequest("/api/v1/driver-safety/events/" + encodeURIComponent(eventId) + "/acknowledge", { method: "POST" });
+    showToast(t("eventAcknowledged"));
+    await loadDriverSafetyEvents();
+  } catch (error) { showToast(error.message); }
+}
+
+async function loadDriverSafetyEvents() {
+  const container = document.getElementById("driverEventsList");
+  if (!container) return;
+  try {
+    const result = await apiRequest("/api/v1/driver-safety/events?limit=40");
+    container.replaceChildren();
+    if (!result.items.length) { container.textContent = t("noDriverEvents"); return; }
+    result.items.forEach((item) => {
+      const row = document.createElement("article");
+      row.className = "driver-event-row";
+      const copy = document.createElement("div");
+      copy.className = "driver-event-copy";
+      const label = document.createElement("strong");
+      label.textContent = item.label;
+      const meta = document.createElement("small");
+      const sourceLabel = item.source === "simulated_demo_only" ? t("simulatedEvent") : t("experimentalEvent");
+      meta.textContent = sourceLabel + " · " + item.severity.toUpperCase() + " · " + new Date(item.created_at).toLocaleString();
+      copy.append(label, meta);
+      row.append(copy);
+      const status = document.createElement("span");
+      status.className = "user-status " + (item.acknowledged ? "status-approved" : "status-pending");
+      status.textContent = item.acknowledged ? t("approvedLabel") : t("needsReview");
+      row.append(status);
+      if (!item.acknowledged) {
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "button button-quiet button-small";
+        action.textContent = t("acknowledge");
+        action.addEventListener("click", () => acknowledgeDriverEvent(item.event_id));
+        row.append(action);
+      }
+      container.append(row);
+    });
+  } catch (error) { container.textContent = error.message; }
+}
+
+async function addAlcoholDemoEvent() {
+  const level = document.getElementById("driverAlcoholDemoLevel").value;
+  try {
+    await apiRequest("/api/v1/driver-safety/alcohol-demo", { method: "POST", body: { level } });
+    showToast(t("alcoholDemoAdded"));
+    await loadDriverSafetyEvents();
+  } catch (error) { showToast(error.message); }
+}
+
+document.getElementById("driverStartCamera").addEventListener("click", startDriverMonitoring);
+document.getElementById("driverCalibrateCamera").addEventListener("click", calibrateDriverMonitoring);
+document.getElementById("driverStopCamera").addEventListener("click", () => stopDriverMonitoring(false));
+document.getElementById("refreshDriverEvents").addEventListener("click", loadDriverSafetyEvents);
+document.getElementById("driverAddAlcoholDemo").addEventListener("click", addAlcoholDemoEvent);
+window.addEventListener("beforeunload", () => {
+  if (driverMediaStream) driverMediaStream.getTracks().forEach((track) => track.stop());
+});
+
 function showPublicPage() {
+  if (driverMediaStream || driverSafetySession) stopDriverMonitoring(true);
   currentUser = null;
   workspacePage.hidden = true;
   publicMain.hidden = false;
