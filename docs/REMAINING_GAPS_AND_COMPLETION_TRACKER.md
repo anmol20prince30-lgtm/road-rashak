@@ -19,7 +19,7 @@
 | 11 | Old backup requires the old password hash | IMPLEMENTED — CI PASS | Restore verifies the live password and preserves its current PBKDF2 hash after backup identity validation. |
 | 12 | Hindi mode leaves backend messages/event labels in English | IMPLEMENTED FOR KNOWN MESSAGES | All 78 explicit backend HTTPException detail strings are mapped; known module events, Admin activity, Traffic candidates and Emergency history are translated. Dynamic validation/unknown future messages retain English fallback. |
 | 13 | Phase 6/7 audit was interrupted | AUDIT COMPLETED | See `PHASE6_AUDIT.md` and `PHASE7_AUDIT.md`; implementation gaps remain listed here. |
-| 14 | Main and feature branches differ | VERIFIED / BRANCH MANAGEMENT | Main is at 452d8b2; feature contains newer Phase 3–5 fixes. Branches diverge. Keep developing on feature; do not merge automatically. |
+| 14 | Main and feature branches differ | VERIFIED / BRANCH MANAGEMENT | At this check, feature is 20 commits ahead and 2 behind main; main HEAD is 452d8b2. The two main-only commits must be reviewed before any merge. Keep development on feature; do not force-update main. |
 | 15 | Background-tab timers/alerts are unreliable | PARTIALLY MITIGATED | Server deadline remains authoritative; hidden tabs suspend webcam monitoring and emergency queue refreshes when visible. Browser push/background alarms are not provided. |
 | 16 | Calibration can pass without visible eyes | FIX IMPLEMENTED — CI PASS | Calibration rejects absent eye-region detection and clears stale baselines before retry. Physical webcam QA remains pending. |
 | 17 | Target 4 GB RAM performance is unbenchmarked | OPEN / MANUAL QA | Benchmark with Task Manager and record CPU/RAM/video size/duration on target laptop. |
