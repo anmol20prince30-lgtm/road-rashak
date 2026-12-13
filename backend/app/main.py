@@ -9,8 +9,15 @@ from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+
+from .admin_tools import initialise_admin_tools_database, router as admin_tools_router, run_daily_maintenance
+from .auth import get_current_user, initialise_auth_database, require_owner_admin, router as auth_router
+from .driver_safety import initialise_driver_safety_database, router as driver_safety_router
+from .emergency_response import initialise_emergency_database, router as emergency_router
+from .traffic import initialise_traffic_database, router as traffic_router
 
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / "data" / "road_rakshak.db"
@@ -106,9 +113,21 @@ class RoadEvent(BaseModel):
     integrity: IntegrityInfo | None = None
 
 
+def require_event_reader(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] not in {"owner_admin", "traffic_police"}:
+        raise HTTPException(status_code=403, detail="Owner Admin or Police access required")
+    return user
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialise_database()
+    initialise_auth_database()
+    initialise_traffic_database()
+    initialise_driver_safety_database()
+    initialise_emergency_database()
+    initialise_admin_tools_database()
+    run_daily_maintenance()
     yield
 
 
@@ -122,6 +141,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.include_router(auth_router)
+app.include_router(traffic_router)
+app.include_router(driver_safety_router)
+app.include_router(emergency_router)
+app.include_router(admin_tools_router)
+
 
 @app.get("/healthz")
 def health() -> dict[str, str]:
@@ -129,7 +154,9 @@ def health() -> dict[str, str]:
 
 
 @app.post("/api/v1/events", status_code=202)
-def ingest_event(event: RoadEvent) -> dict[str, Any]:
+def ingest_event(
+    event: RoadEvent, _: dict = Depends(require_owner_admin)
+) -> dict[str, Any]:
     event_json = event.model_dump(mode="json")
     received_at = datetime.now(timezone.utc).isoformat()
     try:
@@ -168,6 +195,7 @@ def ingest_event(event: RoadEvent) -> dict[str, Any]:
 def list_events(
     limit: int = Query(default=50, ge=1, le=200),
     event_type: str | None = Query(default=None, max_length=100),
+    _: dict = Depends(require_event_reader),
 ) -> dict[str, Any]:
     with database() as connection:
         if event_type:
@@ -185,7 +213,9 @@ def list_events(
 
 
 @app.get("/api/v1/events/{event_id}")
-def get_event(event_id: UUID) -> dict[str, Any]:
+def get_event(
+    event_id: UUID, _: dict = Depends(require_event_reader)
+) -> dict[str, Any]:
     with database() as connection:
         row = connection.execute(
             "SELECT event_json FROM events WHERE event_id = ?", (str(event_id),)
@@ -193,3 +223,8 @@ def get_event(event_id: UUID) -> dict[str, Any]:
     if row is None:
         raise HTTPException(status_code=404, detail="Event not found")
     return json.loads(row["event_json"])
+
+# Serve the self-contained frontend from the same local origin as the API.
+DASHBOARD_DIR = Path(__file__).resolve().parents[2] / "dashboard"
+if DASHBOARD_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(DASHBOARD_DIR), html=True), name="dashboard")
