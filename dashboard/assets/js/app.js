@@ -103,6 +103,11 @@ const translations = {
     adminUsers:"TOTAL USERS", adminPendingUsers:"Pending approvals: ", adminTraffic:"TRAFFIC MONITORING", adminReviewCandidates:"Candidates to review: ",
     adminDriverSafety:"DRIVER SAFETY", adminActiveSessions:"Active sessions: ", adminEmergency:"EMERGENCY RESPONSE", adminDispatched:"Dispatched: ",
     adminRecentActivity:"RECENT ACTIVITY", adminActivityTitle:"Module activity timeline", localRecords:"LOCAL RECORDS", adminLoading:"Loading Command Centre data…",
+    activityTrafficModule:"Traffic", activityDriverModule:"Driver Safety", activityEmergencyModule:"Emergency", activityEventApiModule:"Event API",
+    activityVideoRecord:"Video", activityCandidateRecord:"Candidate", activityEventRecord:"Event", activityAlertRecord:"Alert",
+    activityLocalSource:"Local", activityWebcamSource:"Local webcam", activityExperimentalSource:"Experimental cue",
+    activitySimulatedSource:"Simulated demo", activityEventApiSource:"Event API", activityPoliceActionSource:"Police/Admin action",
+    recordedStatus:"Recorded", activityNeedsAck:"Needs acknowledgement", adminUpdated:"Updated",
     adminReports:"REPORTS", adminExportTitle:"Export operational data", adminExportNote:"CSV contains record metadata, not passwords or private credentials. Print a clean summary and choose Save as PDF in your browser.",
     downloadCsv:"Download CSV", printPdf:"Print / Save PDF", adminSettings:"ADMIN SETTINGS", adminRetentionTitle:"Retention & privacy",
     uploadRetention:"Traffic upload retention (days)", eventRetention:"Event metadata retention (days)", backupRetention:"Keep newest backups",
@@ -229,6 +234,11 @@ const translations = {
     adminUsers:"कुल यूज़र", adminPendingUsers:"मंज़ूरी लंबित: ", adminTraffic:"ट्रैफिक मॉनिटरिंग", adminReviewCandidates:"समीक्षा लंबित: ",
     adminDriverSafety:"ड्राइवर सुरक्षा", adminActiveSessions:"सक्रिय सेशन: ", adminEmergency:"आपातकालीन प्रतिक्रिया", adminDispatched:"डिस्पैच: ",
     adminRecentActivity:"हाल की गतिविधि", adminActivityTitle:"मॉड्यूल गतिविधि टाइमलाइन", localRecords:"लोकल रिकॉर्ड", adminLoading:"कमांड सेंटर डेटा लोड हो रहा है…",
+    activityTrafficModule:"ट्रैफिक", activityDriverModule:"ड्राइवर सुरक्षा", activityEmergencyModule:"इमरजेंसी", activityEventApiModule:"इवेंट API",
+    activityVideoRecord:"वीडियो", activityCandidateRecord:"संभावित इवेंट", activityEventRecord:"इवेंट", activityAlertRecord:"अलर्ट",
+    activityLocalSource:"लोकल", activityWebcamSource:"लोकल वेबकैम", activityExperimentalSource:"प्रयोगात्मक संकेत",
+    activitySimulatedSource:"सिम्युलेटेड डेमो", activityEventApiSource:"इवेंट API", activityPoliceActionSource:"Police/Admin कार्रवाई",
+    recordedStatus:"रिकॉर्ड हुआ", activityNeedsAck:"स्वीकृति लंबित", adminUpdated:"अपडेट हुआ",
     adminReports:"रिपोर्ट", adminExportTitle:"ऑपरेशनल डेटा एक्सपोर्ट", adminExportNote:"CSV में रिकॉर्ड मेटाडेटा होगा, पासवर्ड या निजी क्रेडेंशियल नहीं। ब्राउज़र में Print करके Save as PDF चुनें।",
     downloadCsv:"CSV डाउनलोड", printPdf:"प्रिंट / PDF सेव", adminSettings:"एडमिन सेटिंग", adminRetentionTitle:"डेटा रिटेंशन और प्राइवेसी",
     uploadRetention:"ट्रैफिक अपलोड रिटेंशन (दिन)", eventRetention:"इवेंट मेटाडेटा रिटेंशन (दिन)", backupRetention:"नए बैकअप रखें",
@@ -369,7 +379,16 @@ const hindiApiErrors = {
   "Eyes are not being detected. Take a safe break and verify the camera view.":"आँखें पहचान में नहीं आ रहीं। सुरक्षित जगह पर ब्रेक लें और कैमरे का दृश्य जाँचें।",
   "Face position shifted from calibration. This is only a rough attention cue.":"चेहरे की स्थिति कैलिब्रेशन से बदली है। यह केवल एक सामान्य ध्यान-संबंधी संकेत है।",
   "Eyes are not clearly visible. Lighting, glasses or head angle may affect this result.":"आँखें स्पष्ट नहीं दिख रहीं। रोशनी, चश्मा या सिर का कोण परिणाम बदल सकता है।",
-  "Face and eye regions are visible.":"चेहरा और आँखों का क्षेत्र दिखाई दे रहा है।"
+  "Face and eye regions are visible.":"चेहरा और आँखों का क्षेत्र दिखाई दे रहा है।",
+  "Face not visible — monitoring paused until the face returns.":"चेहरा दिखाई नहीं दे रहा — वापस दिखने तक मॉनिटरिंग रोक दी गई।",
+  "Eyes not detected continuously — possible fatigue cue, not a drowsiness diagnosis.":"आँखें लगातार पहचान में नहीं आईं — यह संभावित संकेत है, उनींदापन का निदान नहीं।",
+  "Face moved away from the calibration centre — possible attention shift, not gaze tracking.":"चेहरा कैलिब्रेशन के केंद्र से हट गया — यह संभावित ध्यान-संबंधी संकेत है, gaze tracking नहीं।",
+  "Wrong-way movement candidate — human review required":"गलत दिशा में गति का संभावित संकेत — मानव समीक्षा आवश्यक",
+  "Specialist model candidate — human review required":"विशेषज्ञ मॉडल का संभावित संकेत — मानव समीक्षा आवश्यक",
+  "Helmet violation — simulated demo scenario":"हेलमेट उल्लंघन — सिम्युलेटेड डेमो सीनारियो",
+  "Triple riding — simulated demo scenario":"ट्रिपल राइडिंग — सिम्युलेटेड डेमो सीनारियो",
+  "Wrong-side driving — simulated demo scenario":"गलत दिशा में ड्राइविंग — सिम्युलेटेड डेमो सीनारियो",
+  "High traffic density — simulated demo scenario":"अधिक ट्रैफिक घनत्व — सिम्युलेटेड डेमो सीनारियो"
 };
 
 function localiseServerText(message) {
@@ -1534,6 +1553,53 @@ async function loadWebcamPrivacySettings() {
   } catch (_) { applyWebcamPreviewBlur(false); }
 }
 
+function adminActivityModuleLabel(module) {
+  const keys = { "Traffic":"activityTrafficModule", "Driver Safety":"activityDriverModule",
+    "Emergency":"activityEmergencyModule", "Event API":"activityEventApiModule" };
+  return keys[module] ? t(keys[module]) : localiseServerText(module);
+}
+
+function adminActivityRecordLabel(recordType) {
+  const keys = { video:"activityVideoRecord", candidate:"activityCandidateRecord",
+    event:"activityEventRecord", alert:"activityAlertRecord" };
+  return keys[recordType] ? t(keys[recordType]) : localiseServerText(recordType);
+}
+
+function adminActivitySourceLabel(source) {
+  const keys = {
+    local:"activityLocalSource", local_webcam:"activityWebcamSource",
+    experimental_haar_cascade:"activityExperimentalSource",
+    simulated_demo_only:"activitySimulatedSource",
+    simulated_demo_scenario:"sourceDemo", event_api:"activityEventApiSource",
+    "Police/Admin action":"activityPoliceActionSource",
+    manual_sos:"manualSosSource", impact_simulation:"impactSource",
+    onnx_model:"sourceModel", opencv_motion_fallback:"sourceMotion"
+  };
+  return keys[source] ? t(keys[source]) : localiseServerText(source || t("activityLocalSource"));
+}
+
+function adminActivityStatusLabel(status) {
+  const keys = {
+    recorded:"recordedStatus", needs_acknowledgement:"activityNeedsAck",
+    needs_review:"needsReview", acknowledged:"acknowledgedLabel",
+    approved:"approvedLabel", rejected:"rejectedLabel",
+    open:"openStatus", awaiting_confirmation:"awaitingConfirm",
+    dispatched:"dispatchedStatus", resolved:"resolvedStatus", cancelled:"cancelledStatus"
+  };
+  return keys[status] ? t(keys[status]) : localiseServerText(String(status || "recorded").replaceAll("_", " "));
+}
+
+function adminActivityTitle(item) {
+  if (item.module === "Emergency") {
+    if (item.source === "manual_sos") return t("manualSosTitle");
+    if (item.source === "impact_simulation") return t("impactTitle");
+  }
+  const title = localiseServerText(item.title);
+  return currentLanguage === "hi" && title === item.title
+    ? String(item.title || "").replaceAll("_", " ")
+    : title;
+}
+
 function renderAdminOverview(data) {
   adminOverviewCache = data;
   document.getElementById("adminMetricUsers").textContent = data.users.total;
@@ -1556,19 +1622,20 @@ function renderAdminOverview(data) {
       const copy = document.createElement("div");
       copy.className = "admin-activity-copy";
       const title = document.createElement("strong");
-      title.textContent = item.title;
+      title.textContent = adminActivityTitle(item);
       const meta = document.createElement("small");
-      meta.textContent = item.module + " · " + item.record_type + " · " + (item.source || "local");
+      meta.textContent = adminActivityModuleLabel(item.module) + " · " +
+        adminActivityRecordLabel(item.record_type) + " · " + adminActivitySourceLabel(item.source || "local");
       copy.append(title, meta);
       const status = document.createElement("span");
       status.className = "admin-activity-status";
-      status.textContent = String(item.status || "recorded").replaceAll("_", " ");
+      status.textContent = adminActivityStatusLabel(item.status || "recorded");
       row.append(copy, status);
       container.append(row);
     });
   }
   document.getElementById("adminLastUpdated").textContent =
-    "Updated " + new Date(data.generated_at).toLocaleString();
+    t("adminUpdated") + " " + new Date(data.generated_at).toLocaleString();
 }
 
 async function loadAdminSettings() {
