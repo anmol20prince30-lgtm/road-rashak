@@ -17,7 +17,7 @@ const translations = {
     principleLocalTitle:"Local-first", principleLocalText:"The submission is designed for local processing without cloud APIs or remote map services.", principleControlTitle:"User-controlled", principleControlText:"Camera monitoring starts only after the user activates it and grants browser permission.", principleReviewTitle:"Human-reviewed", principleReviewText:"AI outputs are candidates. Uncertain events require review and are not proof of a violation.", principleHonestTitle:"Clearly labelled", principleHonestText:"Simulated GPS, alcohol values and ambulance movement are visibly identified as simulations.",
     ctaKicker:"ROAD RAKSHAK · SOFTWARE PROTOTYPE", ctaTitle:"A safer journey<br>starts with <span>awareness.</span>", ctaText:"Explore the prototype experience and see how three focused modules connect into one road-safety workflow.", openPrototype:"Open prototype",
     footerNote:"A software-first hackathon prototype. Not a certified safety or enforcement system.",
-    logout:"Log out", secureWorkspace:"SECURE LOCAL WORKSPACE", phase3Notice:"Phase 3 authentication is active. Operational modules will be enabled in later phases.",
+    logout:"Log out", secureWorkspace:"SECURE LOCAL WORKSPACE", phase3Notice:"Signed in on this computer. The modules available to your role are shown below.",
     userManagement:"User management", userManagementSub:"Approve or reject new Traffic Police registrations.", refresh:"Refresh", loadingUsers:"Loading users…",
     workspaceReady:"Your workspace is ready", workspaceReadySub:"Your account is authenticated. This role-specific dashboard will grow as the next Road Rakshak phases are completed.",
     moduleTraffic:"AI Traffic Monitoring", moduleDriver:"Driver Safety", moduleEmergency:"Emergency Response",
@@ -113,7 +113,7 @@ const translations = {
     principleLocalTitle:"लोकल-फर्स्ट", principleLocalText:"प्रोटोटाइप क्लाउड API या रिमोट मैप सेवाओं के बिना लोकल प्रोसेसिंग के लिए बनाया गया है।", principleControlTitle:"यूज़र नियंत्रण", principleControlText:"कैमरा तभी शुरू होता है जब यूज़र उसे चालू करे और ब्राउज़र अनुमति दे।", principleReviewTitle:"मानव समीक्षा", principleReviewText:"AI आउटपुट संभावित संकेत हैं। अनिश्चित घटनाओं की समीक्षा ज़रूरी है।", principleHonestTitle:"स्पष्ट लेबल", principleHonestText:"सिम्युलेटेड GPS, अल्कोहल वैल्यू और एम्बुलेंस मूवमेंट को स्पष्ट रूप से सिमुलेशन बताया जाएगा।",
     ctaKicker:"ROAD RAKSHAK · सॉफ्टवेयर प्रोटोटाइप", ctaTitle:"सुरक्षित सफ़र की<br>शुरुआत <span>जागरूकता से।</span>", ctaText:"प्रोटोटाइप अनुभव देखें और समझें कि तीन मॉड्यूल एक रोड सेफ्टी वर्कफ़्लो में कैसे जुड़ते हैं।", openPrototype:"प्रोटोटाइप खोलें",
     footerNote:"हैकाथॉन के लिए सॉफ्टवेयर प्रोटोटाइप। प्रमाणित सुरक्षा या प्रवर्तन प्रणाली नहीं।",
-    logout:"लॉग आउट", secureWorkspace:"सुरक्षित लोकल वर्कस्पेस", phase3Notice:"Phase 3 लॉगिन सक्रिय है। बाकी मॉड्यूल अगले चरणों में जुड़ेंगे।",
+    logout:"लॉग आउट", secureWorkspace:"सुरक्षित लोकल वर्कस्पेस", phase3Notice:"इस कंप्यूटर पर साइन इन है। आपकी भूमिका के मॉड्यूल नीचे दिए गए हैं।",
     userManagement:"यूज़र प्रबंधन", userManagementSub:"नई Traffic Police रजिस्ट्रेशन को मंज़ूर या अस्वीकार करें।", refresh:"रीफ्रेश", loadingUsers:"यूज़र लोड हो रहे हैं…",
     workspaceReady:"आपका वर्कस्पेस तैयार है", workspaceReadySub:"आपका अकाउंट प्रमाणित है। Road Rakshak के अगले चरणों में यह डैशबोर्ड और सुविधाएँ पाएगा।",
     moduleTraffic:"AI ट्रैफिक मॉनिटरिंग", moduleDriver:"ड्राइवर सुरक्षा", moduleEmergency:"आपातकालीन प्रतिक्रिया",
@@ -239,7 +239,11 @@ async function apiRequest(path, options = {}) {
   const response = await fetch(path, config);
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(payload.detail || payload.message || `Request failed (${response.status})`);
+    // FastAPI validation errors arrive as a list of {loc, msg} objects.
+    const detail = Array.isArray(payload.detail)
+      ? payload.detail.map((item) => `${(item.loc || []).slice(1).join(" ")} ${item.msg.replace(/^Value error, /, "")}`.trim().replace(/_/g, " ")).join("; ")
+      : payload.detail;
+    const error = new Error(detail || payload.message || `Request failed (${response.status})`);
     error.status = response.status;
     throw error;
   }
@@ -1076,7 +1080,11 @@ function makeEmergencyButton(label, action, className = "button button-quiet but
 
 function renderEmergencyAlerts(items) {
   const container = document.getElementById("emergencyAlertsList");
-  container.replaceChildren();
+  // The list is polled every second. Rebuild the cards only when something changed,
+  // otherwise a button can be replaced while the user is clicking it.
+  const signature = JSON.stringify([currentLanguage, currentUser && currentUser.role, items]);
+  const unchanged = container.dataset.signature === signature;
+  container.dataset.signature = signature;
   if (!items.length) {
     container.textContent = t("noEmergencyAlerts");
     renderEmergencyMap(null);
@@ -1100,6 +1108,8 @@ function renderEmergencyAlerts(items) {
   }
   const selected = items.find((item) => item.status === "dispatched") || items[0];
   renderEmergencyMap(selected);
+  if (unchanged) return;
+  container.replaceChildren();
   items.forEach((item) => {
     const card = document.createElement("article");
     card.className = "emergency-alert-card";
@@ -1150,7 +1160,9 @@ async function loadEmergencyWorkspace() {
     emergencyAlertsCache = result.items || [];
     renderEmergencyAlerts(emergencyAlertsCache);
   } catch (error) {
-    document.getElementById("emergencyAlertsList").textContent = error.message;
+    const list = document.getElementById("emergencyAlertsList");
+    delete list.dataset.signature;
+    list.textContent = error.message;
   }
   if (emergencyPollTimer) window.clearInterval(emergencyPollTimer);
   emergencyPollTimer = window.setInterval(async () => {
@@ -1311,11 +1323,11 @@ async function loadAdminTools() {
   } catch (error) { container.textContent = error.message; }
 }
 
-async function refreshAdminOverview() {
+async function refreshAdminOverview({ silent = false } = {}) {
   try {
     const data = await apiRequest("/api/v1/admin-tools/overview");
     renderAdminOverview(data);
-    showToast(t("adminRefreshSuccess"));
+    if (!silent) showToast(t("adminRefreshSuccess"));
   } catch (error) { showToast(error.message); }
 }
 
@@ -1331,7 +1343,7 @@ async function saveAdminSettings() {
     adminSettingsCache = result.settings;
     applyWebcamPreviewBlur(result.settings.webcam_preview_blur);
     showToast(t("adminSettingsSaved"));
-    await Promise.all([refreshAdminOverview(), loadAdminBackups()]);
+    await Promise.all([refreshAdminOverview({ silent: true }), loadAdminBackups()]);
   } catch (error) { showToast(error.message); }
 }
 
@@ -1454,7 +1466,7 @@ async function resetAdminDemoData() {
   } catch (error) { showToast(error.message); }
 }
 
-document.getElementById("refreshAdminOverview").addEventListener("click", refreshAdminOverview);
+document.getElementById("refreshAdminOverview").addEventListener("click", () => refreshAdminOverview());
 document.getElementById("adminExportCsv").addEventListener("click", exportAdminCsv);
 document.getElementById("adminPrintPdf").addEventListener("click", printAdminPdf);
 document.getElementById("saveAdminSettings").addEventListener("click", saveAdminSettings);

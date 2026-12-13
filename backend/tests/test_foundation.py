@@ -93,3 +93,21 @@ def test_backup_and_restore_close_every_sqlite_connection(monkeypatch):
         except sqlite3.ProgrammingError:
             pass
     assert opened and still_open == 0
+
+
+def test_interrupted_video_processing_can_be_retried_after_restart(tmp_path):
+    video = b"0" * 512
+    with TestClient(app) as client:
+        _setup_owner(client)
+        job = client.post("/api/v1/traffic/videos", files={"file": ("clip.mp4", video, "video/mp4")}).json()
+    with sqlite3.connect(os.environ["ROADRAKSHAK_DB_PATH"]) as connection:
+        connection.execute("UPDATE traffic_jobs SET status='processing'")
+    connection.close()
+
+    with TestClient(app) as client:
+        client.post("/api/v1/auth/login",
+                    json={"username": "test.owner", "password": PASSWORD, "role": "owner_admin"})
+        restarted = client.get(f"/api/v1/traffic/videos/{job['job_id']}").json()
+        assert restarted["status"] == "failed"
+        assert "interrupted" in restarted["error_message"]
+        assert client.post(f"/api/v1/traffic/videos/{job['job_id']}/process").status_code == 202

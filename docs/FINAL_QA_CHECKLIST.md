@@ -12,6 +12,7 @@ This checklist separates automated checks from tests that require the actual Win
 |---|---|---|
 | Backend regression | Latest successful GitHub Actions run: 22 passed, 1 warning. The following commit changed docs only; backend code was unchanged. After the Phase 1 repairs, 26 tests passed locally on Linux (Python 3.11 and 3.13); They also passed on GitHub Actions on Windows and Ubuntu, Python 3.11 and 3.12 ([CI run 49066769233](https://github.com/anmol20prince30-lgtm/road-rashak/actions/runs/49066769233)). | Automated pass |
 | Dashboard JavaScript/reference checks | Syntax, DOM references and translation keys checked during development. | Partial automated pass |
+| End-to-end browser run (13 December) | 28 automated flows passed in headless Chromium on Linux: all roles, traffic samples, driver camera with a test-image feed, emergency, admin backup/restore/reset, 390 px layout. Fixed: unreadable validation errors, lost clicks in the emergency list, hidden save message, stuck video jobs, sideways scroll, outdated phase wording. | Automated pass; repeat by hand on the laptop |
 | Windows clean install | Not yet verified on the submission laptop. | Manual pending |
 | Chrome responsive layout | Not yet verified on the submission laptop. | Manual pending |
 | Laptop CPU/RAM behaviour | Not yet benchmarked on the submission laptop. | Manual pending |

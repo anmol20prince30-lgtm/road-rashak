@@ -6,12 +6,16 @@ on:
       - 'backend/**'
       - 'dashboard/**'
       - 'contracts/**'
+      - 'run_road_rakshak.bat'
+      - '.gitattributes'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
       - 'backend/**'
       - 'dashboard/**'
       - 'contracts/**'
+      - 'run_road_rakshak.bat'
+      - '.gitattributes'
       - '.github/workflows/ci.yml'
 
 jobs:
@@ -23,8 +27,8 @@ jobs:
         python-version: ['3.11', '3.12']
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
@@ -36,3 +40,38 @@ jobs:
         run: pytest -q
       - name: Check dashboard JavaScript syntax
         run: node --check dashboard/assets/js/app.js
+
+  windows-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: Road Rakshak Test
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: First-time and second-time start with run_road_rakshak.bat
+        shell: pwsh
+        working-directory: Road Rakshak Test
+        run: |
+          foreach ($round in 'first', 'second') {
+            $server = Start-Process cmd.exe -ArgumentList '/c', 'run_road_rakshak.bat' -PassThru `
+              -RedirectStandardOutput "$round.log" -RedirectStandardError "$round.err"
+            $ready = $false
+            foreach ($attempt in 1..90) {
+              Start-Sleep -Seconds 4
+              try {
+                if ((Invoke-RestMethod http://127.0.0.1:8000/healthz).status -eq 'ok') { $ready = $true; break }
+              } catch { }
+              if ($server.HasExited) { break }
+            }
+            if ($ready) {
+              $page = (Invoke-WebRequest http://127.0.0.1:8000/ -UseBasicParsing).StatusCode
+              Write-Host "$round start: healthz ok, dashboard HTTP $page"
+            }
+            if (-not $server.HasExited) { taskkill /T /F /PID $server.Id | Out-Null }
+            Get-Content "$round.log", "$round.err"
+            if (-not $ready) { throw "Launcher did not start the app on the $round run" }
+            Start-Sleep -Seconds 3
+          }
