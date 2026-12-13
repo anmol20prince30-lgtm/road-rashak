@@ -76,7 +76,7 @@ See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](d
 
 ## Current backend quick start
 
-Requires Python 3.11 or later. For the easiest Windows setup, run `run_road_rakshak.bat` from the repository root. On first launch it creates `backend\\.venv` and installs the backend dependencies (internet is required for this one-time installation). On later launches it reuses the environment and starts the local server. Open http://127.0.0.1:8000/ in Chrome. Press Ctrl+C in the launcher window to stop the server.
+Requires Python 3.11 or later. For the easiest Windows setup, run `run_road_rakshak.bat` from the repository root. On first launch it creates `backend\.venv` and installs the backend dependencies (internet is required for this one-time installation). On later launches it reuses the environment and starts the local server. Open http://127.0.0.1:8000/ in Chrome. Press Ctrl+C in the launcher window to stop the server.
 
 Manual PowerShell setup is also available:
 
