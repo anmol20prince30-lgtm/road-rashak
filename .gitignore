@@ -6,3 +6,7 @@ __pycache__/
 backend/data/*.db
 data/
 .DS_Store
+
+# Local runtime data and backup archives
+backend/data/backups/
+backend/data/traffic_uploads/

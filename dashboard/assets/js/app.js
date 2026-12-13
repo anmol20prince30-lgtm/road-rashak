@@ -208,6 +208,10 @@ function setLanguage(language) {
     const value = translations[language][key];
     if (value) element.innerHTML = value;
   });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    const value = translations[language][element.dataset.i18nPlaceholder];
+    if (value) element.placeholder = value;
+  });
   document.getElementById("languageLabel").textContent = language === "en" ? "हिंदी" : "English";
   document.getElementById("languageToggle").setAttribute("aria-label", language === "en" ? "Switch to Hindi" : "Switch to English");
 }

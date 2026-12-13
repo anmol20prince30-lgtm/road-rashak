@@ -349,6 +349,19 @@ def _csv_export() -> str:
             for row in connection.execute(sql).fetchall():
                 writer.writerow({"module": module, "record_type": record_type, **dict(row)})
         for row in connection.execute(
+            "SELECT event_id,event_type,severity,observed_at,received_at,event_json FROM events ORDER BY received_at"
+        ).fetchall():
+            try:
+                payload = json.loads(row["event_json"])
+            except (ValueError, TypeError):
+                payload = {}
+            writer.writerow({
+                "module": "Event API", "record_type": "event", "record_id": row["event_id"],
+                "status": "recorded", "severity": row["severity"], "title": row["event_type"],
+                "source": payload.get("device_id", "event_api"), "created_at": row["observed_at"],
+                "updated_at": row["received_at"], "details": json.dumps(payload.get("payload", {}), ensure_ascii=False),
+            })
+        for row in connection.execute(
             "SELECT action_id AS record_id,action AS title,note AS details,created_at,actor_user_id AS source,alert_id FROM emergency_actions"
         ).fetchall():
             writer.writerow({

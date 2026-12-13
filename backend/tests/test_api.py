@@ -544,6 +544,8 @@ def test_admin_tools_overview_csv_and_role_protection(tmp_path, monkeypatch):
     with TestClient(app) as client:
         setup = _create_owner_session(client)
         assert setup.status_code == 201
+        event_response = client.post("/api/v1/events", json=SAMPLE_EVENT)
+        assert event_response.status_code == 202
         overview = client.get("/api/v1/admin-tools/overview")
         assert overview.status_code == 200
         assert overview.json()["users"]["owner_admin"] == 1
@@ -553,6 +555,7 @@ def test_admin_tools_overview_csv_and_role_protection(tmp_path, monkeypatch):
         assert exported.status_code == 200
         assert "text/csv" in exported.headers["content-type"]
         assert "record_type" in exported.text
+        assert "Event API" in exported.text
         assert "password_hash" not in exported.text
 
         privacy = client.get("/api/v1/admin-tools/privacy-settings")
