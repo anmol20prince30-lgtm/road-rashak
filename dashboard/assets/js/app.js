@@ -406,6 +406,7 @@ function showWorkspace(user) {
   document.getElementById("trafficWorkbench").hidden = !canUseTraffic;
   document.getElementById("driverSafetyWorkbench").hidden = !canUseDriverSafety;
   document.getElementById("emergencyWorkbench").hidden = !canUseEmergency;
+  document.getElementById("emergencyRaiseControls").hidden = !["owner_admin", "driver"].includes(user.role);
   if (user.role === "owner_admin") loadAdminUsers();
   if (canUseTraffic) loadTrafficWorkspace();
   if (canUseDriverSafety) loadDriverSafetyEvents();
