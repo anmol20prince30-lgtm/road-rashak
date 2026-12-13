@@ -24,7 +24,8 @@ PBKDF2_ITERATIONS = 310_000
 USERNAME_PATTERN = re.compile(r"^[a-zA-Z0-9_.-]{3,32}$")
 MAX_LOGIN_FAILURES = 5
 LOGIN_LOCK_SECONDS = 60
-# username -> (consecutive failures, locked until). In memory: one local server process.
+MAX_LOGIN_LOCK_SECONDS = 15 * 60
+# Deprecated compatibility placeholder; login enforcement is stored in SQLite.
 FAILED_LOGINS: dict[str, tuple[int, float]] = {}
 
 
@@ -61,6 +62,7 @@ def initialise_auth_database() -> None:
                 role TEXT NOT NULL CHECK(role IN ('owner_admin','traffic_police','driver')),
                 status TEXT NOT NULL CHECK(status IN ('active','pending','rejected')),
                 is_demo INTEGER NOT NULL DEFAULT 0,
+                is_disabled INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL,
                 approved_at TEXT,
                 approved_by TEXT,
@@ -77,6 +79,18 @@ def initialise_auth_database() -> None:
             )
         """)
         connection.execute("CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON auth_sessions(expires_at)")
+        user_columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)")}
+        if "is_disabled" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN is_disabled INTEGER NOT NULL DEFAULT 0")
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS auth_login_attempts (
+                username TEXT PRIMARY KEY COLLATE NOCASE,
+                failures INTEGER NOT NULL DEFAULT 0,
+                lock_level INTEGER NOT NULL DEFAULT 0,
+                locked_until REAL NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL
+            )
+        """)
         connection.execute("CREATE INDEX IF NOT EXISTS idx_users_role_status ON users(role,status)")
         connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_single_owner_admin ON users(role) WHERE role='owner_admin'")
 
@@ -135,6 +149,7 @@ def _safe_user(row: sqlite3.Row) -> dict:
         "role": row["role"],
         "status": row["status"],
         "is_demo": bool(row["is_demo"]),
+        "is_disabled": bool(row["is_disabled"]) if "is_disabled" in row.keys() else False,
         "created_at": row["created_at"],
     }
 
@@ -152,9 +167,9 @@ def get_current_user(request: Request) -> dict:
     digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
     with _database() as connection:
         row = connection.execute("""
-            SELECT u.user_id,u.full_name,u.username,u.role,u.status,u.is_demo,u.created_at
+            SELECT u.user_id,u.full_name,u.username,u.role,u.status,u.is_demo,u.is_disabled,u.created_at
             FROM auth_sessions s JOIN users u ON u.user_id=s.user_id
-            WHERE s.token_hash=? AND s.expires_at>? AND u.status='active'
+            WHERE s.token_hash=? AND s.expires_at>? AND u.status='active' AND u.is_disabled=0
         """, (digest, _now().isoformat())).fetchone()
     if row is None:
         raise HTTPException(status_code=401, detail="Session expired or invalid")
@@ -165,6 +180,50 @@ def require_owner_admin(user: dict = Depends(get_current_user)) -> dict:
     if user["role"] != "owner_admin":
         raise HTTPException(status_code=403, detail="Owner Admin access required")
     return user
+
+
+def _login_lock_remaining(username: str) -> int:
+    now = time.time()
+    with _database() as connection:
+        row = connection.execute(
+            "SELECT locked_until FROM auth_login_attempts WHERE username=? COLLATE NOCASE",
+            (username,),
+        ).fetchone()
+    return max(0, int(row["locked_until"] - now) + 1) if row and row["locked_until"] > now else 0
+
+
+def _record_login_failure(username: str) -> int:
+    now = time.time()
+    with _database() as connection:
+        row = connection.execute(
+            "SELECT failures,lock_level,locked_until FROM auth_login_attempts "
+            "WHERE username=? COLLATE NOCASE", (username,)
+        ).fetchone()
+        if row and row["locked_until"] > now:
+            return max(1, int(row["locked_until"] - now) + 1)
+        failures = (row["failures"] if row else 0) + 1
+        lock_level = row["lock_level"] if row else 0
+        locked_until = 0.0
+        if failures >= MAX_LOGIN_FAILURES:
+            lock_level += 1
+            duration = min(LOGIN_LOCK_SECONDS * (2 ** (lock_level - 1)), MAX_LOGIN_LOCK_SECONDS)
+            locked_until = now + duration
+            failures = 0
+        connection.execute("""
+            INSERT INTO auth_login_attempts(username,failures,lock_level,locked_until,updated_at)
+            VALUES(?,?,?,?,?)
+            ON CONFLICT(username) DO UPDATE SET failures=excluded.failures,
+                lock_level=excluded.lock_level,locked_until=excluded.locked_until,
+                updated_at=excluded.updated_at
+        """, (username, failures, lock_level, locked_until, _now().isoformat()))
+        connection.execute("DELETE FROM auth_login_attempts WHERE updated_at<?",
+                           ((_now() - timedelta(days=30)).isoformat(),))
+    return max(0, int(locked_until - now) + 1) if locked_until else 0
+
+
+def _clear_login_failures(username: str) -> None:
+    with _database() as connection:
+        connection.execute("DELETE FROM auth_login_attempts WHERE username=? COLLATE NOCASE", (username,))
 
 
 def _create_session(response: Response, user_id: str) -> None:
@@ -225,6 +284,19 @@ class LoginRequest(BaseModel):
     username: str = Field(min_length=3, max_length=32)
     password: str = Field(min_length=1, max_length=128)
     role: Literal["owner_admin", "traffic_police", "driver"]
+
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        if not value.strip() or len(set(value) - {" "}) < 4:
+            raise ValueError("Password is too easy to guess. Mix different characters.")
+        return value
 
 
 @router.get("/setup-status")
@@ -298,28 +370,25 @@ def register_user(data: RegisterRequest) -> dict:
 @router.post("/login")
 def login(data: LoginRequest, response: Response) -> dict:
     username = _username(data.username)
-    failures, locked_until = FAILED_LOGINS.get(username, (0, 0.0))
-    if locked_until > time.monotonic():
-        wait = int(locked_until - time.monotonic()) + 1
+    wait = _login_lock_remaining(username)
+    if wait:
         raise HTTPException(status_code=429, detail=f"Too many wrong passwords. Try again in {wait} seconds.",
                             headers={"Retry-After": str(wait)})
     with _database() as connection:
         row = connection.execute("SELECT * FROM users WHERE username=? COLLATE NOCASE", (username,)).fetchone()
     stored = row["password_hash"] if row else _DUMMY_HASH
     if not _verify_password(data.password, stored) or row is None:
-        failures += 1
-        if failures >= MAX_LOGIN_FAILURES:
-            FAILED_LOGINS[username] = (0, time.monotonic() + LOGIN_LOCK_SECONDS)
-        else:
-            FAILED_LOGINS[username] = (failures, 0.0)
+        _record_login_failure(username)
         raise HTTPException(status_code=401, detail="Invalid username or password")
-    FAILED_LOGINS.pop(username, None)
+    _clear_login_failures(username)
     if row["role"] != data.role:
         raise HTTPException(status_code=403, detail="Selected role does not match this account")
     if row["status"] == "pending":
         raise HTTPException(status_code=403, detail="Police account is awaiting Owner Admin approval")
     if row["status"] != "active":
         raise HTTPException(status_code=403, detail="This account is not active")
+    if row["is_disabled"]:
+        raise HTTPException(status_code=403, detail="This account has been disabled by the Owner Admin")
     _create_session(response, row["user_id"])
     return {"message": "Login successful", "user": _safe_user(row)}
 
@@ -344,7 +413,7 @@ def logout(request: Request, response: Response) -> dict:
 def list_users(_: dict = Depends(require_owner_admin)) -> dict:
     with _database() as connection:
         rows = connection.execute("""
-            SELECT user_id,full_name,username,role,status,is_demo,created_at
+            SELECT user_id,full_name,username,role,status,is_demo,is_disabled,created_at
             FROM users ORDER BY created_at DESC
         """).fetchall()
     return {"count": len(rows), "items": [_safe_user(row) for row in rows]}
@@ -378,10 +447,60 @@ def approve_police_user(user_id: str, admin: dict = Depends(require_owner_admin)
         if cursor.rowcount != 1:
             raise HTTPException(status_code=404, detail="Pending Police registration not found")
         row = connection.execute("""
-            SELECT user_id,full_name,username,role,status,is_demo,created_at
+            SELECT user_id,full_name,username,role,status,is_demo,is_disabled,created_at
             FROM users WHERE user_id=?
         """, (user_id,)).fetchone()
     return {"message": "Police account approved", "user": _safe_user(row)}
+
+
+
+@router.post("/admin/users/{user_id}/disable")
+def disable_police_user(user_id: str, _: dict = Depends(require_owner_admin)) -> dict:
+    with _database() as connection:
+        cursor = connection.execute(
+            "UPDATE users SET is_disabled=1 WHERE user_id=? AND role='traffic_police' "
+            "AND status='active' AND is_disabled=0", (user_id,)
+        )
+        if cursor.rowcount != 1:
+            raise HTTPException(status_code=404, detail="Active Traffic Police account not found")
+        connection.execute("DELETE FROM auth_sessions WHERE user_id=?", (user_id,))
+        row = connection.execute("SELECT * FROM users WHERE user_id=?", (user_id,)).fetchone()
+    return {"message": "Traffic Police account disabled and active sessions revoked", "user": _safe_user(row)}
+
+
+@router.post("/admin/users/{user_id}/enable")
+def enable_police_user(user_id: str, _: dict = Depends(require_owner_admin)) -> dict:
+    with _database() as connection:
+        cursor = connection.execute(
+            "UPDATE users SET is_disabled=0 WHERE user_id=? AND role='traffic_police' "
+            "AND status='active' AND is_disabled=1", (user_id,)
+        )
+        if cursor.rowcount != 1:
+            raise HTTPException(status_code=404, detail="Disabled Traffic Police account not found")
+        row = connection.execute("SELECT * FROM users WHERE user_id=?", (user_id,)).fetchone()
+    return {"message": "Traffic Police account enabled", "user": _safe_user(row)}
+
+
+@router.post("/change-password")
+def change_password(data: ChangePasswordRequest, response: Response,
+                    user: dict = Depends(get_current_user)) -> dict:
+    if data.new_password.strip().lower() == user["username"].lower():
+        raise HTTPException(status_code=422, detail="Password must not be the same as the username.")
+    with _database() as connection:
+        row = connection.execute(
+            "SELECT password_hash FROM users WHERE user_id=? AND status='active' AND is_disabled=0",
+            (user["user_id"],)
+        ).fetchone()
+        if row is None or not _verify_password(data.current_password, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Current password is incorrect")
+        if _verify_password(data.new_password, row["password_hash"]):
+            raise HTTPException(status_code=422, detail="Choose a new password different from the current password")
+        connection.execute("UPDATE users SET password_hash=? WHERE user_id=?",
+                           (_hash_password(data.new_password), user["user_id"]))
+        connection.execute("DELETE FROM auth_sessions WHERE user_id=?", (user["user_id"],))
+    _clear_login_failures(user["username"])
+    _create_session(response, user["user_id"])
+    return {"message": "Password changed successfully. Other sessions have been signed out."}
 
 
 @router.post("/admin/users/{user_id}/reject")

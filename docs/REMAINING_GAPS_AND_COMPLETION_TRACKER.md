@@ -13,15 +13,15 @@
 | 5 | Driver Safety is an experimental Haar cue | DOCUMENTED LIMITATION | Keep claims limited to face/eye-region visibility and face-position shift. |
 | 6 | Largest face may not be the driver | OPEN | Improve ambiguity handling; do not silently assume the largest face is the driver. |
 | 7 | GPS, dispatch, signals and MQ-3 are simulated/offline | HARDWARE / API DEPENDENCY | Keep simulation labels; integrate only with real hardware/services after testing. |
-| 8 | Approved Police account cannot be disabled | OPEN | Add Owner Admin disable/enable actions and revoke active sessions. |
+| 8 | Approved Police account cannot be disabled | IMPLEMENTED — TEST ADDED | Owner Admin can disable/enable active Police accounts; disabling revokes active sessions. CI pending. |
 | 9 | User/Admin password change is missing | OPEN | Add current-password-confirmed password change and session rotation. |
-| 10 | Login lockout is short and memory-only | OPEN | Persist attempt state and use bounded progressive lockout; add restart tests. |
-| 11 | Old backup requires the old password hash | VERIFIED BUG | Preserve the current authenticated Owner Admin credential when restoring a backup from the same admin identity. |
+| 10 | Login lockout is short and memory-only | IMPLEMENTED — TEST ADDED | SQLite-backed five-attempt lockout escalates from 60 seconds up to 15 minutes and survives process-state reset. CI pending. |
+| 11 | Old backup requires the old password hash | IMPLEMENTED — TEST ADDED | Restore verifies the live password and preserves its current PBKDF2 hash after backup identity validation. CI pending. |
 | 12 | Hindi mode leaves backend messages/event labels in English | PARTIAL | Translate user-visible server errors and event labels; preserve unknown messages safely. |
 | 13 | Phase 6/7 audit was interrupted | AUDIT COMPLETED | See `PHASE6_AUDIT.md` and `PHASE7_AUDIT.md`; implementation gaps remain listed here. |
 | 14 | Main and feature branches differ | VERIFIED / BRANCH MANAGEMENT | Keep work on feature branch. Compare commits before any merge; do not force-update main. |
 | 15 | Background-tab timers/alerts are unreliable | OPEN / BROWSER LIMITATION | Make server deadline authoritative and re-sync UI on tab visibility; never promise guaranteed background alerts. |
-| 16 | Calibration can pass without visible eyes | VERIFIED BUG | Reject calibration unless eye-region detection is present; invalidate an old baseline before recalibration. |
+| 16 | Calibration can pass without visible eyes | FIX COMMITTED — TEST ADDED | Calibration rejects absent eye-region detection and clears stale baselines before retry. CI/manual camera QA pending. |
 | 17 | Target 4 GB RAM performance is unbenchmarked | OPEN / MANUAL QA | Benchmark with Task Manager and record CPU/RAM/video size/duration on target laptop. |
 | 18 | YOLO licensing/attribution must be checked | OPEN / MODEL-DEPENDENT | Verify actual code, model weights, runtime and dataset licences before bundling/distribution. |
 | 19 | Emergency route/distance/ETA are static demo values | DOCUMENTED LIMITATION | Keep fictional/offline labels; no live routing claims. |

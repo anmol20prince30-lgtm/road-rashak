@@ -30,7 +30,11 @@ const translations = {
     ownerRole:"Owner Admin", policeRole:"Traffic Police", driverRole:"Driver", registrationSubmitted:"Police registration submitted for Owner Admin approval.",
     registrationComplete:"Driver account created. You can now log in.", setupComplete:"Owner Admin created. Save the demo credentials shown here.",
     loginSuccess:"Signed in successfully.", logoutSuccess:"You have been logged out.", approvalSuccess:"Police account approved.",
-    rejectSuccess:"Police registration rejected.", credentialsMissing:"Demo credentials are available only after first-run setup. Use your saved credentials to sign in.",
+    rejectSuccess:"Police registration rejected.", disablePolice:"Disable account", enablePolice:"Enable account",
+    policeDisabled:"Traffic Police account disabled; active sessions were revoked.", policeEnabled:"Traffic Police account enabled.",
+    changePassword:"Change password", currentPasswordPrompt:"Enter your current password:", newPasswordPrompt:"Enter a new password (at least 12 characters):",
+    confirmNewPasswordPrompt:"Confirm your new password:", passwordChangeSuccess:"Password changed. Other sessions were signed out.",
+    passwordMismatch:"The new passwords do not match.", credentialsMissing:"Demo credentials are available only after first-run setup. Use your saved credentials to sign in.",
     setupError:"Could not check local setup. Start Road Rakshak using the FastAPI launcher.",
     trafficModuleLabel:"MODULE 01 · AI TRAFFIC MONITORING", trafficWorkbenchTitle:"Traffic intelligence workspace", trafficWorkbenchSub:"Upload a clip, inspect candidate detections and send uncertain events to human review.", localCpu:"LOCAL CPU",
     modelChecking:"Checking local traffic model…", modelCheckingSub:"The app checks for an optional ONNX model. Without it, only moving regions can be estimated.",
@@ -126,7 +130,11 @@ const translations = {
     ownerRole:"Owner Admin", policeRole:"Traffic Police", driverRole:"Driver", registrationSubmitted:"Police रजिस्ट्रेशन Owner Admin की मंज़ूरी के लिए भेजी गई है।",
     registrationComplete:"Driver अकाउंट बन गया। अब लॉगिन कर सकते हैं।", setupComplete:"Owner Admin बन गया। नीचे दिखाए गए डेमो क्रेडेंशियल सुरक्षित सेव करें।",
     loginSuccess:"सफलतापूर्वक लॉगिन हो गया।", logoutSuccess:"आप लॉग आउट हो गए हैं।", approvalSuccess:"Police अकाउंट मंज़ूर हो गया।",
-    rejectSuccess:"Police रजिस्ट्रेशन अस्वीकार हो गई।", credentialsMissing:"डेमो क्रेडेंशियल पहली बार सेटअप के बाद ही मिलते हैं। सेव किए गए क्रेडेंशियल से लॉगिन करें।",
+    rejectSuccess:"Police रजिस्ट्रेशन अस्वीकार हो गई।", disablePolice:"अकाउंट बंद करें", enablePolice:"अकाउंट चालू करें",
+    policeDisabled:"Traffic Police अकाउंट बंद हुआ और पुराने सेशन समाप्त हुए।", policeEnabled:"Traffic Police अकाउंट चालू हुआ।",
+    changePassword:"पासवर्ड बदलें", currentPasswordPrompt:"वर्तमान पासवर्ड डालें:", newPasswordPrompt:"नया पासवर्ड डालें (कम से कम 12 अक्षर):",
+    confirmNewPasswordPrompt:"नया पासवर्ड दोबारा डालें:", passwordChangeSuccess:"पासवर्ड बदल गया। बाकी सेशन लॉग आउट हुए।",
+    passwordMismatch:"दोनों नए पासवर्ड मेल नहीं खाते।", credentialsMissing:"डेमो क्रेडेंशियल पहली बार सेटअप के बाद ही मिलते हैं। सेव किए गए क्रेडेंशियल से लॉगिन करें।",
     setupError:"लोकल सेटअप जाँच नहीं हो सकी। FastAPI launcher से Road Rakshak शुरू करें।",
     trafficModuleLabel:"मॉड्यूल 01 · AI ट्रैफिक मॉनिटरिंग", trafficWorkbenchTitle:"ट्रैफिक इंटेलिजेंस वर्कस्पेस", trafficWorkbenchSub:"वीडियो अपलोड करें, संभावित डिटेक्शन देखें और अनिश्चित घटनाओं को मानव समीक्षा के लिए भेजें।", localCpu:"लोकल CPU",
     modelChecking:"लोकल ट्रैफिक मॉडल जाँचा जा रहा है…", modelCheckingSub:"ऐप वैकल्पिक ONNX मॉडल खोजता है। इसके बिना केवल चलती वस्तुओं के क्षेत्र का अनुमान लगाया जा सकता है।",
@@ -1581,6 +1589,17 @@ async function loadAdminUsers() {
       status.className = `user-status status-${user.status}`;
       status.textContent = t(user.status);
       row.append(identity, status);
+      if (user.role === "traffic_police" && user.status === "active") {
+        const actions = document.createElement("div");
+        actions.className = "user-actions";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = user.is_disabled ? "button button-primary button-small" : "button button-quiet button-small";
+        toggle.textContent = user.is_disabled ? t("enablePolice") : t("disablePolice");
+        toggle.addEventListener("click", () => updatePoliceUser(user.user_id, user.is_disabled ? "enable" : "disable"));
+        actions.append(toggle);
+        row.append(actions);
+      }
       if (user.role === "traffic_police" && user.status === "pending") {
         const actions = document.createElement("div");
         actions.className = "user-actions";
@@ -1607,11 +1626,29 @@ async function loadAdminUsers() {
 async function updatePoliceUser(userId, action) {
   try {
     await apiRequest(`/api/v1/auth/admin/users/${encodeURIComponent(userId)}/${action}`, { method: "POST" });
-    showToast(action === "approve" ? t("approvalSuccess") : t("rejectSuccess"));
+    const messages = { approve: t("approvalSuccess"), reject: t("rejectSuccess"),
+      disable: t("policeDisabled"), enable: t("policeEnabled") };
+    showToast(messages[action] || t("approvalSuccess"));
     loadAdminUsers();
   } catch (error) {
     showToast(error.message);
   }
+}
+
+async function changeCurrentPassword() {
+  const currentPassword = window.prompt(t("currentPasswordPrompt"));
+  if (currentPassword === null) return;
+  const newPassword = window.prompt(t("newPasswordPrompt"));
+  if (newPassword === null) return;
+  const confirmation = window.prompt(t("confirmNewPasswordPrompt"));
+  if (confirmation === null) return;
+  if (newPassword !== confirmation) { showToast(t("passwordMismatch")); return; }
+  try {
+    await apiRequest("/api/v1/auth/change-password", {
+      method: "POST", body: { current_password: currentPassword, new_password: newPassword },
+    });
+    showToast(t("passwordChangeSuccess"));
+  } catch (error) { showToast(error.message); }
 }
 
 document.getElementById("refreshUsers").addEventListener("click", loadAdminUsers);
@@ -1630,6 +1667,7 @@ document.getElementById("resetDemoPasswords").addEventListener("click", async ()
     showToast(error.message);
   }
 });
+document.getElementById("changePasswordButton").addEventListener("click", changeCurrentPassword);
 document.getElementById("logoutButton").addEventListener("click", async () => {
   // Stop the camera while the session cookie is still valid.
   if (driverMediaStream || driverSafetySession) await stopDriverMonitoring(true);

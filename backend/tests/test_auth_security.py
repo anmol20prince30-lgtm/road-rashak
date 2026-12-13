@@ -54,16 +54,31 @@ def test_session_expires_logs_out_and_cookie_is_protected():
         assert TestClient(app, cookies={"rr_session": token}).get("/api/v1/auth/me").status_code == 401
 
 
-def test_repeated_wrong_passwords_lock_the_username_briefly(monkeypatch):
+def test_persistent_progressive_login_lockout_survives_app_state_reset(monkeypatch):
+    now = [1_800_000_000.0]
+    monkeypatch.setattr(auth.time, "time", lambda: now[0])
     with TestClient(app) as client:
         _setup(client)
         for _ in range(auth.MAX_LOGIN_FAILURES):
             assert _login(client, "test.owner", "wrong", "owner_admin").status_code == 401
+
+        auth.FAILED_LOGINS.clear()
+        auth.initialise_auth_database()
         locked = _login(client, "test.owner", PASSWORD, "owner_admin")
-        assert locked.status_code == 429 and int(locked.headers["retry-after"]) > 0
-        real = auth.time.monotonic
-        monkeypatch.setattr(auth.time, "monotonic", lambda: real() + auth.LOGIN_LOCK_SECONDS + 1)
-        assert _login(client, "test.owner", PASSWORD, "owner_admin").status_code == 200
+        assert locked.status_code == 429
+        assert int(locked.headers["retry-after"]) in range(1, auth.LOGIN_LOCK_SECONDS + 2)
+
+        now[0] += auth.LOGIN_LOCK_SECONDS + 2
+        for _ in range(auth.MAX_LOGIN_FAILURES):
+            assert _login(client, "test.owner", "wrong", "owner_admin").status_code == 401
+        locked_again = _login(client, "test.owner", PASSWORD, "owner_admin")
+        assert locked_again.status_code == 429
+        assert int(locked_again.headers["retry-after"]) > auth.LOGIN_LOCK_SECONDS
+        with _db() as connection:
+            state = connection.execute(
+                "SELECT failures,lock_level FROM auth_login_attempts WHERE username='test.owner'"
+            ).fetchone()
+        assert state == (0, 2)
 
 
 def test_only_the_owner_can_reset_demo_passwords():
@@ -79,6 +94,75 @@ def test_only_the_owner_can_reset_demo_passwords():
         assert driver.get("/api/v1/auth/me").status_code == 401
         assert _login(driver, old["username"], old["password"], "driver").status_code == 401
         assert _login(driver, new["username"], new["password"], "driver").status_code == 200
+
+
+
+def test_owner_can_disable_and_reenable_police_accounts_and_revoke_sessions():
+    with TestClient(app) as owner:
+        demos = _setup(owner)
+        police = TestClient(app)
+        account = demos["traffic_police"]
+        assert _login(police, account["username"], account["password"], "traffic_police").status_code == 200
+        police_user = next(item for item in owner.get("/api/v1/auth/admin/users").json()["items"]
+                           if item["role"] == "traffic_police")
+
+        disabled = owner.post(f"/api/v1/auth/admin/users/{police_user['user_id']}/disable")
+        assert disabled.status_code == 200 and disabled.json()["user"]["is_disabled"] is True
+        assert police.get("/api/v1/auth/me").status_code == 401
+        assert _login(police, account["username"], account["password"], "traffic_police").status_code == 403
+
+        enabled = owner.post(f"/api/v1/auth/admin/users/{police_user['user_id']}/enable")
+        assert enabled.status_code == 200 and enabled.json()["user"]["is_disabled"] is False
+        assert _login(police, account["username"], account["password"], "traffic_police").status_code == 200
+
+
+def test_user_can_change_password_and_revoke_other_sessions():
+    with TestClient(app) as owner:
+        _setup(owner)
+        second = TestClient(app)
+        assert _login(second, "test.owner", PASSWORD, "owner_admin").status_code == 200
+        new_password = "Changed-Owner-Password-2027!"
+        changed = owner.post("/api/v1/auth/change-password", json={
+            "current_password": PASSWORD, "new_password": new_password,
+        })
+        assert changed.status_code == 200
+        assert owner.get("/api/v1/auth/me").status_code == 200
+        assert second.get("/api/v1/auth/me").status_code == 401
+        assert _login(TestClient(app), "test.owner", PASSWORD, "owner_admin").status_code == 401
+        assert _login(TestClient(app), "test.owner", new_password, "owner_admin").status_code == 200
+
+
+def test_password_change_rejects_wrong_current_and_reused_password():
+    with TestClient(app) as owner:
+        _setup(owner)
+        wrong = owner.post("/api/v1/auth/change-password", json={
+            "current_password": "wrong-current-password", "new_password": "Another-Strong-Password-2027!",
+        })
+        assert wrong.status_code == 401
+        reused = owner.post("/api/v1/auth/change-password", json={
+            "current_password": PASSWORD, "new_password": PASSWORD,
+        })
+        assert reused.status_code == 422
+
+
+def test_restore_old_backup_preserves_current_password_after_password_change():
+    with TestClient(app) as owner:
+        _setup(owner)
+        filename = owner.post("/api/v1/admin-tools/backups").json()["backup"]["filename"]
+        archive = owner.get(f"/api/v1/admin-tools/backups/{filename}").content
+        new_password = "New-Current-Owner-Password-2027!"
+        assert owner.post("/api/v1/auth/change-password", json={
+            "current_password": PASSWORD, "new_password": new_password,
+        }).status_code == 200
+        restored = owner.post(
+            "/api/v1/admin-tools/backups/restore",
+            data={"password": new_password},
+            files={"file": ("older-backup.zip", archive, "application/zip")},
+        )
+        assert restored.status_code == 200
+        assert owner.get("/api/v1/auth/me").status_code == 200
+        assert _login(TestClient(app), "test.owner", PASSWORD, "owner_admin").status_code == 401
+        assert _login(TestClient(app), "test.owner", new_password, "owner_admin").status_code == 200
 
 
 def test_drivers_cannot_touch_each_others_records():

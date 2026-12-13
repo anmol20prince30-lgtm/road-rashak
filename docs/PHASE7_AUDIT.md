@@ -21,7 +21,7 @@
 
 ### Findings
 
-1. **Restore credential coupling:** restore verifies the current password against both the live database and the backup's old password hash. A legitimate password change after the backup can therefore make the old backup unrestorable. The restore flow should preserve the currently authenticated Owner Admin credential after checking that the backup belongs to the same Owner Admin identity.
+1. **Fixed in the security repair batch:** restore verifies the current password against the live signed-in Owner Admin, validates the same Owner Admin identity in the backup, and carries the current PBKDF2 password hash into the restored database. An older backup no longer restores an obsolete password.
 2. Daily backups are startup-triggered, not scheduled at a fixed time. UI/docs must describe this accurately.
 3. Print-to-PDF depends on the user's browser and print dialog.
 4. Backup/restore, file permissions, retention deletion and print output still need manual Windows verification.
@@ -30,6 +30,6 @@
 ### Phase 7 exit status
 
 **Core local admin prototype: implemented.**  
-**Password-change-compatible recovery: pending.**  
+**Password-change-compatible recovery: implemented with automated regression coverage; CI and laptop QA pending.**  
 **Target-laptop QA: pending.**
 

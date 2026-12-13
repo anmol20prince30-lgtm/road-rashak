@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from .auth import _create_session, _verify_password, get_current_user, require_owner_admin
+from .auth import _create_session, _verify_password, get_current_user, initialise_auth_database, require_owner_admin
 from .driver_safety import _SESSION_STATE as DRIVER_SESSION_STATE
 
 
@@ -416,7 +416,29 @@ def _validate_backup_archive(archive_path: Path, staging_dir: Path) -> tuple[Pat
     return staged_db, staged_uploads
 
 
-def _validate_database_snapshot(path: Path, user: dict, password: str) -> None:
+def _preserve_current_admin_password(path: Path, user: dict) -> None:
+    """Carry the current live Owner Admin password hash into an older backup."""
+    with _database() as connection:
+        live_admin = connection.execute(
+            "SELECT password_hash FROM users WHERE user_id=? AND role='owner_admin' AND status='active'",
+            (user["user_id"],),
+        ).fetchone()
+    if live_admin is None:
+        raise HTTPException(status_code=403, detail="Current Owner Admin account is no longer active")
+    try:
+        with closing(sqlite3.connect(path)) as connection:
+            cursor = connection.execute(
+                "UPDATE users SET password_hash=? WHERE user_id=? AND role='owner_admin' AND status='active'",
+                (live_admin["password_hash"], user["user_id"]),
+            )
+            if cursor.rowcount != 1:
+                raise HTTPException(status_code=403, detail="Backup Owner Admin identity could not be preserved")
+            connection.commit()
+    except sqlite3.DatabaseError as exc:
+        raise HTTPException(status_code=400, detail="Could not preserve the current Owner Admin credential in the backup") from exc
+
+
+def _validate_database_snapshot(path: Path, user: dict) -> None:
     try:
         with closing(sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)) as connection:
             check = connection.execute("PRAGMA integrity_check").fetchone()[0]
@@ -428,11 +450,11 @@ def _validate_database_snapshot(path: Path, user: dict, password: str) -> None:
             if not REQUIRED_TABLES.issubset(tables):
                 raise HTTPException(status_code=400, detail="Backup database is missing required Road Rakshak tables")
             backup_admin = connection.execute(
-                "SELECT user_id,password_hash FROM users WHERE user_id=? AND role='owner_admin' AND status='active'",
+                "SELECT user_id FROM users WHERE user_id=? AND role='owner_admin' AND status='active'",
                 (user["user_id"],),
             ).fetchone()
-            if backup_admin is None or not _verify_password(password, backup_admin[1]):
-                raise HTTPException(status_code=403, detail="Backup does not match the currently signed-in Owner Admin account")
+            if backup_admin is None:
+                raise HTTPException(status_code=403, detail="Backup does not belong to the currently signed-in Owner Admin identity")
     except sqlite3.DatabaseError as exc:
         raise HTTPException(status_code=400, detail="Backup database could not be opened") from exc
 
@@ -536,7 +558,8 @@ async def restore_backup(
                     raise HTTPException(status_code=413, detail="Backup archive upload exceeds 128 MB")
                 output.write(chunk)
         staged_db, staged_uploads = _validate_backup_archive(archive_path, staging_dir)
-        _validate_database_snapshot(staged_db, user, password)
+        _validate_database_snapshot(staged_db, user)
+        _preserve_current_admin_password(staged_db, user)
         safety_backup = _create_backup("pre_restore")
 
         uploads_target = _uploads_dir()
@@ -553,6 +576,7 @@ async def restore_backup(
                 source.execute("DELETE FROM auth_sessions")
                 source.commit()
                 source.backup(destination)
+            initialise_auth_database()
         except Exception:
             if moved_new_uploads and uploads_target.exists():
                 shutil.rmtree(uploads_target, ignore_errors=True)
