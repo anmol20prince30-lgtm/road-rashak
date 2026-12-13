@@ -501,7 +501,9 @@ def test_emergency_manual_sos_police_dispatch_and_resolve(tmp_path, monkeypatch)
 def test_emergency_driver_access_and_police_controls_are_role_protected(tmp_path, monkeypatch):
     monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "emergency-role.db"))
     with TestClient(app) as client:
-        assert _create_owner_session(client).status_code == 201
+        setup = _create_owner_session(client)
+        assert setup.status_code == 201
+        police_password = setup.json()["demo_accounts"][0]["password"]
         assert _register_and_login_driver(client).status_code == 200
 
         raised = client.post("/api/v1/emergency/alerts/manual-sos")
@@ -512,14 +514,17 @@ def test_emergency_driver_access_and_police_controls_are_role_protected(tmp_path
         blocked_dispatch = client.post(f"/api/v1/emergency/alerts/{alert_id}/dispatch")
         assert blocked_dispatch.status_code == 403
 
-        # A Driver cannot see another user's cases or use Police cancellation controls.
         client.post("/api/v1/auth/logout")
-        assert client.post("/api/v1/auth/login", json={
+        police_login = client.post("/api/v1/auth/login", json={
             "username": "demo.police",
-            "password": "unavailable",
+            "password": police_password,
             "role": "traffic_police",
-        }).status_code in {401, 422}
-        assert client.get("/api/v1/emergency/alerts").status_code == 200
+        })
+        assert police_login.status_code == 200
+        assert client.get("/api/v1/emergency/alerts").json()["count"] == 1
+        dispatched = client.post(f"/api/v1/emergency/alerts/{alert_id}/dispatch")
+        assert dispatched.status_code == 200
+        assert dispatched.json()["alert"]["status"] == "dispatched"
 
 
 def test_emergency_impact_cannot_be_confirmed_before_ten_seconds(tmp_path, monkeypatch):
