@@ -380,6 +380,102 @@
       </section>
     </div>
 
+
+    <div class="workspace-panel emergency-workbench" id="emergencyWorkbench" hidden>
+      <div class="traffic-workbench-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="emergencyModuleLabel">MODULE 03 · EMERGENCY RESPONSE</span></div>
+          <h2 data-i18n="emergencyTitle">Emergency response centre</h2>
+          <p data-i18n="emergencySubtitle">Raise a demo SOS, confirm a simulated impact and coordinate a fictional response workflow.</p>
+        </div>
+        <span class="emergency-demo-chip"><i></i><span data-i18n="simulationOnly">SIMULATION ONLY</span></span>
+      </div>
+      <div class="traffic-notice emergency-notice">
+        <span class="notice-icon">ⓘ</span>
+        <div><strong data-i18n="emergencyDisclaimerTitle">Offline demonstration — not a real emergency service</strong>
+          <p data-i18n="emergencyDisclaimer">No real GPS, ambulance, hospital, traffic signal or emergency service is connected. Do not use this demo to request real-world help.</p>
+        </div>
+      </div>
+      <div class="emergency-actions-bar" id="emergencyRaiseControls">
+        <div><strong data-i18n="raiseAlert">Raise a demo alert</strong><small data-i18n="raiseAlertSub">Manual SOS opens immediately. Impact simulation has a 10-second cancel window.</small></div>
+        <div class="emergency-raise-buttons">
+          <button class="button button-danger button-small" id="emergencyManualSos" type="button" data-i18n="manualSos">Manual SOS</button>
+          <select id="emergencyImpactZone" aria-label="Choose fictional demo zone">
+            <option value="ZONE-A">Zone A</option><option value="ZONE-B">Zone B</option><option value="ZONE-C">Zone C</option>
+          </select>
+          <button class="button button-quiet button-small" id="emergencyImpactDemo" type="button" data-i18n="simulateImpact">Simulate impact</button>
+        </div>
+      </div>
+      <div class="emergency-countdown" id="emergencyCountdown" hidden aria-live="polite">
+        <div><strong data-i18n="impactConfirmation">Impact confirmation pending</strong><small id="emergencyCountdownText">10 seconds remaining to cancel this simulated alert.</small></div>
+        <span class="emergency-count-number" id="emergencyCountdownNumber">10</span>
+        <button class="button button-quiet button-small" id="emergencyCancelCountdown" type="button" data-i18n="cancelAlert">Cancel alert</button>
+      </div>
+      <div class="emergency-map-layout">
+        <section class="traffic-subpanel emergency-map-panel">
+          <div class="traffic-subheading">
+            <div><span class="panel-kicker" data-i18n="fictionalOfflineMap">FICTIONAL OFFLINE MAP</span><h3 data-i18n="incidentMap">Incident map</h3></div>
+            <span class="soft-chip" id="emergencyMapStatus" data-i18n="mapWaiting">WAITING FOR ALERT</span>
+          </div>
+          <div class="emergency-map-canvas">
+            <svg id="emergencyMapSvg" viewBox="0 0 680 300" role="img" aria-label="Fictional offline demonstration map with zones, a hospital and simulated ambulance route">
+              <defs>
+                <pattern id="emergencyGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e3549" stroke-width="1" opacity=".42"/></pattern>
+              </defs>
+              <rect width="680" height="300" fill="#081522"/>
+              <rect width="680" height="300" fill="url(#emergencyGrid)"/>
+              <g fill="#112638" stroke="#284258" stroke-width="1">
+                <path d="M20 18h150v66H20zM195 18h125v66H195zM355 18h130v66H355zM525 18h130v66H525z"/>
+                <path d="M20 118h130v64H20zM182 118h150v64H182zM365 118h130v64H365zM530 118h125v64H530z"/>
+                <path d="M22 218h145v62H22zM200 218h126v62H200zM360 218h130v62H360zM520 218h135v62H520z"/>
+              </g>
+              <g fill="none" stroke="#4a6072" stroke-width="13" opacity=".85">
+                <path d="M0 100H680M0 200H680M178 0V300M345 0V300M510 0V300"/>
+              </g>
+              <g fill="none" stroke="#c6a96c" stroke-width="1.5" stroke-dasharray="8 9" opacity=".7">
+                <path d="M0 100H680M0 200H680M178 0V300M345 0V300M510 0V300"/>
+              </g>
+              <path id="emergencyRouteA" class="emergency-route" d="M90 100 C140 100 155 145 230 150 S410 160 560 60"/>
+              <path id="emergencyRouteB" class="emergency-route" d="M600 245 C535 230 495 170 430 150 S300 120 230 150 S400 135 560 60"/>
+              <path id="emergencyRouteC" class="emergency-route" d="M410 245 C425 210 395 170 345 150 S440 100 560 60"/>
+              <g class="emergency-zone-labels">
+                <circle cx="90" cy="100" r="12"/><text x="90" y="104">A</text>
+                <circle cx="600" cy="245" r="12"/><text x="600" y="249">B</text>
+                <circle cx="410" cy="245" r="12"/><text x="410" y="249">C</text>
+              </g>
+              <g class="emergency-hospital">
+                <rect x="544" y="35" width="32" height="32" rx="7"/><path d="M560 42v18M551 51h18"/>
+                <text x="560" y="85" text-anchor="middle">DEMO HOSPITAL</text>
+              </g>
+              <g id="emergencyAmbulanceMarker" class="emergency-ambulance" transform="translate(90 100)">
+                <rect x="-13" y="-8" width="26" height="16" rx="4"/><path d="M-5 -4v8M-9 0h8"/><circle cx="-6" cy="9" r="3"/><circle cx="7" cy="9" r="3"/>
+              </g>
+              <g class="emergency-map-legend">
+                <circle cx="18" cy="18" r="5"/><text x="30" y="21">DEMO ZONES</text>
+                <rect x="130" y="12" width="12" height="12" rx="3"/><text x="150" y="21">HOSPITAL</text>
+                <path d="M244 18h26" stroke="#50c9d1" stroke-width="3"/><text x="278" y="21">SIMULATED ROUTE</text>
+              </g>
+            </svg>
+          </div>
+          <p class="emergency-map-footnote" data-i18n="mapDisclaimer">Illustrative zones and route only. Distances and ETAs are demo values, not navigation data.</p>
+        </section>
+        <section class="traffic-subpanel emergency-route-panel">
+          <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="responseDetails">RESPONSE DETAILS</span><h3 data-i18n="ambulanceRoute">Ambulance route</h3></div><span class="soft-chip" data-i18n="demoRoute">DEMO ROUTE</span></div>
+          <div class="emergency-route-stat"><small data-i18n="incidentZone">INCIDENT ZONE</small><strong id="emergencyZoneValue">—</strong></div>
+          <div class="emergency-route-stat"><small data-i18n="destination">DESTINATION</small><strong id="emergencyDestinationValue">—</strong></div>
+          <div class="emergency-route-metrics">
+            <div><small data-i18n="routeDistance">DISTANCE</small><strong id="emergencyDistanceValue">—</strong></div>
+            <div><small data-i18n="estimatedTime">EST. TIME</small><strong id="emergencyEtaValue">—</strong></div>
+          </div>
+          <p class="emergency-route-status" id="emergencyRouteStatus" data-i18n="routeIdle">No simulated ambulance has been dispatched.</p>
+        </section>
+      </div>
+      <section class="traffic-subpanel emergency-queue-panel">
+        <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="policeResponseQueue">POLICE RESPONSE QUEUE</span><h3 data-i18n="emergencyAlerts">Emergency alerts</h3></div><button class="button button-quiet button-small" id="refreshEmergencyAlerts" type="button" data-i18n="refresh">Refresh</button></div>
+        <div class="emergency-alert-list" id="emergencyAlertsList"><p class="empty-state" data-i18n="noEmergencyAlerts">No demo alerts have been raised.</p></div>
+      </section>
+    </div>
+
   </section>
 
   <footer class="site-footer section-wrap" id="siteFooter">

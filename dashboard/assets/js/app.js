@@ -62,7 +62,20 @@ const translations = {
     monitoring:"Monitoring", faceMissing:"Face not visible", eyesVisible:"Visible", eyesMissing:"Not detected", attentionNormal:"Centred", attentionShift:"Possible shift",
     eventAcknowledged:"Event acknowledged.", alcoholDemoAdded:"Simulated alcohol-status event added.", cameraStoppedToast:"Camera stopped and local session ended.",
     cameraRequestFailed:"Could not start the camera.", processingFrame:"Processing webcam cues…", facePaused:"Face not visible — fatigue cues paused.",
-    alertNormal:"NORMAL", alertMedium:"CAUTION", alertHigh:"WARNING", experimentalEvent:"EXPERIMENTAL CUE", simulatedEvent:"SIMULATED DEMO", acknowledge:"Acknowledge", noCameraSession:"Start the camera to begin a session."
+    alertNormal:"NORMAL", alertMedium:"CAUTION", alertHigh:"WARNING", experimentalEvent:"EXPERIMENTAL CUE", simulatedEvent:"SIMULATED DEMO", acknowledge:"Acknowledge", noCameraSession:"Start the camera to begin a session.",
+    emergencyModuleLabel:"MODULE 03 · EMERGENCY RESPONSE", emergencyTitle:"Emergency response centre", emergencySubtitle:"Raise a demo SOS, confirm a simulated impact and coordinate a fictional response workflow.",
+    simulationOnly:"SIMULATION ONLY", emergencyDisclaimerTitle:"Offline demonstration — not a real emergency service", emergencyDisclaimer:"No real GPS, ambulance, hospital, traffic signal or emergency service is connected. Do not use this demo to request real-world help.",
+    raiseAlert:"Raise a demo alert", raiseAlertSub:"Manual SOS opens immediately. Impact simulation has a 10-second cancel window.", manualSos:"Manual SOS", simulateImpact:"Simulate impact",
+    impactConfirmation:"Impact confirmation pending", countdownRemaining:"seconds remaining to cancel this simulated alert.", cancelAlert:"Cancel alert",
+    fictionalOfflineMap:"FICTIONAL OFFLINE MAP", mapWaiting:"WAITING FOR ALERT", mapDisclaimer:"Illustrative zones and route only. Distances and ETAs are demo values, not navigation data.",
+    responseDetails:"RESPONSE DETAILS", ambulanceRoute:"Ambulance route", demoRoute:"DEMO ROUTE", incidentZone:"INCIDENT ZONE", destination:"DESTINATION", routeDistance:"DISTANCE", estimatedTime:"EST. TIME",
+    routeIdle:"No simulated ambulance has been dispatched.", routeDispatched:"Simulated ambulance is moving on the fictional route.", routeNotDispatched:"Dispatch a confirmed alert to animate the demo route.",
+    policeResponseQueue:"POLICE RESPONSE QUEUE", emergencyAlerts:"Emergency alerts", noEmergencyAlerts:"No demo alerts have been raised.",
+    alertCreated:"Demo alert created.", impactCreated:"Simulated impact created. You have 10 seconds to cancel.", emergencyCancelled:"Demo alert cancelled.", ambulanceDispatched:"Simulated ambulance dispatched.", alertResolved:"Demo alert marked resolved.",
+    awaitingConfirm:"Awaiting confirmation", openStatus:"Open", dispatchedStatus:"Dispatched", resolvedStatus:"Resolved", cancelledStatus:"Cancelled", manualSosSource:"MANUAL SOS", impactSource:"SIMULATED IMPACT",
+    dispatch:"Dispatch ambulance", resolve:"Resolve", countdownText:"seconds left — cancel now if this is a false alarm.", actionHistory:"Action history", demoAlertOnly:"SIMULATED EVENT", chooseZone:"Choose a fictional zone.",
+    phase6DriverNote:"Drivers can raise an SOS or simulated impact alert. They can cancel only during the 10-second impact window.",
+    policeControlsOnly:"Police/Admin response controls", autoConfirmed:"10-second window elapsed. Impact alert auto-confirmed."
   },
   hi: {
     navHome:"होम", navPlatform:"प्लेटफ़ॉर्म", navModules:"मॉड्यूल", navHow:"कैसे काम करता है", login:"लॉग इन", getStarted:"शुरू करें",
@@ -127,7 +140,20 @@ const translations = {
     monitoring:"मॉनिटरिंग", faceMissing:"चेहरा नहीं दिख रहा", eyesVisible:"दिख रही हैं", eyesMissing:"पहचान नहीं हुई", attentionNormal:"बीच में", attentionShift:"संभावित बदलाव",
     eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।",
     cameraRequestFailed:"कैमरा शुरू नहीं हो सका।", processingFrame:"वेबकैम संकेत जाँचे जा रहे हैं…", facePaused:"चेहरा नहीं दिख रहा — थकान संकेत रोक दिए गए।",
-    alertNormal:"सामान्य", alertMedium:"सावधानी", alertHigh:"चेतावनी", experimentalEvent:"प्रयोगात्मक संकेत", simulatedEvent:"सिम्युलेटेड डेमो", acknowledge:"स्वीकार करें", noCameraSession:"सेशन शुरू करने के लिए कैमरा चालू करें।"
+    alertNormal:"सामान्य", alertMedium:"सावधानी", alertHigh:"चेतावनी", experimentalEvent:"प्रयोगात्मक संकेत", simulatedEvent:"सिम्युलेटेड डेमो", acknowledge:"स्वीकार करें", noCameraSession:"सेशन शुरू करने के लिए कैमरा चालू करें।",
+    emergencyModuleLabel:"मॉड्यूल 03 · आपातकालीन प्रतिक्रिया", emergencyTitle:"इमरजेंसी रिस्पॉन्स सेंटर", emergencySubtitle:"डेमो SOS भेजें, सिम्युलेटेड इम्पैक्ट की पुष्टि करें और काल्पनिक प्रतिक्रिया प्रक्रिया देखें।",
+    simulationOnly:"केवल सिमुलेशन", emergencyDisclaimerTitle:"ऑफलाइन डेमो — वास्तविक आपातकालीन सेवा नहीं", emergencyDisclaimer:"कोई वास्तविक GPS, एम्बुलेंस, अस्पताल, ट्रैफिक सिग्नल या इमरजेंसी सेवा जुड़ी नहीं है। वास्तविक सहायता माँगने के लिए इस डेमो का उपयोग न करें।",
+    raiseAlert:"डेमो अलर्ट भेजें", raiseAlertSub:"Manual SOS तुरंत खुलेगा। Impact simulation में 10 सेकंड की रद्द करने की अवधि है।", manualSos:"मैन्युअल SOS", simulateImpact:"इम्पैक्ट सिम्युलेट करें",
+    impactConfirmation:"इम्पैक्ट पुष्टि की प्रतीक्षा", countdownRemaining:"सेकंड शेष — इस सिम्युलेटेड अलर्ट को रद्द कर सकते हैं।", cancelAlert:"अलर्ट रद्द करें",
+    fictionalOfflineMap:"काल्पनिक ऑफलाइन नक्शा", mapWaiting:"अलर्ट की प्रतीक्षा", mapDisclaimer:"केवल उदाहरण के लिए ज़ोन और रूट। दूरी और ETA डेमो मान हैं, नेविगेशन डेटा नहीं।",
+    responseDetails:"प्रतिक्रिया विवरण", ambulanceRoute:"एम्बुलेंस रूट", demoRoute:"डेमो रूट", incidentZone:"घटना क्षेत्र", destination:"गंतव्य", routeDistance:"दूरी", estimatedTime:"अनुमानित समय",
+    routeIdle:"कोई सिम्युलेटेड एम्बुलेंस डिस्पैच नहीं हुई है।", routeDispatched:"सिम्युलेटेड एम्बुलेंस काल्पनिक रूट पर चल रही है।", routeNotDispatched:"डेमो रूट देखने के लिए पुष्ट अलर्ट डिस्पैच करें।",
+    policeResponseQueue:"पुलिस प्रतिक्रिया सूची", emergencyAlerts:"इमरजेंसी अलर्ट", noEmergencyAlerts:"अभी कोई डेमो अलर्ट नहीं भेजा गया है।",
+    alertCreated:"डेमो अलर्ट बनाया गया।", impactCreated:"सिम्युलेटेड इम्पैक्ट बना। रद्द करने के लिए 10 सेकंड हैं।", emergencyCancelled:"डेमो अलर्ट रद्द हुआ।", ambulanceDispatched:"सिम्युलेटेड एम्बुलेंस डिस्पैच हुई।", alertResolved:"डेमो अलर्ट हल किया गया।",
+    awaitingConfirm:"पुष्टि की प्रतीक्षा", openStatus:"खुला", dispatchedStatus:"डिस्पैच हुआ", resolvedStatus:"हल किया गया", cancelledStatus:"रद्द", manualSosSource:"मैन्युअल SOS", impactSource:"सिम्युलेटेड इम्पैक्ट",
+    dispatch:"एम्बुलेंस डिस्पैच", resolve:"हल करें", countdownText:"सेकंड बाकी — गलत अलर्ट हो तो अभी रद्द करें।", actionHistory:"एक्शन हिस्ट्री", demoAlertOnly:"सिम्युलेटेड इवेंट", chooseZone:"काल्पनिक ज़ोन चुनें।",
+    phase6DriverNote:"Driver SOS या सिम्युलेटेड इम्पैक्ट अलर्ट भेज सकता है। Impact अलर्ट केवल 10 सेकंड की अवधि में रद्द कर सकता है।",
+    policeControlsOnly:"Police/Admin रिस्पॉन्स नियंत्रण", autoConfirmed:"10 सेकंड पूरे। इम्पैक्ट अलर्ट अपने आप पुष्ट हो गया।"
   }
 };
 
@@ -375,12 +401,15 @@ function showWorkspace(user) {
   workspaceAdminPanel.hidden = user.role !== "owner_admin";
   const canUseTraffic = user.role === "owner_admin" || user.role === "traffic_police";
   const canUseDriverSafety = user.role === "owner_admin" || user.role === "driver";
-  workspaceRolePanel.hidden = canUseTraffic || canUseDriverSafety;
+  const canUseEmergency = ["owner_admin", "traffic_police", "driver"].includes(user.role);
+  workspaceRolePanel.hidden = canUseTraffic || canUseDriverSafety || canUseEmergency;
   document.getElementById("trafficWorkbench").hidden = !canUseTraffic;
   document.getElementById("driverSafetyWorkbench").hidden = !canUseDriverSafety;
+  document.getElementById("emergencyWorkbench").hidden = !canUseEmergency;
   if (user.role === "owner_admin") loadAdminUsers();
   if (canUseTraffic) loadTrafficWorkspace();
   if (canUseDriverSafety) loadDriverSafetyEvents();
+  if (canUseEmergency) loadEmergencyWorkspace();
 }
 
 
@@ -907,7 +936,237 @@ window.addEventListener("beforeunload", () => {
   if (driverMediaStream) driverMediaStream.getTracks().forEach((track) => track.stop());
 });
 
+
+let emergencyPollTimer = null;
+let emergencyAlertsCache = [];
+let emergencyAnimationFrame = null;
+let emergencyAnimationStart = 0;
+let emergencyCurrentRoute = null;
+let emergencyRequestBusy = false;
+
+function emergencyStatusLabel(status) {
+  const labels = {
+    awaiting_confirmation: t("awaitingConfirm"),
+    open: t("openStatus"),
+    dispatched: t("dispatchedStatus"),
+    resolved: t("resolvedStatus"),
+    cancelled: t("cancelledStatus")
+  };
+  return labels[status] || status;
+}
+
+function stopEmergencyRouteAnimation() {
+  if (emergencyAnimationFrame) cancelAnimationFrame(emergencyAnimationFrame);
+  emergencyAnimationFrame = null;
+  emergencyAnimationStart = 0;
+}
+
+function animateEmergencyRoute(alert) {
+  const pathId = alert.zone === "ZONE-B" ? "emergencyRouteB" : (alert.zone === "ZONE-C" ? "emergencyRouteC" : "emergencyRouteA");
+  const path = document.getElementById(pathId);
+  const marker = document.getElementById("emergencyAmbulanceMarker");
+  if (!path || !marker) return;
+  const length = path.getTotalLength();
+  if (!length) return;
+  if (emergencyCurrentRoute !== alert.alert_id) {
+    stopEmergencyRouteAnimation();
+    emergencyCurrentRoute = alert.alert_id;
+    emergencyAnimationStart = 0;
+  }
+  const draw = (timestamp) => {
+    if (!emergencyAnimationStart) emergencyAnimationStart = timestamp;
+    const progress = ((timestamp - emergencyAnimationStart) % 12000) / 12000;
+    const point = path.getPointAtLength(length * progress);
+    marker.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
+    emergencyAnimationFrame = requestAnimationFrame(draw);
+  };
+  if (!emergencyAnimationFrame) emergencyAnimationFrame = requestAnimationFrame(draw);
+}
+
+function renderEmergencyMap(alert) {
+  ["emergencyRouteA", "emergencyRouteB", "emergencyRouteC"].forEach((id) => {
+    document.getElementById(id).classList.remove("active");
+  });
+  const zoneValue = document.getElementById("emergencyZoneValue");
+  const destinationValue = document.getElementById("emergencyDestinationValue");
+  const distanceValue = document.getElementById("emergencyDistanceValue");
+  const etaValue = document.getElementById("emergencyEtaValue");
+  const routeStatus = document.getElementById("emergencyRouteStatus");
+  const mapStatus = document.getElementById("emergencyMapStatus");
+  if (!alert) {
+    zoneValue.textContent = "—";
+    destinationValue.textContent = "—";
+    distanceValue.textContent = "—";
+    etaValue.textContent = "—";
+    routeStatus.textContent = t("routeIdle");
+    mapStatus.textContent = t("mapWaiting");
+    stopEmergencyRouteAnimation();
+    emergencyCurrentRoute = null;
+    document.getElementById("emergencyAmbulanceMarker").setAttribute("transform", "translate(90 100)");
+    return;
+  }
+  zoneValue.textContent = alert.zone;
+  destinationValue.textContent = alert.destination;
+  distanceValue.textContent = alert.route_distance_km.toFixed(1) + " km";
+  etaValue.textContent = alert.eta_minutes + " min";
+  const dispatched = alert.status === "dispatched";
+  mapStatus.textContent = dispatched ? t("dispatchedStatus").toUpperCase() : emergencyStatusLabel(alert.status).toUpperCase();
+  routeStatus.textContent = dispatched ? t("routeDispatched") : t("routeNotDispatched");
+  if (dispatched) {
+    document.getElementById(alert.zone === "ZONE-B" ? "emergencyRouteB" : (alert.zone === "ZONE-C" ? "emergencyRouteC" : "emergencyRouteA")).classList.add("active");
+    animateEmergencyRoute(alert);
+  } else {
+    stopEmergencyRouteAnimation();
+    emergencyCurrentRoute = null;
+    document.getElementById("emergencyAmbulanceMarker").setAttribute("transform", "translate(90 100)");
+  }
+}
+
+function makeEmergencyButton(label, action, className = "button button-quiet button-small") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener("click", action);
+  return button;
+}
+
+function renderEmergencyAlerts(items) {
+  const container = document.getElementById("emergencyAlertsList");
+  container.replaceChildren();
+  if (!items.length) {
+    container.textContent = t("noEmergencyAlerts");
+    renderEmergencyMap(null);
+    document.getElementById("emergencyCountdown").hidden = true;
+    return;
+  }
+  const canPolice = currentUser && ["owner_admin", "traffic_police"].includes(currentUser.role);
+  const canRaise = currentUser && ["owner_admin", "driver"].includes(currentUser.role);
+  const pending = items.find((item) => item.status === "awaiting_confirmation");
+  const countdown = document.getElementById("emergencyCountdown");
+  if (pending) {
+    countdown.hidden = false;
+    document.getElementById("emergencyCountdownText").textContent = t("countdownText");
+    const remaining = Math.max(0, Math.ceil((Date.parse(pending.confirmation_deadline) - Date.now()) / 1000));
+    document.getElementById("emergencyCountdownNumber").textContent = String(remaining);
+    document.getElementById("emergencyCancelCountdown").onclick = () => performEmergencyAction(pending.alert_id, "cancel");
+    document.getElementById("emergencyCountdownText").textContent =
+      remaining > 0 ? remaining + " " + t("countdownText") : t("autoConfirmed");
+  } else {
+    countdown.hidden = true;
+  }
+  const selected = items.find((item) => item.status === "dispatched") || items[0];
+  renderEmergencyMap(selected);
+  items.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "emergency-alert-card";
+    const top = document.createElement("div");
+    top.className = "emergency-alert-top";
+    const copy = document.createElement("div");
+    copy.className = "emergency-alert-copy";
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    const meta = document.createElement("small");
+    const sourceLabel = item.source === "manual_sos" ? t("manualSosSource") : t("impactSource");
+    meta.textContent = sourceLabel + " · " + item.zone + " · " + new Date(item.created_at).toLocaleString();
+    copy.append(title, meta);
+    const status = document.createElement("span");
+    status.className = "emergency-status status-" + item.status;
+    status.textContent = emergencyStatusLabel(item.status);
+    top.append(copy, status);
+    card.append(top);
+    const details = document.createElement("p");
+    details.className = "emergency-alert-details";
+    details.textContent = item.details + " · " + item.route_distance_km.toFixed(1) + " km / " + item.eta_minutes + " min (demo)";
+    card.append(details);
+    const history = document.createElement("small");
+    history.className = "emergency-history";
+    history.textContent = t("actionHistory") + ": " + item.history.map((action) => action.action.replaceAll("_", " ")).join(" → ");
+    card.append(history);
+    const actions = document.createElement("div");
+    actions.className = "emergency-card-actions";
+    if (canPolice) {
+      if (item.status === "open") actions.append(makeEmergencyButton(t("dispatch"), () => performEmergencyAction(item.alert_id, "dispatch"), "button button-primary button-small"));
+      if (["awaiting_confirmation", "open", "dispatched"].includes(item.status)) {
+        actions.append(makeEmergencyButton(t("cancelAlert"), () => performEmergencyAction(item.alert_id, "cancel")));
+      }
+      if (["open", "dispatched"].includes(item.status)) {
+        actions.append(makeEmergencyButton(t("resolve"), () => performEmergencyAction(item.alert_id, "resolve")));
+      }
+    } else if (canRaise && item.status === "awaiting_confirmation") {
+      actions.append(makeEmergencyButton(t("cancelAlert"), () => performEmergencyAction(item.alert_id, "cancel")));
+    }
+    if (actions.childElementCount) card.append(actions);
+    container.append(card);
+  });
+}
+
+async function loadEmergencyWorkspace() {
+  try {
+    const result = await apiRequest("/api/v1/emergency/alerts?limit=50");
+    emergencyAlertsCache = result.items || [];
+    renderEmergencyAlerts(emergencyAlertsCache);
+  } catch (error) {
+    document.getElementById("emergencyAlertsList").textContent = error.message;
+  }
+  if (emergencyPollTimer) window.clearInterval(emergencyPollTimer);
+  emergencyPollTimer = window.setInterval(async () => {
+    if (!currentUser || document.getElementById("emergencyWorkbench").hidden || emergencyRequestBusy) return;
+    try {
+      const result = await apiRequest("/api/v1/emergency/alerts?limit=50");
+      emergencyAlertsCache = result.items || [];
+      renderEmergencyAlerts(emergencyAlertsCache);
+    } catch (_) {
+      // Keep the most recent local view while the API is temporarily unavailable.
+    }
+  }, 1000);
+}
+
+async function createManualEmergencySos() {
+  if (emergencyRequestBusy) return;
+  emergencyRequestBusy = true;
+  try {
+    await apiRequest("/api/v1/emergency/alerts/manual-sos", { method: "POST" });
+    showToast(t("alertCreated"));
+    await loadEmergencyWorkspace();
+  } catch (error) { showToast(error.message); }
+  finally { emergencyRequestBusy = false; }
+}
+
+async function createEmergencyImpactDemo() {
+  if (emergencyRequestBusy) return;
+  emergencyRequestBusy = true;
+  try {
+    const zone = document.getElementById("emergencyImpactZone").value;
+    await apiRequest("/api/v1/emergency/alerts/impact-simulation", { method: "POST", body: { zone } });
+    showToast(t("impactCreated"));
+    await loadEmergencyWorkspace();
+  } catch (error) { showToast(error.message); }
+  finally { emergencyRequestBusy = false; }
+}
+
+async function performEmergencyAction(alertId, action) {
+  if (emergencyRequestBusy) return;
+  emergencyRequestBusy = true;
+  try {
+    const options = action === "resolve"
+      ? { method: "POST", body: { note: "Resolved by Police/Admin in the offline demo." } }
+      : { method: "POST" };
+    await apiRequest("/api/v1/emergency/alerts/" + encodeURIComponent(alertId) + "/" + action, options);
+    const messages = { cancel: t("emergencyCancelled"), dispatch: t("ambulanceDispatched"), resolve: t("alertResolved") };
+    showToast(messages[action]);
+    await loadEmergencyWorkspace();
+  } catch (error) { showToast(error.message); }
+  finally { emergencyRequestBusy = false; }
+}
+
+document.getElementById("emergencyManualSos").addEventListener("click", createManualEmergencySos);
+document.getElementById("emergencyImpactDemo").addEventListener("click", createEmergencyImpactDemo);
+document.getElementById("refreshEmergencyAlerts").addEventListener("click", loadEmergencyWorkspace);
+
 function showPublicPage() {
+  if (emergencyPollTimer) { window.clearInterval(emergencyPollTimer); emergencyPollTimer = null; }
+  stopEmergencyRouteAnimation();
   if (driverMediaStream || driverSafetySession) stopDriverMonitoring(true);
   currentUser = null;
   workspacePage.hidden = true;
