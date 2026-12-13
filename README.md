@@ -4,7 +4,7 @@
 
 Road Rakshak is a software-first road-safety prototype being prepared for a hackathon submission on **20 December 2026**. The submission build is scoped to three connected modules: AI Traffic Monitoring, Driver Safety and Emergency Response.
 
-> **Current status (13 December 2026):** Core implementation for Phases 1–7 is on the `feature/software-hackathon-mvp` branch. This includes authentication, Traffic Monitoring, experimental Driver Safety cues, simulated Emergency Response, the Admin Command Centre, reports, password-confirmed reset and local backup/restore. Manual verification on the target Windows 10 / 4 GB RAM laptop and Phase 8 submission QA remain pending.
+> **Current status (13 December 2026):** Phases 1–7 core implementation is on `feature/software-hackathon-mvp`. Phase 8 preparation is underway: a Windows launcher, final QA checklist, demo runbook, English pitch deck and project report have been prepared. The actual Windows 10 / 4 GB RAM laptop checks, genuine application screenshots and final review remain pending.
 
 ## Hackathon scope
 
@@ -72,11 +72,13 @@ road-rashak/
 └── .github/workflows/        # CI checks
 ```
 
-See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
+See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md), [Hackathon Demo Runbook](docs/HACKATHON_DEMO_RUNBOOK.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
 
 ## Current backend quick start
 
-Requires Python 3.11 or later.
+Requires Python 3.11 or later. For the easiest Windows setup, run `run_road_rakshak.bat` from the repository root. On first launch it creates `backend\\.venv` and installs the backend dependencies (internet is required for this one-time installation). On later launches it reuses the environment and starts the local server. Open http://127.0.0.1:8000/ in Chrome. Press Ctrl+C in the launcher window to stop the server.
+
+Manual PowerShell setup is also available:
 
 ```powershell
 cd backend
