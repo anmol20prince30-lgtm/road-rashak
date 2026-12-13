@@ -1,0 +1,46 @@
+# Road Rakshak — Remaining Gaps and Completion Tracker
+
+**Working branch:** `feature/software-hackathon-mvp`  
+**Submission target:** 20 December 2026  
+**Rule:** software-only fixes must not be described as real hardware, medical, AI accuracy or emergency-service integrations.
+
+| # | Gap | Verified status | Planned action / boundary |
+|---:|---|---|---|
+| 1 | Genuine helmet and triple-riding detection | OPEN / MODEL-DEPENDENT | Verify model classes and inference path. Requires specialist trained data/model; never label synthetic events as detections. |
+| 2 | No-ONNX fallback is motion-region counting | DOCUMENTED LIMITATION | Keep UI/docs explicit that motion and density are not semantic vehicle/violation detection. |
+| 3 | Built-in clips are synthetic | DOCUMENTED LIMITATION | Mark samples as synthetic; real road footage must be lawfully sourced and tested separately. |
+| 4 | YOLOv5n real-road accuracy is unmeasured | OPEN / DATA-DEPENDENT | Build a labelled, camera-separated evaluation set and report precision/recall/F1; do not invent accuracy. |
+| 5 | Driver Safety is an experimental Haar cue | DOCUMENTED LIMITATION | Keep claims limited to face/eye-region visibility and face-position shift. |
+| 6 | Largest face may not be the driver | OPEN | Improve ambiguity handling; do not silently assume the largest face is the driver. |
+| 7 | GPS, dispatch, signals and MQ-3 are simulated/offline | HARDWARE / API DEPENDENCY | Keep simulation labels; integrate only with real hardware/services after testing. |
+| 8 | Approved Police account cannot be disabled | OPEN | Add Owner Admin disable/enable actions and revoke active sessions. |
+| 9 | User/Admin password change is missing | OPEN | Add current-password-confirmed password change and session rotation. |
+| 10 | Login lockout is short and memory-only | OPEN | Persist attempt state and use bounded progressive lockout; add restart tests. |
+| 11 | Old backup requires the old password hash | VERIFIED BUG | Preserve the current authenticated Owner Admin credential when restoring a backup from the same admin identity. |
+| 12 | Hindi mode leaves backend messages/event labels in English | PARTIAL | Translate user-visible server errors and event labels; preserve unknown messages safely. |
+| 13 | Phase 6/7 audit was interrupted | AUDIT COMPLETED | See `PHASE6_AUDIT.md` and `PHASE7_AUDIT.md`; implementation gaps remain listed here. |
+| 14 | Main and feature branches differ | VERIFIED / BRANCH MANAGEMENT | Keep work on feature branch. Compare commits before any merge; do not force-update main. |
+| 15 | Background-tab timers/alerts are unreliable | OPEN / BROWSER LIMITATION | Make server deadline authoritative and re-sync UI on tab visibility; never promise guaranteed background alerts. |
+| 16 | Calibration can pass without visible eyes | VERIFIED BUG | Reject calibration unless eye-region detection is present; invalidate an old baseline before recalibration. |
+| 17 | Target 4 GB RAM performance is unbenchmarked | OPEN / MANUAL QA | Benchmark with Task Manager and record CPU/RAM/video size/duration on target laptop. |
+| 18 | YOLO licensing/attribution must be checked | OPEN / MODEL-DEPENDENT | Verify actual code, model weights, runtime and dataset licences before bundling/distribution. |
+| 19 | Emergency route/distance/ETA are static demo values | DOCUMENTED LIMITATION | Keep fictional/offline labels; no live routing claims. |
+| 20 | Old Driver Safety events remain unacknowledged | PARTIAL | Individual acknowledgement exists; review UI pagination/visibility and provide safe bulk review if appropriate. |
+
+## Verified next implementation order
+
+1. Calibration correctness and Driver Safety event review.
+2. Police account disable/enable and user password change.
+3. Persistent progressive login lockout.
+4. Backup restore credential compatibility.
+5. Browser foreground re-sync and Hindi message coverage.
+6. Model/data/licence review and target-laptop benchmark.
+
+## Manual checks not possible through repository inspection
+
+- Webcam permission and face/eye visibility with real lighting/glasses.
+- Multiple people in webcam frame and correct driver selection.
+- Actual real-road footage/model accuracy.
+- 4 GB RAM long-run speed and memory use.
+- Physical GPS, MQ-3, ESP32, signals, ambulance or hospital APIs.
+- Windows/Chrome camera, print, backup/restore and background-tab behaviour.

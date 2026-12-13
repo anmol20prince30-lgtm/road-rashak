@@ -225,6 +225,20 @@ async def calibrate_session(session_id: str, frame: UploadFile = File(...),
     row = _owned_session(session_id, user)
     if row["status"] != "active":
         raise HTTPException(status_code=409, detail="This Driver Safety session is not active")
+
+    # A new calibration attempt invalidates any previous baseline immediately.
+    # If this attempt fails, monitoring cannot continue with stale calibration.
+    _SESSION_STATE[session_id] = {
+        "calibrated": False, "baseline": None, "face_missing_since": None,
+        "eyes_missing_since": None, "off_center_since": None, "last_event": {},
+    }
+    with _database() as connection:
+        connection.execute(
+            "UPDATE driver_safety_sessions SET calibrated=0,baseline_x=NULL,baseline_y=NULL "
+            "WHERE session_id=? AND user_id=?",
+            (session_id, user["user_id"]),
+        )
+
     raw = await frame.read(MAX_FRAME_BYTES + 1)
     await frame.close()
     if len(raw) > MAX_FRAME_BYTES:
@@ -233,6 +247,11 @@ async def calibrate_session(session_id: str, frame: UploadFile = File(...),
     face, eyes_count, frame_width, frame_height = _detect_face_and_eyes(image)
     if face is None:
         raise HTTPException(status_code=422, detail="No face detected. Improve lighting, face the camera and try again.")
+    if eyes_count < 1:
+        raise HTTPException(
+            status_code=422,
+            detail="Eyes not detected. Improve lighting, remove obstructions and look toward the camera before calibrating.",
+        )
     x, y, width, height = face
     baseline_x, baseline_y = (x + width / 2) / frame_width, (y + height / 2) / frame_height
     _SESSION_STATE[session_id] = {

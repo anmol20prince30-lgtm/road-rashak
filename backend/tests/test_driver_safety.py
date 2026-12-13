@@ -58,6 +58,32 @@ def _watch(client, session_id, scene, seconds, step=0.5):
     return events, last
 
 
+def test_calibration_requires_visible_eyes_and_invalidates_previous_baseline(client, scene):
+    session_id = client.post(f"{API}/sessions").json()["session_id"]
+
+    # First calibration must fail when the face is detected but no eyes are visible.
+    scene.eyes = 0
+    rejected = _upload(client, session_id, "calibrate")
+    assert rejected.status_code == 422
+    assert "Eyes not detected" in rejected.json()["detail"]
+    assert _upload(client, session_id, "frame").status_code == 409
+
+    with driver_safety._database() as connection:
+        row = connection.execute(
+            "SELECT calibrated,baseline_x,baseline_y FROM driver_safety_sessions WHERE session_id=?",
+            (session_id,),
+        ).fetchone()
+    assert tuple(row) == (0, None, None)
+
+    # A valid calibration works, but a later failed recalibration must invalidate it.
+    scene.eyes = 2
+    assert _upload(client, session_id, "calibrate").status_code == 200
+    scene.eyes = 0
+    rejected_again = _upload(client, session_id, "calibrate")
+    assert rejected_again.status_code == 422
+    assert _upload(client, session_id, "frame").status_code == 409
+
+
 def test_eye_loss_escalates_to_high_despite_cooldown(client, scene):
     session_id = _calibrated(client)
     scene.eyes = 0
