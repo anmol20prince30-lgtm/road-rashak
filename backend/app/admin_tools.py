@@ -549,6 +549,9 @@ async def restore_backup(
 
         try:
             with closing(sqlite3.connect(staged_db)) as source, closing(sqlite3.connect(_db_path())) as destination:
+                # A backup must not bring back sign-ins that were since logged out.
+                source.execute("DELETE FROM auth_sessions")
+                source.commit()
                 source.backup(destination)
         except Exception:
             if moved_new_uploads and uploads_target.exists():

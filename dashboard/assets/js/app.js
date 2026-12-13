@@ -18,7 +18,7 @@ const translations = {
     ctaKicker:"ROAD RAKSHAK · SOFTWARE PROTOTYPE", ctaTitle:"A safer journey<br>starts with <span>awareness.</span>", ctaText:"Explore the prototype experience and see how three focused modules connect into one road-safety workflow.", openPrototype:"Open prototype",
     footerNote:"A software-first hackathon prototype. Not a certified safety or enforcement system.",
     logout:"Log out", secureWorkspace:"SECURE LOCAL WORKSPACE", phase3Notice:"Signed in on this computer. The modules available to your role are shown below.",
-    userManagement:"User management", userManagementSub:"Approve or reject new Traffic Police registrations.", refresh:"Refresh", loadingUsers:"Loading users…",
+    userManagement:"User management", resetDemo:"New demo passwords", resetDemoConfirm:"Create new passwords for the demo Police and Driver accounts? The old ones will stop working.", sessionEnded:"Your session ended. Please sign in again.", userManagementSub:"Approve or reject new Traffic Police registrations.", refresh:"Refresh", loadingUsers:"Loading users…",
     workspaceReady:"Your workspace is ready", workspaceReadySub:"Your account is authenticated. This role-specific dashboard will grow as the next Road Rakshak phases are completed.",
     moduleTraffic:"AI Traffic Monitoring", moduleDriver:"Driver Safety", moduleEmergency:"Emergency Response",
     comingPhase4:"Planned in Phase 4", comingPhase5:"Planned in Phase 5", comingPhase6:"Planned in Phase 6",
@@ -114,7 +114,7 @@ const translations = {
     ctaKicker:"ROAD RAKSHAK · सॉफ्टवेयर प्रोटोटाइप", ctaTitle:"सुरक्षित सफ़र की<br>शुरुआत <span>जागरूकता से।</span>", ctaText:"प्रोटोटाइप अनुभव देखें और समझें कि तीन मॉड्यूल एक रोड सेफ्टी वर्कफ़्लो में कैसे जुड़ते हैं।", openPrototype:"प्रोटोटाइप खोलें",
     footerNote:"हैकाथॉन के लिए सॉफ्टवेयर प्रोटोटाइप। प्रमाणित सुरक्षा या प्रवर्तन प्रणाली नहीं।",
     logout:"लॉग आउट", secureWorkspace:"सुरक्षित लोकल वर्कस्पेस", phase3Notice:"इस कंप्यूटर पर साइन इन है। आपकी भूमिका के मॉड्यूल नीचे दिए गए हैं।",
-    userManagement:"यूज़र प्रबंधन", userManagementSub:"नई Traffic Police रजिस्ट्रेशन को मंज़ूर या अस्वीकार करें।", refresh:"रीफ्रेश", loadingUsers:"यूज़र लोड हो रहे हैं…",
+    userManagement:"यूज़र प्रबंधन", resetDemo:"नए डेमो पासवर्ड", resetDemoConfirm:"डेमो Police और Driver के नए पासवर्ड बनाएँ? पुराने पासवर्ड बंद हो जाएँगे।", sessionEnded:"आपका सेशन समाप्त हो गया। दोबारा साइन इन करें।", userManagementSub:"नई Traffic Police रजिस्ट्रेशन को मंज़ूर या अस्वीकार करें।", refresh:"रीफ्रेश", loadingUsers:"यूज़र लोड हो रहे हैं…",
     workspaceReady:"आपका वर्कस्पेस तैयार है", workspaceReadySub:"आपका अकाउंट प्रमाणित है। Road Rakshak के अगले चरणों में यह डैशबोर्ड और सुविधाएँ पाएगा।",
     moduleTraffic:"AI ट्रैफिक मॉनिटरिंग", moduleDriver:"ड्राइवर सुरक्षा", moduleEmergency:"आपातकालीन प्रतिक्रिया",
     comingPhase4:"Phase 4 में नियोजित", comingPhase5:"Phase 5 में नियोजित", comingPhase6:"Phase 6 में नियोजित",
@@ -245,6 +245,15 @@ async function apiRequest(path, options = {}) {
       : payload.detail;
     const error = new Error(detail || payload.message || `Request failed (${response.status})`);
     error.status = response.status;
+    const sessionEnded = response.status === 401
+      && ["Authentication required", "Session expired or invalid"].includes(payload.detail);
+    if (sessionEnded && currentUser && path !== "/api/v1/auth/logout") {
+      currentUser = null;
+      showPublicPage();
+      // Callers toast error.message next, so it has to carry the same text.
+      error.message = t("sessionEnded");
+      showToast(error.message);
+    }
     throw error;
   }
   return payload;
@@ -1546,6 +1555,21 @@ async function updatePoliceUser(userId, action) {
 }
 
 document.getElementById("refreshUsers").addEventListener("click", loadAdminUsers);
+document.getElementById("resetDemoPasswords").addEventListener("click", async () => {
+  if (!window.confirm(t("resetDemoConfirm"))) return;
+  try {
+    const result = await apiRequest("/api/v1/auth/admin/demo-accounts/reset", { method: "POST" });
+    setupForm.hidden = true;
+    loginForm.hidden = true;
+    registerForm.hidden = true;
+    tabsContainer.hidden = true;
+    showCredentials(result.demo_accounts);
+    demoPanel.hidden = false;
+    if (!dialog.open) dialog.showModal();
+  } catch (error) {
+    showToast(error.message);
+  }
+});
 document.getElementById("logoutButton").addEventListener("click", async () => {
   try {
     await apiRequest("/api/v1/auth/logout", { method: "POST" });

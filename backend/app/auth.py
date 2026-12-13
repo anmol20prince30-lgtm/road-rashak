@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -14,13 +15,17 @@ from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 router = APIRouter(prefix="/api/v1/auth", tags=["authentication"])
 SESSION_COOKIE = "rr_session"
 SESSION_HOURS = 12
 PBKDF2_ITERATIONS = 310_000
 USERNAME_PATTERN = re.compile(r"^[a-zA-Z0-9_.-]{3,32}$")
+MAX_LOGIN_FAILURES = 5
+LOGIN_LOCK_SECONDS = 60
+# username -> (consecutive failures, locked until). In memory: one local server process.
+FAILED_LOGINS: dict[str, tuple[int, float]] = {}
 
 
 def _db_path() -> Path:
@@ -99,6 +104,17 @@ def _verify_password(password: str, stored: str) -> bool:
         return hmac.compare_digest(actual, expected)
     except (ValueError, TypeError):
         return False
+
+
+# Checked when the username does not exist, so both failures take the same time.
+_DUMMY_HASH = _hash_password(secrets.token_urlsafe(16))
+
+
+def _reject_weak_password(password: str, info: ValidationInfo) -> str:
+    username = str(info.data.get("username", "")).strip().lower()
+    if not password.strip() or len(set(password)) < 4 or password.strip().lower() == username:
+        raise ValueError("Password is too easy to guess. Mix different characters and do not reuse the username.")
+    return password
 
 
 def _username(value: str) -> str:
@@ -186,6 +202,8 @@ class OwnerAdminSetup(BaseModel):
             return value
         return " ".join(value.split())
 
+    _strong = field_validator("password")(_reject_weak_password)
+
 
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -198,6 +216,8 @@ class RegisterRequest(BaseModel):
     @classmethod
     def clean_name(cls, value: str) -> str:
         return " ".join(value.split())
+
+    _strong = field_validator("password")(_reject_weak_password)
 
 
 class LoginRequest(BaseModel):
@@ -278,10 +298,22 @@ def register_user(data: RegisterRequest) -> dict:
 @router.post("/login")
 def login(data: LoginRequest, response: Response) -> dict:
     username = _username(data.username)
+    failures, locked_until = FAILED_LOGINS.get(username, (0, 0.0))
+    if locked_until > time.monotonic():
+        wait = int(locked_until - time.monotonic()) + 1
+        raise HTTPException(status_code=429, detail=f"Too many wrong passwords. Try again in {wait} seconds.",
+                            headers={"Retry-After": str(wait)})
     with _database() as connection:
         row = connection.execute("SELECT * FROM users WHERE username=? COLLATE NOCASE", (username,)).fetchone()
-    if row is None or not _verify_password(data.password, row["password_hash"]):
+    stored = row["password_hash"] if row else _DUMMY_HASH
+    if not _verify_password(data.password, stored) or row is None:
+        failures += 1
+        if failures >= MAX_LOGIN_FAILURES:
+            FAILED_LOGINS[username] = (0, time.monotonic() + LOGIN_LOCK_SECONDS)
+        else:
+            FAILED_LOGINS[username] = (failures, 0.0)
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    FAILED_LOGINS.pop(username, None)
     if row["role"] != data.role:
         raise HTTPException(status_code=403, detail="Selected role does not match this account")
     if row["status"] == "pending":
@@ -316,6 +348,24 @@ def list_users(_: dict = Depends(require_owner_admin)) -> dict:
             FROM users ORDER BY created_at DESC
         """).fetchall()
     return {"count": len(rows), "items": [_safe_user(row) for row in rows]}
+
+
+@router.post("/admin/demo-accounts/reset")
+def reset_demo_passwords(_: dict = Depends(require_owner_admin)) -> dict:
+    """Issue new demo passwords when the first-run ones were lost. Ends old demo sessions."""
+    accounts = []
+    with _database() as connection:
+        rows = connection.execute(
+            "SELECT user_id,username,role FROM users WHERE is_demo=1 ORDER BY role DESC"
+        ).fetchall()
+        for row in rows:
+            password = secrets.token_urlsafe(15)
+            connection.execute("UPDATE users SET password_hash=? WHERE user_id=?",
+                               (_hash_password(password), row["user_id"]))
+            connection.execute("DELETE FROM auth_sessions WHERE user_id=?", (row["user_id"],))
+            FAILED_LOGINS.pop(row["username"], None)
+            accounts.append({"username": row["username"], "password": password, "role": row["role"]})
+    return {"demo_accounts": accounts}
 
 
 @router.post("/admin/users/{user_id}/approve")
