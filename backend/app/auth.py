@@ -433,6 +433,7 @@ def reset_demo_passwords(_: dict = Depends(require_owner_admin)) -> dict:
                                (_hash_password(password), row["user_id"]))
             connection.execute("DELETE FROM auth_sessions WHERE user_id=?", (row["user_id"],))
             FAILED_LOGINS.pop(row["username"], None)
+            connection.execute("DELETE FROM auth_login_attempts WHERE username=? COLLATE NOCASE", (row["username"],))
             accounts.append({"username": row["username"], "password": password, "role": row["role"]})
     return {"demo_accounts": accounts}
 

@@ -547,6 +547,21 @@
     <span class="footer-copy">© 2026 ROAD RAKSHAK</span>
   </footer>
 
+  <dialog class="auth-dialog" id="passwordChangeDialog" aria-labelledby="passwordChangeTitle">
+    <div class="dialog-shell">
+      <button class="dialog-close" id="closePasswordChange" type="button" aria-label="Close dialog">×</button>
+      <form id="passwordChangeForm" class="auth-form">
+        <div class="dialog-heading"><span class="eyebrow-line"></span><span data-i18n="changePassword">Change password</span></div>
+        <h2 id="passwordChangeTitle" data-i18n="changePasswordTitle">Update your password</h2>
+        <p data-i18n="changePasswordSub">Confirm your current password and choose a new password of at least 12 characters.</p>
+        <label><span data-i18n="currentPasswordLabel">Current password</span><input name="current_password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <label><span data-i18n="newPasswordLabel">New password</span><input name="new_password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+        <label><span data-i18n="confirmNewPasswordLabel">Confirm new password</span><input name="confirm_password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+        <button class="button button-primary button-full" type="submit" data-i18n="updatePassword">Update password</button>
+      </form>
+    </div>
+  </dialog>
+
   <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
     <div class="dialog-shell">
       <button class="dialog-close" id="closeAuth" type="button" aria-label="Close dialog">×</button>

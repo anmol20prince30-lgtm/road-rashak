@@ -15,8 +15,7 @@ This module is an experimental Haar-cascade demo. It does not detect drowsiness,
 | Face visibility | PARTIAL | `_detect_face_and_eyes` | Logic tested. Accuracy on real faces not measured. |
 | Eye-region visibility | PARTIAL | same | Glasses, light and head angle can cause false cues. |
 | Face-position shift cue | PARTIAL | `process_camera_frame` | Timing tested with a fake detector. |
-| Calibration and alerts | PASS (logic) | calibrate_session, maybe_event | Calibration requires visible eye regions and clears a previous baseline before a retry.
-| Acknowledgement and history | PASS | `list_events`, `acknowledge_event` | Each user sees only their own events. |
+| Calibration and alerts | PASS (logic) | calibrate_session, maybe_event | Calibration requires visible eye regions and clears a previous baseline before a retry. | Acknowledgement and history | PASS | `list_events`, `acknowledge_event` | Each user sees only their own events. |
 | Privacy and frame disposal | PASS | `_decode_frame` | No frame is written to storage. Preview blur is visual only. |
 | CPU/RAM | PARTIAL | | Server process 74 MB after import, 81 MB after 500 random-noise frames. Not measured on the 4 GB laptop. |
 | Alcohol status | PASS | `create_alcohol_demo` | Labelled simulated. No sensor is connected. |

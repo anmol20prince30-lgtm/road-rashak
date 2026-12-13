@@ -32,8 +32,10 @@ const translations = {
     loginSuccess:"Signed in successfully.", logoutSuccess:"You have been logged out.", approvalSuccess:"Police account approved.",
     rejectSuccess:"Police registration rejected.", disablePolice:"Disable account", enablePolice:"Enable account",
     policeDisabled:"Traffic Police account disabled; active sessions were revoked.", policeEnabled:"Traffic Police account enabled.",
-    changePassword:"Change password", currentPasswordPrompt:"Enter your current password:", newPasswordPrompt:"Enter a new password (at least 12 characters):",
-    confirmNewPasswordPrompt:"Confirm your new password:", passwordChangeSuccess:"Password changed. Other sessions were signed out.",
+    changePassword:"Change password", changePasswordTitle:"Update your password",
+    changePasswordSub:"Confirm your current password and choose a new password of at least 12 characters.",
+    currentPasswordLabel:"Current password", newPasswordLabel:"New password", confirmNewPasswordLabel:"Confirm new password",
+    updatePassword:"Update password", passwordChangeSuccess:"Password changed. Other sessions were signed out.",
     passwordMismatch:"The new passwords do not match.", credentialsMissing:"Demo credentials are available only after first-run setup. Use your saved credentials to sign in.",
     setupError:"Could not check local setup. Start Road Rakshak using the FastAPI launcher.",
     trafficModuleLabel:"MODULE 01 · AI TRAFFIC MONITORING", trafficWorkbenchTitle:"Traffic intelligence workspace", trafficWorkbenchSub:"Upload a clip, inspect candidate detections and send uncertain events to human review.", localCpu:"LOCAL CPU",
@@ -132,8 +134,10 @@ const translations = {
     loginSuccess:"सफलतापूर्वक लॉगिन हो गया।", logoutSuccess:"आप लॉग आउट हो गए हैं।", approvalSuccess:"Police अकाउंट मंज़ूर हो गया।",
     rejectSuccess:"Police रजिस्ट्रेशन अस्वीकार हो गई।", disablePolice:"अकाउंट बंद करें", enablePolice:"अकाउंट चालू करें",
     policeDisabled:"Traffic Police अकाउंट बंद हुआ और पुराने सेशन समाप्त हुए।", policeEnabled:"Traffic Police अकाउंट चालू हुआ।",
-    changePassword:"पासवर्ड बदलें", currentPasswordPrompt:"वर्तमान पासवर्ड डालें:", newPasswordPrompt:"नया पासवर्ड डालें (कम से कम 12 अक्षर):",
-    confirmNewPasswordPrompt:"नया पासवर्ड दोबारा डालें:", passwordChangeSuccess:"पासवर्ड बदल गया। बाकी सेशन लॉग आउट हुए।",
+    changePassword:"पासवर्ड बदलें", changePasswordTitle:"अपना पासवर्ड अपडेट करें",
+    changePasswordSub:"वर्तमान पासवर्ड की पुष्टि करें और कम से कम 12 अक्षरों का नया पासवर्ड चुनें।",
+    currentPasswordLabel:"वर्तमान पासवर्ड", newPasswordLabel:"नया पासवर्ड", confirmNewPasswordLabel:"नए पासवर्ड की पुष्टि करें",
+    updatePassword:"पासवर्ड अपडेट करें", passwordChangeSuccess:"पासवर्ड बदल गया। बाकी सेशन लॉग आउट हुए।",
     passwordMismatch:"दोनों नए पासवर्ड मेल नहीं खाते।", credentialsMissing:"डेमो क्रेडेंशियल पहली बार सेटअप के बाद ही मिलते हैं। सेव किए गए क्रेडेंशियल से लॉगिन करें।",
     setupError:"लोकल सेटअप जाँच नहीं हो सकी। FastAPI launcher से Road Rakshak शुरू करें।",
     trafficModuleLabel:"मॉड्यूल 01 · AI ट्रैफिक मॉनिटरिंग", trafficWorkbenchTitle:"ट्रैफिक इंटेलिजेंस वर्कस्पेस", trafficWorkbenchSub:"वीडियो अपलोड करें, संभावित डिटेक्शन देखें और अनिश्चित घटनाओं को मानव समीक्षा के लिए भेजें।", localCpu:"लोकल CPU",
@@ -1724,20 +1728,36 @@ async function updatePoliceUser(userId, action) {
   }
 }
 
-async function changeCurrentPassword() {
-  const currentPassword = window.prompt(t("currentPasswordPrompt"));
-  if (currentPassword === null) return;
-  const newPassword = window.prompt(t("newPasswordPrompt"));
-  if (newPassword === null) return;
-  const confirmation = window.prompt(t("confirmNewPasswordPrompt"));
-  if (confirmation === null) return;
-  if (newPassword !== confirmation) { showToast(t("passwordMismatch")); return; }
+function openPasswordChangeDialog() {
+  const form = document.getElementById("passwordChangeForm");
+  form.reset();
+  document.getElementById("passwordChangeDialog").showModal();
+}
+
+async function submitPasswordChange(event) {
+  event.preventDefault();
+  const form = document.getElementById("passwordChangeForm");
+  const values = new FormData(form);
+  const newPassword = String(values.get("new_password") || "");
+  const confirmPassword = String(values.get("confirm_password") || "");
+  if (newPassword !== confirmPassword) {
+    showToast(t("passwordMismatch"));
+    return;
+  }
   try {
     await apiRequest("/api/v1/auth/change-password", {
-      method: "POST", body: { current_password: currentPassword, new_password: newPassword },
+      method: "POST",
+      body: {
+        current_password: String(values.get("current_password") || ""),
+        new_password: newPassword,
+      },
     });
+    form.reset();
+    document.getElementById("passwordChangeDialog").close();
     showToast(t("passwordChangeSuccess"));
-  } catch (error) { showToast(error.message); }
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 document.getElementById("refreshUsers").addEventListener("click", loadAdminUsers);
@@ -1756,7 +1776,9 @@ document.getElementById("resetDemoPasswords").addEventListener("click", async ()
     showToast(error.message);
   }
 });
-document.getElementById("changePasswordButton").addEventListener("click", changeCurrentPassword);
+document.getElementById("changePasswordButton").addEventListener("click", openPasswordChangeDialog);
+document.getElementById("passwordChangeForm").addEventListener("submit", submitPasswordChange);
+document.getElementById("closePasswordChange").addEventListener("click", () => document.getElementById("passwordChangeDialog").close());
 document.getElementById("logoutButton").addEventListener("click", async () => {
   // Stop the camera while the session cookie is still valid.
   if (driverMediaStream || driverSafetySession) await stopDriverMonitoring(true);
