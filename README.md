@@ -33,7 +33,10 @@ Road Rakshak is a software-first road-safety prototype being prepared for a hack
 - Owner Admin Command Centre overview for user, traffic, Driver Safety and Emergency Response records.
 - CSV export and browser print-to-PDF summary.
 - Password-confirmed demo-data reset with a pre-reset safety backup; accounts and module settings are preserved.
-- ZIP backup/restore for the SQLite database and uploaded traffic clips, with current Owner Admin identity/password validation.
+- ZIP backup/restore for the SQLite database and uploaded traffic clips; restore preserves the current Owner Admin password when restoring an older backup.
+- Owner Admin can disable/enable approved Traffic Police accounts; disabling revokes their active sessions.
+- Authenticated users can change passwords; old sessions are revoked and the current session is renewed.
+- SQLite-backed progressive login throttling starts at 60 seconds and caps at 15 minutes.
 - Daily backup attempt on application startup, configurable backup rotation and traffic-upload/event-metadata retention.
 - Optional blur of the on-screen webcam preview; source frames are still processed locally and never saved.
 
@@ -72,7 +75,7 @@ road-rashak/
 └── .github/workflows/        # CI checks
 ```
 
-See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md), [Hackathon Demo Runbook](docs/HACKATHON_DEMO_RUNBOOK.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), [Phase 1 Audit](docs/PHASE1_AUDIT.md), [Phase 3 Audit](docs/PHASE3_AUDIT.md), [Phase 4 Audit](docs/PHASE4_AUDIT.md), [Phase 5 Audit](docs/PHASE5_AUDIT.md), [optional traffic model](models/README.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
+See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md), [Hackathon Demo Runbook](docs/HACKATHON_DEMO_RUNBOOK.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), [Phase 1 Audit](docs/PHASE1_AUDIT.md), [Phase 3 Audit](docs/PHASE3_AUDIT.md), [Phase 4 Audit](docs/PHASE4_AUDIT.md), [Phase 5 Audit](docs/PHASE5_AUDIT.md), [Phase 6 Audit](docs/PHASE6_AUDIT.md), [Phase 7 Audit](docs/PHASE7_AUDIT.md), [Remaining Gaps Tracker](docs/REMAINING_GAPS_AND_COMPLETION_TRACKER.md), [Real-world AI Validation and Licensing](docs/REAL_WORLD_AI_VALIDATION_AND_LICENSING.md), [4 GB Laptop Performance Test](docs/LOW_RESOURCE_PERFORMANCE_TEST.md), [optional traffic model](models/README.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
 
 ## Current backend quick start
 

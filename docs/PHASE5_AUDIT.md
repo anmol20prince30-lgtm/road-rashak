@@ -15,7 +15,7 @@ This module is an experimental Haar-cascade demo. It does not detect drowsiness,
 | Face visibility | PARTIAL | `_detect_face_and_eyes` | Logic tested. Accuracy on real faces not measured. |
 | Eye-region visibility | PARTIAL | same | Glasses, light and head angle can cause false cues. |
 | Face-position shift cue | PARTIAL | `process_camera_frame` | Timing tested with a fake detector. |
-| Calibration and alerts | PASS (logic) | `calibrate_session`, `maybe_event` | Fixed during this audit. |
+| Calibration and alerts | PASS (logic) | calibrate_session, maybe_event | Calibration requires visible eye regions and clears a previous baseline before a retry.
 | Acknowledgement and history | PASS | `list_events`, `acknowledge_event` | Each user sees only their own events. |
 | Privacy and frame disposal | PASS | `_decode_frame` | No frame is written to storage. Preview blur is visual only. |
 | CPU/RAM | PARTIAL | | Server process 74 MB after import, 81 MB after 500 random-noise frames. Not measured on the 4 GB laptop. |
@@ -38,30 +38,31 @@ This module is an experimental Haar-cascade demo. It does not detect drowsiness,
 | Low | Camera errors showed raw browser text. | Clear English and Hindi messages. |
 | Low | The first event was dropped if the computer had been on for under 20 s. | Fixed with the cooldown change. |
 
-## Still open (low)
+## Current limitations
 
-- With several faces, the largest is used. It may not be the driver.
-- Calibration accepts a face whose eyes are not detected.
-- A background or minimised tab slows frames; do not rely on alerts there.
-- Server messages and event labels stay in English when the Hindi interface is selected.
-- Face detection runs on the server's main loop, so a very slow computer may delay other requests.
+- Multi-face frames are now treated as ambiguous; the system pauses rather than assuming the largest face is the driver. Real camera behaviour still needs laptop verification.
+- Calibration returns HTTP 422 when eye regions are not detected. Failed recalibration clears the previous baseline.
+- When the tab becomes hidden, webcam monitoring stops. Emergency polling pauses while hidden and the queue refreshes when visible. Browser push/background alerts are not provided.
+- Common authentication errors and Driver Safety event labels have Hindi translations. Unknown server messages and some module labels may still be English.
+- Face detection runs on the server's main loop and a slow computer may delay other requests.
+- Real webcam accuracy, eyewear/lighting robustness and 4 GB laptop performance are not measured.
 
-## Tests run
+## Automated test coverage
 
-- `pytest`: 52 passed, including 10 new cases in `tests/test_driver_safety.py`.
-- `node --check dashboard/assets/js/app.js`: passed.
-- Chromium with a fake camera: repeated calibrate, stop, lost camera, reload, sign-out, permission denied, session closed by server, sign-out during a delayed camera start.
-- Full browser run of all modules: 31 of 31 steps passed.
+The Driver Safety tests cover timing/escalation, frame gaps, calibration invalidation, multi-face ambiguity, event pagination, ownership, restart handling, oversized uploads and frame privacy. GitHub Actions runs the test matrix on Windows and Ubuntu. Check the latest workflow result before treating this branch as green.
+
+Earlier cloud/browser checks are not evidence of real-webcam accuracy or performance on the target laptop.
 
 ## Manual checks on the laptop (not testable here)
 
 1. Start the camera and allow permission. The camera light turns on.
-2. Sit centred and click Calibrate. Face and eyes should show "Visible".
+2. Ensure only one person is visible. Sit centred and click Calibrate. Calibration should fail if eyes are not visible.
 3. Leave the frame for 3 s. Expect a "face not visible" event and a short tone.
 4. Close your eyes for 6 s. Expect a medium and then a high event. It may not trigger with glasses or poor light.
 5. Move well to one side for 3 s. Expect an attention cue.
 6. Click Stop. The camera light turns off.
-7. Unplug a USB webcam while monitoring, if you have one.
-8. Watch Task Manager for CPU and RAM during 10 minutes of monitoring.
+7. Put a second person in frame. Monitoring should pause rather than selecting the largest face.
+8. Hide the browser tab. Webcam monitoring should stop; when the tab becomes visible, refresh the Emergency queue.
+9. Watch Task Manager for CPU and RAM during 10 minutes of monitoring. Record results in docs/LOW_RESOURCE_PERFORMANCE_TEST.md.
 
 Do this only while stationary, never while driving.

@@ -14,12 +14,12 @@
 | 6 | Largest face may not be the driver | FIX COMMITTED — TEST ADDED | Multi-face frames are treated as ambiguous; the detector no longer selects the largest face. Browser/manual camera checks pending. |
 | 7 | GPS, dispatch, signals and MQ-3 are simulated/offline | HARDWARE / API DEPENDENCY | Keep simulation labels; integrate only with real hardware/services after testing. |
 | 8 | Approved Police account cannot be disabled | IMPLEMENTED — TEST ADDED | Owner Admin can disable/enable active Police accounts; disabling revokes active sessions. CI pending. |
-| 9 | User/Admin password change is missing | OPEN | Add current-password-confirmed password change and session rotation. |
+| 9 | User/Admin password change is missing | IMPLEMENTED — TEST ADDED | Current-password verification, session revocation and current-session renewal are implemented. CI pending. |
 | 10 | Login lockout is short and memory-only | IMPLEMENTED — TEST ADDED | SQLite-backed five-attempt lockout escalates from 60 seconds up to 15 minutes and survives process-state reset. CI pending. |
 | 11 | Old backup requires the old password hash | IMPLEMENTED — TEST ADDED | Restore verifies the live password and preserves its current PBKDF2 hash after backup identity validation. CI pending. |
-| 12 | Hindi mode leaves backend messages/event labels in English | PARTIAL | Translate user-visible server errors and event labels; preserve unknown messages safely. |
+| 12 | Hindi mode leaves backend messages/event labels in English | PARTIALLY IMPLEMENTED | Common auth/Driver Safety API errors and Driver Safety event labels translate; unknown errors and some module labels may remain English. |
 | 13 | Phase 6/7 audit was interrupted | AUDIT COMPLETED | See `PHASE6_AUDIT.md` and `PHASE7_AUDIT.md`; implementation gaps remain listed here. |
-| 14 | Main and feature branches differ | VERIFIED / BRANCH MANAGEMENT | Keep work on feature branch. Compare commits before any merge; do not force-update main. |
+| 14 | Main and feature branches differ | VERIFIED / BRANCH MANAGEMENT | Main is at 452d8b2; feature contains newer Phase 3–5 fixes. Branches diverge. Keep developing on feature; do not merge automatically. |
 | 15 | Background-tab timers/alerts are unreliable | PARTIALLY MITIGATED | Server deadline remains authoritative; hidden tabs suspend webcam monitoring and emergency queue refreshes when visible. Browser push/background alarms are not provided. |
 | 16 | Calibration can pass without visible eyes | FIX COMMITTED — TEST ADDED | Calibration rejects absent eye-region detection and clears stale baselines before retry. CI/manual camera QA pending. |
 | 17 | Target 4 GB RAM performance is unbenchmarked | OPEN / MANUAL QA | Benchmark with Task Manager and record CPU/RAM/video size/duration on target laptop. |
