@@ -1987,7 +1987,11 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 
 document.getElementById("languageToggle").addEventListener("click", () => {
   setLanguage(currentLanguage === "en" ? "hi" : "en");
-  if (currentUser && currentUser.role === "owner_admin") loadAdminUsers();
+  if (currentUser && currentUser.role === "owner_admin") {
+    loadAdminUsers();
+    if (adminOverviewCache) renderAdminOverview(adminOverviewCache);
+  }
+  if (currentUser && !document.getElementById("trafficWorkbench").hidden) loadTrafficCandidates();
   if (currentUser && !document.getElementById("driverSafetyWorkbench").hidden) loadDriverSafetyEvents();
   if (currentUser && !document.getElementById("emergencyWorkbench").hidden) loadEmergencyWorkspace();
 });
