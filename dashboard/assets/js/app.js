@@ -75,7 +75,25 @@ const translations = {
     awaitingConfirm:"Awaiting confirmation", openStatus:"Open", dispatchedStatus:"Dispatched", resolvedStatus:"Resolved", cancelledStatus:"Cancelled", manualSosSource:"MANUAL SOS", impactSource:"SIMULATED IMPACT",
     dispatch:"Dispatch ambulance", resolve:"Resolve", countdownText:"seconds left — cancel now if this is a false alarm.", actionHistory:"Action history", demoAlertOnly:"SIMULATED EVENT", chooseZone:"Choose a fictional zone.",
     phase6DriverNote:"Drivers can raise an SOS or simulated impact alert. They can cancel only during the 10-second impact window.",
-    policeControlsOnly:"Police/Admin response controls", autoConfirmed:"10-second window elapsed. Impact alert auto-confirmed."
+    policeControlsOnly:"Police/Admin response controls", autoConfirmed:"10-second window elapsed. Impact alert auto-confirmed.",
+    adminCommandCentre:"Command Centre overview", adminCommandCentreSub:"Live summaries from Traffic, Driver Safety and Emergency Response modules.",
+    adminUsers:"TOTAL USERS", adminPendingUsers:"Pending approvals: ", adminTraffic:"TRAFFIC MONITORING", adminReviewCandidates:"Candidates to review: ",
+    adminDriverSafety:"DRIVER SAFETY", adminActiveSessions:"Active sessions: ", adminEmergency:"EMERGENCY RESPONSE", adminDispatched:"Dispatched: ",
+    adminRecentActivity:"RECENT ACTIVITY", adminActivityTitle:"Module activity timeline", localRecords:"LOCAL RECORDS", adminLoading:"Loading Command Centre data…",
+    adminReports:"REPORTS", adminExportTitle:"Export operational data", adminExportNote:"CSV contains record metadata, not passwords or private credentials. Print a clean summary and choose Save as PDF in your browser.",
+    downloadCsv:"Download CSV", printPdf:"Print / Save PDF", adminSettings:"ADMIN SETTINGS", adminRetentionTitle:"Retention & privacy",
+    uploadRetention:"Traffic upload retention (days)", eventRetention:"Event metadata retention (days)", backupRetention:"Keep newest backups",
+    blurWebcamPreview:"Blur the on-screen webcam preview", adminBlurNote:"Preview blur is visual only; original frames are analysed locally and discarded. Driver Safety does not save image snapshots.",
+    saveSettings:"Save settings", runMaintenance:"Backup & apply retention", adminBackup:"BACKUP MANAGEMENT", adminBackupTitle:"Local backups",
+    adminBackupNote:"ZIP files include the database and uploaded traffic clips. Daily backup is attempted when the application starts.",
+    createBackup:"Create backup now", restoreBackup:"Restore a ZIP backup", adminPasswordPlaceholder:"Current Owner Admin password",
+    adminDangerZone:"DANGER ZONE", adminResetTitle:"Reset demo data",
+    adminResetNote:"Deletes traffic jobs/candidates, Driver Safety events/sessions, Emergency alerts/actions, event API records and uploaded traffic clips. User accounts, login sessions and settings remain. A backup is created first.",
+    resetDemoData:"Reset demo data", adminNotLoaded:"Command Centre not refreshed yet.", adminRefreshSuccess:"Command Centre refreshed.",
+    adminBackupCreated:"Backup created successfully.", adminSettingsSaved:"Admin settings saved and retention applied.", adminMaintenanceDone:"Backup created and retention applied.",
+    adminCsvFailed:"Could not download CSV report.", adminPrintBlocked:"Allow pop-ups to open the printable report.", adminRestoreSuccess:"Backup restored and Owner Admin session renewed.",
+    adminResetSuccess:"Demo data cleared. Accounts and settings were preserved.", adminConfirmPassword:"Enter your current Owner Admin password first.",
+    adminNoActivity:"No recent module activity.", adminNoBackups:"No local backups found.", adminDownload:"Download"
   },
   hi: {
     navHome:"होम", navPlatform:"प्लेटफ़ॉर्म", navModules:"मॉड्यूल", navHow:"कैसे काम करता है", login:"लॉग इन", getStarted:"शुरू करें",
@@ -153,7 +171,25 @@ const translations = {
     awaitingConfirm:"पुष्टि की प्रतीक्षा", openStatus:"खुला", dispatchedStatus:"डिस्पैच हुआ", resolvedStatus:"हल किया गया", cancelledStatus:"रद्द", manualSosSource:"मैन्युअल SOS", impactSource:"सिम्युलेटेड इम्पैक्ट",
     dispatch:"एम्बुलेंस डिस्पैच", resolve:"हल करें", countdownText:"सेकंड बाकी — गलत अलर्ट हो तो अभी रद्द करें।", actionHistory:"एक्शन हिस्ट्री", demoAlertOnly:"सिम्युलेटेड इवेंट", chooseZone:"काल्पनिक ज़ोन चुनें।",
     phase6DriverNote:"Driver SOS या सिम्युलेटेड इम्पैक्ट अलर्ट भेज सकता है। Impact अलर्ट केवल 10 सेकंड की अवधि में रद्द कर सकता है।",
-    policeControlsOnly:"Police/Admin रिस्पॉन्स नियंत्रण", autoConfirmed:"10 सेकंड पूरे। इम्पैक्ट अलर्ट अपने आप पुष्ट हो गया।"
+    policeControlsOnly:"Police/Admin रिस्पॉन्स नियंत्रण", autoConfirmed:"10 सेकंड पूरे। इम्पैक्ट अलर्ट अपने आप पुष्ट हो गया।",
+    adminCommandCentre:"कमांड सेंटर ओवरव्यू", adminCommandCentreSub:"Traffic, Driver Safety और Emergency मॉड्यूल का लाइव सारांश।",
+    adminUsers:"कुल यूज़र", adminPendingUsers:"मंज़ूरी लंबित: ", adminTraffic:"ट्रैफिक मॉनिटरिंग", adminReviewCandidates:"समीक्षा लंबित: ",
+    adminDriverSafety:"ड्राइवर सुरक्षा", adminActiveSessions:"सक्रिय सेशन: ", adminEmergency:"आपातकालीन प्रतिक्रिया", adminDispatched:"डिस्पैच: ",
+    adminRecentActivity:"हाल की गतिविधि", adminActivityTitle:"मॉड्यूल गतिविधि टाइमलाइन", localRecords:"लोकल रिकॉर्ड", adminLoading:"कमांड सेंटर डेटा लोड हो रहा है…",
+    adminReports:"रिपोर्ट", adminExportTitle:"ऑपरेशनल डेटा एक्सपोर्ट", adminExportNote:"CSV में रिकॉर्ड मेटाडेटा होगा, पासवर्ड या निजी क्रेडेंशियल नहीं। ब्राउज़र में Print करके Save as PDF चुनें।",
+    downloadCsv:"CSV डाउनलोड", printPdf:"प्रिंट / PDF सेव", adminSettings:"एडमिन सेटिंग", adminRetentionTitle:"डेटा रिटेंशन और प्राइवेसी",
+    uploadRetention:"ट्रैफिक अपलोड रिटेंशन (दिन)", eventRetention:"इवेंट मेटाडेटा रिटेंशन (दिन)", backupRetention:"नए बैकअप रखें",
+    blurWebcamPreview:"स्क्रीन पर वेबकैम प्रीव्यू ब्लर करें", adminBlurNote:"ब्लर केवल प्रीव्यू पर दिखता है; मूल फ्रेम लोकल प्रोसेस होकर हटा दिए जाते हैं। Driver Safety इमेज स्नैपशॉट सेव नहीं करता।",
+    saveSettings:"सेटिंग सेव करें", runMaintenance:"बैकअप और रिटेंशन लागू करें", adminBackup:"बैकअप प्रबंधन", adminBackupTitle:"लोकल बैकअप",
+    adminBackupNote:"ZIP में डेटाबेस और अपलोडेड ट्रैफिक क्लिप शामिल हैं। ऐप शुरू होने पर डेली बैकअप बनाने की कोशिश होती है।",
+    createBackup:"अभी बैकअप बनाएँ", restoreBackup:"ZIP बैकअप रीस्टोर", adminPasswordPlaceholder:"वर्तमान Owner Admin पासवर्ड",
+    adminDangerZone:"खतरे वाला क्षेत्र", adminResetTitle:"डेमो डेटा रीसेट",
+    adminResetNote:"Traffic jobs/candidates, Driver Safety events/sessions, Emergency alerts/actions, event API records और अपलोडेड ट्रैफिक क्लिप हटेंगे। यूज़र अकाउंट, लॉगिन सेशन और सेटिंग सुरक्षित रहेंगे। पहले बैकअप बनेगा।",
+    resetDemoData:"डेमो डेटा रीसेट करें", adminNotLoaded:"कमांड सेंटर अभी रिफ्रेश नहीं हुआ।", adminRefreshSuccess:"कमांड सेंटर रिफ्रेश हुआ।",
+    adminBackupCreated:"बैकअप सफलतापूर्वक बना।", adminSettingsSaved:"एडमिन सेटिंग सेव और रिटेंशन लागू हुआ।", adminMaintenanceDone:"बैकअप बना और रिटेंशन लागू हुआ।",
+    adminCsvFailed:"CSV रिपोर्ट डाउनलोड नहीं हो सकी।", adminPrintBlocked:"प्रिंटेबल रिपोर्ट के लिए पॉप-अप अनुमति दें।", adminRestoreSuccess:"बैकअप रीस्टोर हुआ और Owner Admin सेशन रिन्यू हुआ।",
+    adminResetSuccess:"डेमो डेटा हटाया गया। अकाउंट और सेटिंग सुरक्षित हैं।", adminConfirmPassword:"पहले वर्तमान Owner Admin पासवर्ड डालें।",
+    adminNoActivity:"कोई हाल की मॉड्यूल गतिविधि नहीं।", adminNoBackups:"कोई लोकल बैकअप नहीं मिला।", adminDownload:"डाउनलोड"
   }
 };
 
@@ -399,6 +435,7 @@ function showWorkspace(user) {
   const roleLabels = { owner_admin: t("ownerRole"), traffic_police: t("policeRole"), driver: t("driverRole") };
   document.getElementById("workspaceRoleName").textContent = roleLabels[user.role] || user.role;
   workspaceAdminPanel.hidden = user.role !== "owner_admin";
+  document.getElementById("adminToolsPanel").hidden = user.role !== "owner_admin";
   const canUseTraffic = user.role === "owner_admin" || user.role === "traffic_police";
   const canUseDriverSafety = user.role === "owner_admin" || user.role === "driver";
   const canUseEmergency = ["owner_admin", "traffic_police", "driver"].includes(user.role);
@@ -407,7 +444,8 @@ function showWorkspace(user) {
   document.getElementById("driverSafetyWorkbench").hidden = !canUseDriverSafety;
   document.getElementById("emergencyWorkbench").hidden = !canUseEmergency;
   document.getElementById("emergencyRaiseControls").hidden = !["owner_admin", "driver"].includes(user.role);
-  if (user.role === "owner_admin") loadAdminUsers();
+  if (user.role === "owner_admin") { loadAdminUsers(); loadAdminTools(); }
+  if (canUseDriverSafety) loadWebcamPrivacySettings();
   if (canUseTraffic) loadTrafficWorkspace();
   if (canUseDriverSafety) loadDriverSafetyEvents();
   if (canUseEmergency) loadEmergencyWorkspace();
@@ -1164,6 +1202,263 @@ async function performEmergencyAction(alertId, action) {
 document.getElementById("emergencyManualSos").addEventListener("click", createManualEmergencySos);
 document.getElementById("emergencyImpactDemo").addEventListener("click", createEmergencyImpactDemo);
 document.getElementById("refreshEmergencyAlerts").addEventListener("click", loadEmergencyWorkspace);
+
+
+let adminOverviewCache = null;
+let adminSettingsCache = null;
+
+function applyWebcamPreviewBlur(enabled) {
+  const frame = document.querySelector(".driver-camera-frame");
+  if (frame) frame.classList.toggle("privacy-blur", Boolean(enabled));
+}
+
+async function loadWebcamPrivacySettings() {
+  try {
+    const result = await apiRequest("/api/v1/admin-tools/privacy-settings");
+    applyWebcamPreviewBlur(result.webcam_preview_blur);
+  } catch (_) { applyWebcamPreviewBlur(false); }
+}
+
+function renderAdminOverview(data) {
+  adminOverviewCache = data;
+  document.getElementById("adminMetricUsers").textContent = data.users.total;
+  document.getElementById("adminMetricPending").textContent = t("adminPendingUsers") + data.users.pending;
+  document.getElementById("adminMetricTraffic").textContent = data.traffic.videos;
+  document.getElementById("adminMetricTrafficReview").textContent = t("adminReviewCandidates") + data.traffic.candidates_needing_review;
+  document.getElementById("adminMetricDriver").textContent = data.driver_safety.events;
+  document.getElementById("adminMetricDriverSessions").textContent = t("adminActiveSessions") + data.driver_safety.active_sessions;
+  const activeEmergency = data.emergency.awaiting_confirmation + data.emergency.open + data.emergency.dispatched;
+  document.getElementById("adminMetricEmergency").textContent = activeEmergency;
+  document.getElementById("adminMetricDispatched").textContent = t("adminDispatched") + data.emergency.dispatched;
+  const container = document.getElementById("adminRecentActivity");
+  container.replaceChildren();
+  if (!data.recent_activity.length) {
+    container.textContent = t("adminNoActivity");
+  } else {
+    data.recent_activity.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "admin-activity-row";
+      const copy = document.createElement("div");
+      copy.className = "admin-activity-copy";
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const meta = document.createElement("small");
+      meta.textContent = item.module + " · " + item.record_type + " · " + (item.source || "local");
+      copy.append(title, meta);
+      const status = document.createElement("span");
+      status.className = "admin-activity-status";
+      status.textContent = String(item.status || "recorded").replaceAll("_", " ");
+      row.append(copy, status);
+      container.append(row);
+    });
+  }
+  document.getElementById("adminLastUpdated").textContent =
+    "Updated " + new Date(data.generated_at).toLocaleString();
+}
+
+async function loadAdminSettings() {
+  const settings = await apiRequest("/api/v1/admin-tools/settings");
+  adminSettingsCache = settings;
+  document.getElementById("adminUploadRetention").value = settings.traffic_upload_retention_days;
+  document.getElementById("adminEventRetention").value = settings.event_retention_days;
+  document.getElementById("adminBackupRetention").value = settings.backup_retention_count;
+  document.getElementById("adminBlurPreview").checked = Boolean(settings.webcam_preview_blur);
+  applyWebcamPreviewBlur(settings.webcam_preview_blur);
+}
+
+async function loadAdminBackups() {
+  const result = await apiRequest("/api/v1/admin-tools/backups");
+  const container = document.getElementById("adminBackupList");
+  container.replaceChildren();
+  if (!result.items.length) {
+    container.textContent = t("adminNoBackups");
+    return;
+  }
+  result.items.forEach((backup) => {
+    const row = document.createElement("div");
+    row.className = "admin-backup-row";
+    const details = document.createElement("div");
+    details.className = "admin-backup-details";
+    const name = document.createElement("strong");
+    name.textContent = backup.filename;
+    const meta = document.createElement("small");
+    meta.textContent = new Date(backup.created_at).toLocaleString() + " · " + formatBytes(backup.size_bytes);
+    details.append(name, meta);
+    const download = document.createElement("button");
+    download.type = "button";
+    download.className = "button button-quiet button-small";
+    download.textContent = t("adminDownload");
+    download.addEventListener("click", () => downloadAdminBackup(backup.filename));
+    row.append(details, download);
+    container.append(row);
+  });
+}
+
+async function loadAdminTools() {
+  const container = document.getElementById("adminRecentActivity");
+  container.textContent = t("adminLoading");
+  try {
+    const results = await Promise.all([
+      apiRequest("/api/v1/admin-tools/overview"),
+      loadAdminSettings(),
+      loadAdminBackups()
+    ]);
+    renderAdminOverview(results[0]);
+  } catch (error) { container.textContent = error.message; }
+}
+
+async function refreshAdminOverview() {
+  try {
+    const data = await apiRequest("/api/v1/admin-tools/overview");
+    renderAdminOverview(data);
+    showToast(t("adminRefreshSuccess"));
+  } catch (error) { showToast(error.message); }
+}
+
+async function saveAdminSettings() {
+  const payload = {
+    traffic_upload_retention_days: Number(document.getElementById("adminUploadRetention").value),
+    event_retention_days: Number(document.getElementById("adminEventRetention").value),
+    backup_retention_count: Number(document.getElementById("adminBackupRetention").value),
+    webcam_preview_blur: document.getElementById("adminBlurPreview").checked
+  };
+  try {
+    const result = await apiRequest("/api/v1/admin-tools/settings", { method: "PUT", body: payload });
+    adminSettingsCache = result.settings;
+    applyWebcamPreviewBlur(result.settings.webcam_preview_blur);
+    showToast(t("adminSettingsSaved"));
+    await Promise.all([refreshAdminOverview(), loadAdminBackups()]);
+  } catch (error) { showToast(error.message); }
+}
+
+async function createAdminBackup() {
+  try {
+    await apiRequest("/api/v1/admin-tools/backups", { method: "POST" });
+    showToast(t("adminBackupCreated"));
+    await loadAdminBackups();
+  } catch (error) { showToast(error.message); }
+}
+
+async function runAdminMaintenance() {
+  try {
+    await apiRequest("/api/v1/admin-tools/maintenance/run", { method: "POST" });
+    showToast(t("adminMaintenanceDone"));
+    await loadAdminTools();
+  } catch (error) { showToast(error.message); }
+}
+
+async function downloadAdminBackup(filename) {
+  try {
+    const response = await fetch("/api/v1/admin-tools/backups/" + encodeURIComponent(filename), { credentials: "same-origin" });
+    if (!response.ok) throw new Error("Backup download failed (" + response.status + ")");
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) { showToast(error.message); }
+}
+
+async function exportAdminCsv() {
+  try {
+    const response = await fetch("/api/v1/admin-tools/export.csv", { credentials: "same-origin" });
+    if (!response.ok) throw new Error(t("adminCsvFailed"));
+    const blob = await response.blob();
+    const header = response.headers.get("Content-Disposition") || "";
+    const match = header.match(/filename="([^"]+)"/);
+    const filename = match ? match[1] : "road_rakshak_report.csv";
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) { showToast(error.message); }
+}
+
+function escapeReportHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function printAdminPdf() {
+  if (!adminOverviewCache) { showToast(t("adminLoading")); return; }
+  const reportWindow = window.open("", "_blank");
+  if (!reportWindow) { showToast(t("adminPrintBlocked")); return; }
+  const data = adminOverviewCache;
+  const rows = data.recent_activity.map((item) =>
+    "<tr><td>" + escapeReportHtml(item.module) + "</td><td>" + escapeReportHtml(item.title) +
+    "</td><td>" + escapeReportHtml(item.status) + "</td><td>" +
+    escapeReportHtml(new Date(item.created_at).toLocaleString()) + "</td></tr>"
+  ).join("");
+  const activeEmergency = data.emergency.awaiting_confirmation + data.emergency.open + data.emergency.dispatched;
+  const body =
+    "<!doctype html><html><head><meta charset='utf-8'><title>Road Rakshak Command Centre Report</title>" +
+    "<style>body{font:14px Arial,sans-serif;color:#172536;padding:28px}h1{margin:0 0 6px}p{color:#53677b}" +
+    ".metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0}.metric{border:1px solid #ccd6df;padding:12px;border-radius:8px}" +
+    ".metric b{display:block;font-size:24px;margin-top:8px}table{border-collapse:collapse;width:100%;margin-top:18px}" +
+    "th,td{border:1px solid #ccd6df;padding:9px;text-align:left;font-size:12px}th{background:#edf2f6}@media print{body{padding:0}}</style></head><body>" +
+    "<h1>Road Rakshak — Command Centre Report</h1><p>Generated " +
+    escapeReportHtml(new Date(data.generated_at).toLocaleString()) + " · Local demo records only</p>" +
+    "<div class='metrics'><div class='metric'>Total users<b>" + data.users.total + "</b></div>" +
+    "<div class='metric'>Traffic videos<b>" + data.traffic.videos + "</b></div>" +
+    "<div class='metric'>Driver Safety events<b>" + data.driver_safety.events + "</b></div>" +
+    "<div class='metric'>Active emergency alerts<b>" + activeEmergency + "</b></div></div>" +
+    "<h2>Recent module activity</h2><table><thead><tr><th>Module</th><th>Record</th><th>Status</th><th>Created at</th></tr></thead><tbody>" +
+    (rows || "<tr><td colspan='4'>No recent activity.</td></tr>") + "</tbody></table>" +
+    "<p>Traffic model output and Driver Safety cues are experimental candidates. Emergency map and response events are simulated. This report is not an official safety or enforcement record.</p>" +
+    "</body></html>";
+  reportWindow.document.open();
+  reportWindow.document.write(body);
+  reportWindow.document.close();
+  reportWindow.focus();
+  window.setTimeout(() => reportWindow.print(), 350);
+}
+
+async function restoreAdminBackup() {
+  const file = document.getElementById("adminRestoreFile").files[0];
+  const password = document.getElementById("adminRestorePassword").value;
+  if (!file || !password) { showToast(t("adminConfirmPassword")); return; }
+  const form = new FormData();
+  form.append("file", file);
+  form.append("password", password);
+  try {
+    await apiRequest("/api/v1/admin-tools/backups/restore", { method: "POST", body: form });
+    document.getElementById("adminRestoreFile").value = "";
+    document.getElementById("adminRestorePassword").value = "";
+    showToast(t("adminRestoreSuccess"));
+    await loadAdminTools();
+    await loadAdminUsers();
+  } catch (error) { showToast(error.message); }
+}
+
+async function resetAdminDemoData() {
+  const password = document.getElementById("adminResetPassword").value;
+  if (!password) { showToast(t("adminConfirmPassword")); return; }
+  try {
+    await apiRequest("/api/v1/admin-tools/reset-demo-data", { method: "POST", body: { password } });
+    document.getElementById("adminResetPassword").value = "";
+    showToast(t("adminResetSuccess"));
+    await Promise.all([loadAdminTools(), loadTrafficWorkspace(), loadDriverSafetyEvents(), loadEmergencyWorkspace()]);
+  } catch (error) { showToast(error.message); }
+}
+
+document.getElementById("refreshAdminOverview").addEventListener("click", refreshAdminOverview);
+document.getElementById("adminExportCsv").addEventListener("click", exportAdminCsv);
+document.getElementById("adminPrintPdf").addEventListener("click", printAdminPdf);
+document.getElementById("saveAdminSettings").addEventListener("click", saveAdminSettings);
+document.getElementById("runAdminMaintenance").addEventListener("click", runAdminMaintenance);
+document.getElementById("createAdminBackup").addEventListener("click", createAdminBackup);
+document.getElementById("refreshAdminBackups").addEventListener("click", loadAdminBackups);
+document.getElementById("restoreAdminBackup").addEventListener("click", restoreAdminBackup);
+document.getElementById("resetAdminDemoData").addEventListener("click", resetAdminDemoData);
 
 function showPublicPage() {
   if (emergencyPollTimer) { window.clearInterval(emergencyPollTimer); emergencyPollTimer = null; }

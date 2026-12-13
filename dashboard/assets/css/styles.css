@@ -481,3 +481,46 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .emergency-countdown button { flex: 1; }
   .emergency-alert-top { align-items: start; }
 }
+
+
+/* Phase 7 — integrated Command Centre and local admin utilities */
+.admin-tools-panel { display: grid; gap: 15px; }
+.admin-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.admin-summary-card { display: grid; gap: 8px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: rgba(7,18,31,.5); }
+.admin-summary-card small { color: #7c92a8; font-size: 7px; font-weight: 800; letter-spacing: .1em; }
+.admin-summary-card strong { color: #e5edf6; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.admin-summary-card span { color: #8ea4b8; font-size: 8px; line-height: 1.45; }
+.admin-activity-panel { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: rgba(7,18,31,.42); }
+.admin-activity-list { display: grid; gap: 7px; }
+.admin-activity-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 10px; border: 1px solid rgba(151,177,208,.1); border-radius: 7px; background: rgba(255,255,255,.014); }
+.admin-activity-copy { display: grid; min-width: 0; gap: 4px; }
+.admin-activity-copy strong { color: #dce7f1; font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
+.admin-activity-copy small { color: #758ba2; font-size: 8px; }
+.admin-activity-status { flex-shrink: 0; color: #99afc2; font-size: 8px; text-transform: capitalize; }
+.admin-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-tool-card { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.admin-tool-note { margin: 0; color: #879bb0; font-size: 9px; line-height: 1.65; }
+.admin-tool-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-setting-row { display: grid; grid-template-columns: minmax(0,1fr) 90px; align-items: center; gap: 10px; color: #a2b4c5; font-size: 9px; }
+.admin-setting-row input, .admin-restore-box input, .admin-reset-card input { width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: #091625; color: #dce7f1; font-size: 9px; }
+.admin-setting-check { display: flex; align-items: center; gap: 8px; color: #a2b4c5; font-size: 9px; cursor: pointer; }
+.admin-setting-check input { accent-color: var(--green); }
+.admin-backup-list { display: grid; gap: 7px; max-height: 190px; overflow: auto; }
+.admin-backup-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid rgba(151,177,208,.1); border-radius: 7px; }
+.admin-backup-details { display: grid; min-width: 0; gap: 4px; }
+.admin-backup-details strong { color: #d7e4ef; font-size: 8px; overflow-wrap: anywhere; }
+.admin-backup-details small { color: #758ba2; font-size: 7px; }
+.admin-restore-box { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.admin-restore-box strong { color: #cbd8e5; font-size: 9px; }
+.admin-restore-box input[type="file"] { padding: 7px; }
+.admin-reset-card { border-color: rgba(255,120,120,.2); }
+.admin-reset-card .traffic-subheading h3 { color: #f1aaa7; }
+.admin-last-updated { margin: 0; color: #6f8498; font-size: 8px; text-align: right; }
+.driver-camera-frame.privacy-blur video { filter: blur(7px); }
+@media (max-width: 900px) { .admin-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) {
+  .admin-tools-grid { grid-template-columns: 1fr; }
+  .admin-summary-card strong { font-size: 21px; }
+  .admin-activity-row { align-items: start; }
+  .admin-activity-status { max-width: 90px; text-align: right; }
+}

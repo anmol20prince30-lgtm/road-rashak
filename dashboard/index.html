@@ -218,6 +218,65 @@
       <div class="workspace-panel-heading"><div><span class="eyebrow-line"></span><h2 data-i18n="userManagement">User management</h2><p data-i18n="userManagementSub">Approve or reject new Traffic Police registrations.</p></div><button class="button button-quiet button-small" id="refreshUsers" type="button" data-i18n="refresh">Refresh</button></div>
       <div id="usersList" class="users-list"><p class="empty-state" data-i18n="loadingUsers">Loading users…</p></div>
     </div>
+
+    <div class="workspace-panel admin-tools-panel" id="adminToolsPanel" hidden>
+      <div class="workspace-panel-heading">
+        <div><span class="eyebrow-line"></span><h2 data-i18n="adminCommandCentre">Command Centre overview</h2><p data-i18n="adminCommandCentreSub">Live summaries from Traffic, Driver Safety and Emergency Response modules.</p></div>
+        <button class="button button-quiet button-small" id="refreshAdminOverview" type="button" data-i18n="refresh">Refresh</button>
+      </div>
+      <div class="admin-summary-grid">
+        <article class="admin-summary-card"><small data-i18n="adminUsers">TOTAL USERS</small><strong id="adminMetricUsers">—</strong><span id="adminMetricPending" data-i18n="adminPendingUsers">Pending approvals: —</span></article>
+        <article class="admin-summary-card"><small data-i18n="adminTraffic">TRAFFIC MONITORING</small><strong id="adminMetricTraffic">—</strong><span id="adminMetricTrafficReview" data-i18n="adminReviewCandidates">Candidates to review: —</span></article>
+        <article class="admin-summary-card"><small data-i18n="adminDriverSafety">DRIVER SAFETY</small><strong id="adminMetricDriver">—</strong><span id="adminMetricDriverSessions" data-i18n="adminActiveSessions">Active sessions: —</span></article>
+        <article class="admin-summary-card"><small data-i18n="adminEmergency">EMERGENCY RESPONSE</small><strong id="adminMetricEmergency">—</strong><span id="adminMetricDispatched" data-i18n="adminDispatched">Dispatched: —</span></article>
+      </div>
+      <div class="admin-activity-panel">
+        <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="adminRecentActivity">RECENT ACTIVITY</span><h3 data-i18n="adminActivityTitle">Module activity timeline</h3></div><span class="soft-chip" data-i18n="localRecords">LOCAL RECORDS</span></div>
+        <div id="adminRecentActivity" class="admin-activity-list"><p class="empty-state" data-i18n="adminLoading">Loading Command Centre data…</p></div>
+      </div>
+      <div class="admin-tools-grid">
+        <section class="traffic-subpanel admin-tool-card">
+          <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="adminReports">REPORTS</span><h3 data-i18n="adminExportTitle">Export operational data</h3></div></div>
+          <p class="admin-tool-note" data-i18n="adminExportNote">CSV contains record metadata, not passwords or private credentials. Print a clean summary and choose Save as PDF in your browser.</p>
+          <div class="admin-tool-actions">
+            <button class="button button-primary button-small" id="adminExportCsv" type="button" data-i18n="downloadCsv">Download CSV</button>
+            <button class="button button-quiet button-small" id="adminPrintPdf" type="button" data-i18n="printPdf">Print / Save PDF</button>
+          </div>
+        </section>
+        <section class="traffic-subpanel admin-tool-card">
+          <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="adminSettings">ADMIN SETTINGS</span><h3 data-i18n="adminRetentionTitle">Retention & privacy</h3></div></div>
+          <label class="admin-setting-row"><span data-i18n="uploadRetention">Traffic upload retention (days)</span><input id="adminUploadRetention" type="number" min="1" max="365" value="30"></label>
+          <label class="admin-setting-row"><span data-i18n="eventRetention">Event metadata retention (days)</span><input id="adminEventRetention" type="number" min="7" max="365" value="90"></label>
+          <label class="admin-setting-row"><span data-i18n="backupRetention">Keep newest backups</span><input id="adminBackupRetention" type="number" min="3" max="30" value="7"></label>
+          <label class="admin-setting-check"><input type="checkbox" id="adminBlurPreview"><span data-i18n="blurWebcamPreview">Blur the on-screen webcam preview</span></label>
+          <p class="admin-tool-note" data-i18n="adminBlurNote">Preview blur is visual only; original frames are analysed locally and discarded. Driver Safety does not save image snapshots.</p>
+          <div class="admin-tool-actions">
+            <button class="button button-primary button-small" id="saveAdminSettings" type="button" data-i18n="saveSettings">Save settings</button>
+            <button class="button button-quiet button-small" id="runAdminMaintenance" type="button" data-i18n="runMaintenance">Backup & apply retention</button>
+          </div>
+        </section>
+        <section class="traffic-subpanel admin-tool-card">
+          <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="adminBackup">BACKUP MANAGEMENT</span><h3 data-i18n="adminBackupTitle">Local backups</h3></div><button class="button button-quiet button-small" id="refreshAdminBackups" type="button" data-i18n="refresh">Refresh</button></div>
+          <p class="admin-tool-note" data-i18n="adminBackupNote">ZIP files include the database and uploaded traffic clips. Daily backup is attempted when the application starts.</p>
+          <button class="button button-primary button-small" id="createAdminBackup" type="button" data-i18n="createBackup">Create backup now</button>
+          <div id="adminBackupList" class="admin-backup-list"><p class="empty-state" data-i18n="adminLoading">Loading backups…</p></div>
+          <div class="admin-restore-box">
+            <strong data-i18n="restoreBackup">Restore a ZIP backup</strong>
+            <input id="adminRestoreFile" type="file" accept=".zip,application/zip">
+            <input id="adminRestorePassword" type="password" autocomplete="current-password" placeholder="Current Owner Admin password" data-i18n-placeholder="adminPasswordPlaceholder">
+            <button class="button button-quiet button-small" id="restoreAdminBackup" type="button" data-i18n="restoreBackup">Restore backup</button>
+          </div>
+        </section>
+        <section class="traffic-subpanel admin-tool-card admin-reset-card">
+          <div class="traffic-subheading"><div><span class="panel-kicker" data-i18n="adminDangerZone">DANGER ZONE</span><h3 data-i18n="adminResetTitle">Reset demo data</h3></div></div>
+          <p class="admin-tool-note" data-i18n="adminResetNote">Deletes traffic jobs/candidates, Driver Safety events/sessions, Emergency alerts/actions, event API records and uploaded traffic clips. User accounts, login sessions and settings remain. A backup is created first.</p>
+          <input id="adminResetPassword" type="password" autocomplete="current-password" placeholder="Current Owner Admin password" data-i18n-placeholder="adminPasswordPlaceholder">
+          <button class="button button-danger button-small" id="resetAdminDemoData" type="button" data-i18n="resetDemoData">Reset demo data</button>
+        </section>
+      </div>
+      <p class="admin-last-updated" id="adminLastUpdated" data-i18n="adminNotLoaded">Command Centre not refreshed yet.</p>
+    </div>
+
     <div class="workspace-panel" id="workspaceRolePanel">
       <h2 data-i18n="workspaceReady">Your workspace is ready</h2>
       <p data-i18n="workspaceReadySub">Your account is authenticated. This role-specific dashboard will grow as the next Road Rakshak phases are completed.</p>
