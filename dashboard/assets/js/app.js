@@ -291,6 +291,7 @@ const hindiApiErrors = {
   "Calibrate the camera before monitoring":"मॉनिटरिंग शुरू करने से पहले कैमरा कैलिब्रेट करें।",
   "This Driver Safety session is not active":"यह Driver Safety सेशन सक्रिय नहीं है।",
   "Emergency alert not found":"इमरजेंसी अलर्ट नहीं मिला।",
+  "Traffic Monitoring is available to Owner Admin and Traffic Police accounts":"Traffic Monitoring केवल Owner Admin और Traffic Police अकाउंट के लिए उपलब्ध है।",
   "Traffic Police or Owner Admin access required":"Traffic Police या Owner Admin अनुमति आवश्यक है।",
   "Police account is awaiting Owner Admin approval":"Police अकाउंट Owner Admin की मंज़ूरी की प्रतीक्षा में है।",
   "This impact alert is not awaiting confirmation":"यह इम्पैक्ट अलर्ट पुष्टि की प्रतीक्षा में नहीं है।",
