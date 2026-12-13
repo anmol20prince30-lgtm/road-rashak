@@ -16,9 +16,11 @@
 - [x] **Phase 4 — Automated verification:** 12 backend tests pass in GitHub Actions, including actual synthetic MP4 upload, local CPU processing, inline sample playback, review workflow and role restriction. Latest successful run: [GitHub Actions](https://github.com/anmol20prince30-lgtm/road-rashak/actions/runs/49006549939).
 - [ ] **Phase 4 — Semantic AI model:** no ONNX weights are bundled by default. Add a compatible local model to enable vehicle class detection; specialist model classes are required for helmet and triple-riding candidates.
 - [ ] **Phase 4 — Laptop verification:** run the module on the target Windows 10 / 4 GB RAM laptop and check the sample clips, upload and processing speed.
-- [ ] **Phase 5 onward:** not started.
+- [x] **Phase 5 — Driver Safety prototype:** user-controlled webcam session; face-position calibration; low-resolution Haar face/eye visibility cues; timed face-loss, eye-visibility and off-centre-face events; visual/sound alerts; event acknowledgement; clearly simulated alcohol-status workflow. Automated API tests added.
+- [ ] **Phase 5 — Target laptop webcam verification:** test camera permission, frame cadence, CPU load, lighting and calibration on the Windows 10 / 4 GB RAM laptop.
+- [ ] **Phase 6 onward:** not started.
 
-The landing-page Command Centre values remain illustrative sample data. Default traffic processing without an ONNX model estimates moving image regions only; it does not identify vehicles or safety violations. Driver Safety and Emergency Response are not implemented yet.
+The landing-page Command Centre values remain illustrative sample data. Default traffic processing without an ONNX model estimates moving image regions only; it does not identify vehicles or safety violations. Driver Safety is an experimental webcam awareness demo: it uses Haar face/eye visibility and face-position cues, not gaze tracking or a validated drowsiness model. Raw webcam frames are processed in memory and discarded. Alcohol status is simulation-only; no breath sensor is connected. Emergency Response is not implemented yet.
 
 ## Scope lock
 
@@ -38,7 +40,7 @@ Alcohol detection is **simulation-only** for this submission. GPS coordinates an
 | 2. UI shell and landing page | 13 Dec | Dark Navy / Red / Amber theme; shield-road-AI visual identity; landing, login, registration, responsive navigation; English default and Hindi toggle. | All screens navigate; no dead buttons; Chrome layout checked. |
 | 3. Authentication and data foundation | 14 Dec | First-run Owner Admin setup; password hashing; Police/Driver demo accounts; Driver registration; Police approval; role checks; SQLite schema and event history. | Login, logout, role restrictions and persistent data pass tests. |
 | 4. Traffic Monitoring MVP | 15–16 Dec | Video upload/sample selector; video playback; lightweight CPU vehicle detection path; counting and density; lane-direction setup; candidate/review workflow; honest demo fallback. | At least one repeatable traffic-video demonstration; mock/demo events clearly labelled. |
-| 5. Driver Safety MVP | 16–17 Dec | Camera permission and manual start/stop; face visibility; calibration guidance; drowsiness/distraction indicators; alert acknowledgement and event snapshots. | Webcam test runs on target laptop; face-loss pauses monitoring; limits displayed. |
+| 5. Driver Safety MVP | 16–17 Dec | User-controlled webcam; face-position calibration; Haar face/eye visibility cues; timed face-loss and attention-shift cues; visual/sound alerts; event acknowledgement; simulated alcohol status. | Automated API tests pass; webcam verified on target laptop; face-loss pauses fatigue cues; limits displayed. |
 | 6. Emergency Response MVP | 17 Dec | Manual SOS; simulated impact trigger; 10-second cancel countdown; fictional map; ambulance-route animation; Police controls and event logging. | Complete offline emergency scenario works end-to-end. |
 | 7. Integration and admin tools | 18 Dec | Command Centre summaries; CSV/PDF export; demo-data-only reset with password confirmation; backup/restore; daily backup rotation; snapshot retention and optional blur setting. | Main workflows integrate and records persist. |
 | 8. QA and submission | 19–20 Dec | Offline run; 4 GB RAM performance checks; launcher; clean install notes; regression tests; screenshots; English PPT and report; final GitHub README. | Submission package runs from a fresh setup and limitations are disclosed. |

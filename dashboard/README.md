@@ -31,7 +31,8 @@ Passwords are hashed with PBKDF2-HMAC-SHA256. Login sessions use an HttpOnly, Sa
 ## Roles
 
 - Owner Admin: first-run setup, user list and Police registration approval/rejection.
-- Driver: self-registration activates immediately. Driver Safety arrives in Phase 5.
+- Driver: self-registration activates immediately and can use the Driver Safety workspace.
+- Owner Admin: can access both Traffic Monitoring and Driver Safety workspaces.
 - Traffic Police: registration requires Owner Admin approval; approved accounts can use Traffic Monitoring.
 
 ## Phase 4 — AI Traffic Monitoring
@@ -55,11 +56,25 @@ Owner Admin and approved Traffic Police accounts can use the Traffic Monitoring 
 - The demo scenario controls create simulated events, never AI detections.
 - See the Model Status panel in the workspace to see which processing mode is active.
 
+## Phase 5 — Driver Safety
+
+Driver accounts and Owner Admin can open the Driver Safety workspace.
+
+- Webcam permission is requested only after the user presses Start Camera. Stop ends the browser media tracks and closes the local session.
+- The browser downsizes frames to a small JPEG and sends them to the local FastAPI process. Frames are decoded in memory and discarded; no webcam image is written to disk.
+- The user must click Calibrate while sitting centred and facing the camera.
+- OpenCV Haar cascades provide experimental face visibility, eye-region visibility and face-position-shift cues. Eye visibility loss is not proof of closed eyes or drowsiness; face-position shift is not gaze tracking.
+- The app can show visual and simple sound alerts, records event metadata, and lets the user acknowledge events.
+- Alcohol status is simulation-only. No MQ-3 sensor, breath measurement or alcohol-detection hardware is connected.
+- This is a stationary hackathon demonstration only. Do not use it while driving and do not treat it as a certified driver-monitoring system.
+
+The target Windows 10 / 4 GB RAM laptop and actual webcam still need manual verification.
+
 ## Design and runtime rules
 
 - Pure CSS; no Bootstrap, Tailwind, React or external fonts.
 - Local assets only; no CDN, remote map tile or remote API.
-- Camera does not start from the landing page. Driver monitoring will request permission only after explicit user action.
+- Camera does not start from the landing page. Driver monitoring requests permission only after explicit user action.
 - Sample metrics, simulated events and actual model candidates must remain visibly distinct.
 - Google Chrome on Windows 10 is the primary target.
 

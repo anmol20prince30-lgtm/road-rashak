@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import initialise_auth_database, router as auth_router
+from .driver_safety import initialise_driver_safety_database, router as driver_safety_router
 from .traffic import initialise_traffic_database, router as traffic_router
 
 
@@ -115,6 +116,7 @@ async def lifespan(_: FastAPI):
     initialise_database()
     initialise_auth_database()
     initialise_traffic_database()
+    initialise_driver_safety_database()
     yield
 
 
@@ -130,6 +132,7 @@ app = FastAPI(
 
 app.include_router(auth_router)
 app.include_router(traffic_router)
+app.include_router(driver_safety_router)
 
 
 @app.get("/healthz")

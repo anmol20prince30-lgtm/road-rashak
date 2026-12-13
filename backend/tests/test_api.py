@@ -370,3 +370,76 @@ def test_traffic_density_thresholds():
     assert _density_level(1, settings) == "low"
     assert _density_level(4, settings) == "medium"
     assert _density_level(7, settings) == "high"
+
+
+def _register_and_login_driver(client):
+    client.post("/api/v1/auth/logout")
+    registered = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Safety Test Driver",
+            "username": "safety.driver",
+            "password": "SafetyDriverPassword!2026",
+            "role": "driver",
+        },
+    )
+    assert registered.status_code == 201
+    return client.post(
+        "/api/v1/auth/login",
+        json={
+            "username": "safety.driver",
+            "password": "SafetyDriverPassword!2026",
+            "role": "driver",
+        },
+    )
+
+
+def test_driver_safety_session_and_simulated_alcohol_event(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "driver-safety.db"))
+    with TestClient(app) as client:
+        assert _create_owner_session(client).status_code == 201
+        assert _register_and_login_driver(client).status_code == 200
+        created = client.post("/api/v1/driver-safety/sessions")
+        assert created.status_code == 201
+        session_id = created.json()["session_id"]
+        assert created.json()["calibrated"] is False
+
+        demo = client.post("/api/v1/driver-safety/alcohol-demo", json={"level": "warning"})
+        assert demo.status_code == 201
+        assert demo.json()["is_simulated"] is True
+        assert demo.json()["event"]["source"] == "simulated_demo_only"
+        assert "SIMULATED" in demo.json()["event"]["label"]
+        assert demo.json()["event"]["payload"]["real_sensor_connected"] is False
+
+        listed = client.get("/api/v1/driver-safety/events")
+        assert listed.status_code == 200
+        event_id = listed.json()["items"][0]["event_id"]
+        acknowledged = client.post(f"/api/v1/driver-safety/events/{event_id}/acknowledge")
+        assert acknowledged.status_code == 200
+        assert acknowledged.json()["event"]["acknowledged"] is True
+
+        stopped = client.post(f"/api/v1/driver-safety/sessions/{session_id}/stop")
+        assert stopped.status_code == 200
+        assert stopped.json()["status"] == "stopped"
+
+
+def test_driver_safety_frame_rejects_invalid_image(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "driver-frame.db"))
+    with TestClient(app) as client:
+        assert _create_owner_session(client).status_code == 201
+        created = client.post("/api/v1/driver-safety/sessions")
+        session_id = created.json()["session_id"]
+        response = client.post(
+            f"/api/v1/driver-safety/sessions/{session_id}/calibrate",
+            files={"frame": ("frame.jpg", b"not-an-image", "image/jpeg")},
+        )
+        assert response.status_code == 400
+
+
+def test_driver_safety_requires_driver_or_owner_role(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADRAKSHAK_DB_PATH", str(tmp_path / "driver-role.db"))
+    with TestClient(app) as client:
+        assert client.post("/api/v1/driver-safety/sessions").status_code == 401
+        assert _create_owner_session(client).status_code == 201
+        assert _register_and_login_driver(client).status_code == 200
+        assert client.post("/api/v1/driver-safety/sessions").status_code == 201
