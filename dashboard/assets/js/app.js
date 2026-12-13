@@ -164,7 +164,10 @@ const translations = {
     cameraPermissionDenied:"कैमरा अनुमति नहीं मिली या कैमरा उपलब्ध नहीं है।", cameraUnsupported:"इस ब्राउज़र में वेबकैम सुविधा उपलब्ध नहीं है।", cameraStarted:"कैमरा शुरू हुआ। चेहरा बीच में रखकर कैलिब्रेशन करें।",
     calibrationSuccess:"कैलिब्रेशन सेव हुआ। मॉनिटरिंग चालू है।", calibrationFailed:"कैलिब्रेशन विफल। बेहतर रोशनी में कैमरे की ओर देखें और फिर प्रयास करें।",
     monitoring:"मॉनिटरिंग", faceMissing:"चेहरा नहीं दिख रहा", eyesVisible:"दिख रही हैं", eyesMissing:"पहचान नहीं हुई", attentionNormal:"बीच में", attentionShift:"संभावित बदलाव",
-    eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।", acknowledgedLabel:"स्वीकार किया गया", cameraLost:"कैमरा बंद हो गया या हट गया। मॉनिटरिंग समाप्त कर दी गई है।", cameraDenied:"कैमरा की अनुमति नहीं मिली। ब्राउज़र में इस साइट के लिए कैमरा की अनुमति दें और फिर कोशिश करें।", cameraMissing:"इस कंप्यूटर पर कोई कैमरा नहीं मिला।", cameraBusy:"कैमरा नहीं खुल सका। कैमरा इस्तेमाल कर रहे दूसरे ऐप बंद करें और फिर कोशिश करें।",
+    eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।",
+    driverEventFaceMissing:"चेहरा नहीं दिखा — मॉनिटरिंग रोक दी गई।", driverEventEyesMissing:"आँखों का क्षेत्र नहीं दिखा — यह संकेत है, निदान नहीं।",
+    driverEventAttentionShift:"चेहरे की स्थिति कैलिब्रेशन से बदली — ध्यान से जुड़ा संभावित संकेत।", driverEventAlcohol:"अल्कोहल स्थिति — सिम्युलेटेड डेमो।",
+    loadOlderDriverEvents:"पुराने इवेंट दिखाएँ", pendingDriverEventCount:"स्वीकृति लंबित: ", backgroundMonitoringPaused:"यह टैब छिपने के कारण वेबकैम मॉनिटरिंग रोक दी गई।", acknowledgedLabel:"स्वीकार किया गया", cameraLost:"कैमरा बंद हो गया या हट गया। मॉनिटरिंग समाप्त कर दी गई है।", cameraDenied:"कैमरा की अनुमति नहीं मिली। ब्राउज़र में इस साइट के लिए कैमरा की अनुमति दें और फिर कोशिश करें।", cameraMissing:"इस कंप्यूटर पर कोई कैमरा नहीं मिला।", cameraBusy:"कैमरा नहीं खुल सका। कैमरा इस्तेमाल कर रहे दूसरे ऐप बंद करें और फिर कोशिश करें।",
     cameraRequestFailed:"कैमरा शुरू नहीं हो सका।", processingFrame:"वेबकैम संकेत जाँचे जा रहे हैं…", facePaused:"चेहरा नहीं दिख रहा — थकान संकेत रोक दिए गए।",
     alertNormal:"सामान्य", alertMedium:"सावधानी", alertHigh:"चेतावनी", experimentalEvent:"प्रयोगात्मक संकेत", simulatedEvent:"सिम्युलेटेड डेमो", acknowledge:"स्वीकार करें", noCameraSession:"सेशन शुरू करने के लिए कैमरा चालू करें।",
     emergencyModuleLabel:"मॉड्यूल 03 · आपातकालीन प्रतिक्रिया", emergencyTitle:"इमरजेंसी रिस्पॉन्स सेंटर", emergencySubtitle:"डेमो SOS भेजें, सिम्युलेटेड इम्पैक्ट की पुष्टि करें और काल्पनिक प्रतिक्रिया प्रक्रिया देखें।",
@@ -228,6 +231,47 @@ function t(key) {
   return translations[currentLanguage][key] || translations.en[key] || key;
 }
 
+const hindiApiErrors = {
+  "Authentication required":"लॉग इन करना आवश्यक है।",
+  "Session expired or invalid":"सेशन समाप्त या अमान्य है। दोबारा लॉग इन करें।",
+  "Owner Admin access required":"इस सुविधा के लिए Owner Admin अनुमति आवश्यक है।",
+  "Current password is incorrect":"वर्तमान पासवर्ड गलत है।",
+  "Invalid username or password":"यूज़रनेम या पासवर्ड गलत है।",
+  "This account is not active":"यह अकाउंट सक्रिय नहीं है।",
+  "This account has been disabled by the Owner Admin":"Owner Admin ने यह अकाउंट बंद किया है।",
+  "Password confirmation failed":"पासवर्ड की पुष्टि विफल हुई।",
+  "Choose a new password different from the current password":"वर्तमान पासवर्ड से अलग नया पासवर्ड चुनें।",
+  "Password must not be the same as the username.":"पासवर्ड यूज़रनेम जैसा नहीं होना चाहिए।",
+  "No single face detected. Ensure only the driver is in frame, improve lighting and try again.":"एक ही चेहरा नहीं मिला। फ्रेम में केवल ड्राइवर रखें, रोशनी बेहतर करें और फिर कोशिश करें।",
+  "Eyes not detected. Improve lighting, remove obstructions and look toward the camera before calibrating.":"आँखें पहचान में नहीं आईं। रोशनी बेहतर करें, रुकावट हटाएँ और कैमरे की ओर देखकर कैलिब्रेट करें।",
+  "Calibrate the camera before monitoring":"मॉनिटरिंग शुरू करने से पहले कैमरा कैलिब्रेट करें।",
+  "This Driver Safety session is not active":"यह Driver Safety सेशन सक्रिय नहीं है।",
+  "Emergency alert not found":"इमरजेंसी अलर्ट नहीं मिला।",
+  "Traffic Police or Owner Admin access required":"Traffic Police या Owner Admin अनुमति आवश्यक है।",
+  "Police account is awaiting Owner Admin approval":"Police अकाउंट Owner Admin की मंज़ूरी की प्रतीक्षा में है।",
+  "This impact alert is not awaiting confirmation":"यह इम्पैक्ट अलर्ट पुष्टि की प्रतीक्षा में नहीं है।",
+  "Event acknowledged":"इवेंट स्वीकार किया गया।"
+};
+
+function localiseApiError(message) {
+  if (currentLanguage !== "hi" || typeof message !== "string") return message;
+  if (message.startsWith("Too many wrong passwords. Try again in ")) {
+    const seconds = message.match(/(\\d+) seconds/);
+    return seconds ? `गलत पासवर्ड कई बार डाला गया। ${seconds[1]} सेकंड बाद कोशिश करें।` : "गलत पासवर्ड कई बार डाला गया। बाद में कोशिश करें।";
+  }
+  return hindiApiErrors[message] || message;
+}
+
+function driverEventDisplayLabel(item) {
+  const keys = {
+    face_not_visible:"driverEventFaceMissing",
+    eye_visibility_loss:"driverEventEyesMissing",
+    attention_shift:"driverEventAttentionShift",
+    alcohol_status_demo:"driverEventAlcohol",
+  };
+  return keys[item.event_type] ? t(keys[item.event_type]) : item.label;
+}
+
 function showToast(message) {
   const toast = document.getElementById("toast");
   toast.textContent = message;
@@ -251,7 +295,7 @@ async function apiRequest(path, options = {}) {
     const detail = Array.isArray(payload.detail)
       ? payload.detail.map((item) => `${(item.loc || []).slice(1).join(" ")} ${item.msg.replace(/^Value error, /, "")}`.trim().replace(/_/g, " ")).join("; ")
       : payload.detail;
-    const error = new Error(detail || payload.message || `Request failed (${response.status})`);
+    const error = new Error(localiseApiError(detail || payload.message || `Request failed (${response.status})`));
     error.status = response.status;
     const sessionEnded = response.status === 401
       && ["Authentication required", "Session expired or invalid"].includes(payload.detail);
@@ -785,6 +829,7 @@ document.getElementById("addDemoScenario").addEventListener("click", addTrafficD
 let driverMediaStream = null;
 let driverSafetySession = null;
 let driverFrameTimer = null;
+let driverEventsOffset = 0;
 let driverFrameBusy = false;
 let driverSafetyCalibrated = false;
 let driverLastToneEvent = "";
@@ -998,20 +1043,37 @@ async function acknowledgeDriverEvent(eventId) {
   } catch (error) { showToast(error.message); }
 }
 
-async function loadDriverSafetyEvents() {
+async function loadDriverSafetyEvents(appendOlder = false) {
   const container = document.getElementById("driverEventsList");
   if (!container) return;
   try {
-    const result = await apiRequest("/api/v1/driver-safety/events?limit=40");
-    container.replaceChildren();
-    if (!result.items.length) { container.textContent = t("noDriverEvents"); return; }
+    const oldButton = container.querySelector(".load-older-events");
+    if (oldButton) oldButton.remove();
+    if (!appendOlder) {
+      driverEventsOffset = 0;
+      container.replaceChildren();
+    }
+    const result = await apiRequest(`/api/v1/driver-safety/events?limit=40&offset=${driverEventsOffset}`);
+    if (!appendOlder) {
+      container.replaceChildren();
+      const pending = document.createElement("p");
+      pending.className = "empty-state";
+      pending.textContent = t("pendingDriverEventCount") + (result.pending_count || 0);
+      container.append(pending);
+    }
+    if (!result.items.length && !appendOlder) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = t("noDriverEvents");
+      container.append(empty);
+    }
     result.items.forEach((item) => {
       const row = document.createElement("article");
       row.className = "driver-event-row";
       const copy = document.createElement("div");
       copy.className = "driver-event-copy";
       const label = document.createElement("strong");
-      label.textContent = item.label;
+      label.textContent = driverEventDisplayLabel(item);
       const meta = document.createElement("small");
       const sourceLabel = item.source === "simulated_demo_only" ? t("simulatedEvent") : t("experimentalEvent");
       meta.textContent = sourceLabel + " · " + item.severity.toUpperCase() + " · " + new Date(item.created_at).toLocaleString();
@@ -1031,9 +1093,23 @@ async function loadDriverSafetyEvents() {
       }
       container.append(row);
     });
-  } catch (error) { container.textContent = error.message; }
+    driverEventsOffset = result.next_offset || (driverEventsOffset + result.items.length);
+    if (result.has_more) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "button button-quiet button-small load-older-events";
+      more.textContent = t("loadOlderDriverEvents");
+      more.addEventListener("click", () => loadDriverSafetyEvents(true));
+      container.append(more);
+    }
+  } catch (error) {
+    if (!appendOlder) container.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "empty-state";
+    message.textContent = error.message;
+    container.append(message);
+  }
 }
-
 async function addAlcoholDemoEvent() {
   const level = document.getElementById("driverAlcoholDemoLevel").value;
   try {
@@ -1048,6 +1124,19 @@ document.getElementById("driverCalibrateCamera").addEventListener("click", calib
 document.getElementById("driverStopCamera").addEventListener("click", () => stopDriverMonitoring(false));
 document.getElementById("refreshDriverEvents").addEventListener("click", loadDriverSafetyEvents);
 document.getElementById("driverAddAlcoholDemo").addEventListener("click", addAlcoholDemoEvent);
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden) {
+    if (driverMediaStream || driverSafetySession) {
+      await stopDriverMonitoring(true);
+      setDriverStatus(t("backgroundMonitoringPaused"), "warning");
+    }
+    return;
+  }
+  if (!currentUser) return;
+  if (!document.getElementById("emergencyWorkbench").hidden) loadEmergencyWorkspace();
+  if (!document.getElementById("driverSafetyWorkbench").hidden) loadDriverSafetyEvents();
+});
+
 window.addEventListener("pagehide", () => {
   if (driverMediaStream) driverMediaStream.getTracks().forEach((track) => track.stop());
   if (driverSafetySession) {
@@ -1243,7 +1332,7 @@ async function loadEmergencyWorkspace() {
   }
   if (emergencyPollTimer) window.clearInterval(emergencyPollTimer);
   emergencyPollTimer = window.setInterval(async () => {
-    if (!currentUser || document.getElementById("emergencyWorkbench").hidden || emergencyRequestBusy) return;
+    if (!currentUser || document.hidden || document.getElementById("emergencyWorkbench").hidden || emergencyRequestBusy) return;
     try {
       const result = await apiRequest("/api/v1/emergency/alerts?limit=50");
       emergencyAlertsCache = result.items || [];
@@ -1681,6 +1770,8 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 document.getElementById("languageToggle").addEventListener("click", () => {
   setLanguage(currentLanguage === "en" ? "hi" : "en");
   if (currentUser && currentUser.role === "owner_admin") loadAdminUsers();
+  if (currentUser && !document.getElementById("driverSafetyWorkbench").hidden) loadDriverSafetyEvents();
+  if (currentUser && !document.getElementById("emergencyWorkbench").hidden) loadEmergencyWorkspace();
 });
 
 const mobileMenuButton = document.getElementById("mobileMenuButton");

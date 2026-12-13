@@ -84,6 +84,59 @@ def test_calibration_requires_visible_eyes_and_invalidates_previous_baseline(cli
     assert _upload(client, session_id, "frame").status_code == 409
 
 
+def test_detector_refuses_ambiguous_multiple_face_frames(monkeypatch):
+    fake_faces = SimpleNamespace(
+        empty=lambda: False,
+        detectMultiScale=lambda *args, **kwargs: [(20, 20, 80, 80), (130, 20, 120, 120)],
+    )
+    fake_eyes = SimpleNamespace(empty=lambda: False)
+    monkeypatch.setattr(driver_safety, "_FACE_CASCADE", fake_faces)
+    monkeypatch.setattr(driver_safety, "_EYE_CASCADE", fake_eyes)
+    frame = np.zeros((240, 320, 3), dtype=np.uint8)
+
+    face, eyes, width, height = driver_safety._detect_face_and_eyes(frame)
+    assert face is None
+    assert eyes == 0
+    assert (width, height) == (320, 240)
+
+
+def test_old_unacknowledged_events_are_prioritised_and_paginated(client):
+    owner = client.get("/api/v1/auth/me").json()["user"]
+    now = "2026-12-13T10:00:00+00:00"
+    old = "2020-01-01T00:00:00+00:00"
+    with driver_safety._database() as connection:
+        for index in range(45):
+            connection.execute(
+                """
+                INSERT INTO driver_safety_events(
+                    event_id,user_id,session_id,event_type,severity,label,source,
+                    created_at,acknowledged_at,payload_json
+                ) VALUES(?,?,NULL,?,?,?,?,?,?,?)
+                """,
+                (f"ack-{index}", owner["user_id"], "attention_shift", "low",
+                 f"Acknowledged {index}", "test", now, now, "{}"),
+            )
+        for index in range(3):
+            connection.execute(
+                """
+                INSERT INTO driver_safety_events(
+                    event_id,user_id,session_id,event_type,severity,label,source,
+                    created_at,acknowledged_at,payload_json
+                ) VALUES(?,?,NULL,?,?,?,?,?,NULL,?)
+                """,
+                (f"pending-{index}", owner["user_id"], "face_not_visible", "medium",
+                 f"Pending {index}", "test", old, "{}"),
+            )
+
+    first = client.get(f"{API}/events?limit=2&offset=0").json()
+    second = client.get(f"{API}/events?limit=2&offset=2").json()
+    assert first["pending_count"] == 3
+    assert [item["event_id"] for item in first["items"]] == ["pending-0", "pending-1"]
+    assert second["items"][0]["event_id"] == "pending-2"
+    assert first["has_more"] is True
+    assert second["next_offset"] == 4
+
+
 def test_eye_loss_escalates_to_high_despite_cooldown(client, scene):
     session_id = _calibrated(client)
     scene.eyes = 0

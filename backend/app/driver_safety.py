@@ -12,7 +12,7 @@ from typing import Literal
 
 import cv2
 import numpy as np
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, ConfigDict
 
 from .auth import get_current_user
@@ -153,7 +153,10 @@ def _detect_face_and_eyes(frame: np.ndarray) -> tuple[tuple[int, int, int, int] 
     faces = _FACE_CASCADE.detectMultiScale(gray, scaleFactor=1.12, minNeighbors=5, minSize=(40, 40))
     if len(faces) == 0:
         return None, 0, frame.shape[1], frame.shape[0]
-    face = max(faces, key=lambda item: int(item[2]) * int(item[3]))
+    if len(faces) > 1:
+        # Ambiguous frame: never guess that the largest visible face is the driver.
+        return None, 0, frame.shape[1], frame.shape[0]
+    face = faces[0]
     x, y, width, height = [int(value) for value in face]
     upper_face = gray[y:y + max(1, int(height * 0.62)), x:x + width]
     eyes = _EYE_CASCADE.detectMultiScale(upper_face, scaleFactor=1.1, minNeighbors=4, minSize=(10, 10))
@@ -246,7 +249,7 @@ async def calibrate_session(session_id: str, frame: UploadFile = File(...),
     image = _decode_frame(raw)
     face, eyes_count, frame_width, frame_height = _detect_face_and_eyes(image)
     if face is None:
-        raise HTTPException(status_code=422, detail="No face detected. Improve lighting, face the camera and try again.")
+        raise HTTPException(status_code=422, detail="No single face detected. Ensure only the driver is in frame, improve lighting and try again.")
     if eyes_count < 1:
         raise HTTPException(
             status_code=422,
@@ -313,7 +316,7 @@ async def process_camera_frame(session_id: str, frame: UploadFile = File(...),
                         "Face not visible — monitoring paused until the face returns.",
                         "face_not_visible")
         status = "face_not_visible"
-        message = "Face not visible. Fatigue and attention cues are paused."
+        message = "No single face is available (face missing or multiple faces detected). Monitoring cues are paused."
         monitoring_active = False
         alert_level = "medium" if missing_for >= 2.0 else "normal"
         face_offset = None
@@ -387,14 +390,36 @@ def stop_session(session_id: str, user: dict = Depends(_require_driver_workspace
 
 
 @router.get("/events")
-def list_events(limit: int = 50, user: dict = Depends(_require_driver_workspace)) -> dict:
-    safe_limit = max(1, min(limit, 100))
+def list_events(
+    limit: int = Query(default=40, ge=1, le=200),
+    offset: int = Query(default=0, ge=0, le=100000),
+    user: dict = Depends(_require_driver_workspace),
+) -> dict:
     with _database() as connection:
         rows = connection.execute(
-            "SELECT * FROM driver_safety_events WHERE user_id=? ORDER BY created_at DESC LIMIT ?",
-            (user["user_id"], safe_limit),
+            """
+            SELECT * FROM driver_safety_events
+            WHERE user_id=?
+            ORDER BY CASE WHEN acknowledged_at IS NULL THEN 0 ELSE 1 END ASC,
+                     created_at DESC
+            LIMIT ? OFFSET ?
+            """,
+            (user["user_id"], limit, offset),
         ).fetchall()
-    return {"count": len(rows), "items": [_event(row) for row in rows]}
+        total = connection.execute(
+            "SELECT COUNT(*) FROM driver_safety_events WHERE user_id=?",
+            (user["user_id"],),
+        ).fetchone()[0]
+        pending = connection.execute(
+            "SELECT COUNT(*) FROM driver_safety_events WHERE user_id=? AND acknowledged_at IS NULL",
+            (user["user_id"],),
+        ).fetchone()[0]
+    next_offset = offset + len(rows)
+    return {
+        "count": len(rows), "total": total, "pending_count": pending,
+        "items": [_event(row) for row in rows],
+        "has_more": next_offset < total, "next_offset": next_offset,
+    }
 
 
 @router.post("/events/{event_id}/acknowledge")

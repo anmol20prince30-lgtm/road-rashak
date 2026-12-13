@@ -18,7 +18,7 @@
 
 ### Verified limitations / remaining QA
 
-1. Deadline auto-confirmation is applied when an API workflow reads or acts on alerts. There is no background scheduler or push-notification service. A browser timer must not be treated as a guaranteed real-world alarm.
+1. Deadline auto-confirmation is applied when an API workflow reads or acts on alerts. There is no background scheduler or push-notification service. The browser skips polling while hidden and refreshes the queue when visible again. A browser timer must not be treated as a guaranteed real-world alarm.
 2. The route map and ambulance movement are a visual simulation. It is not navigation or dispatch.
 3. Automated tests cover manual SOS, Police dispatch/resolve, role restrictions and rejection of early confirmation. Additional expiry-boundary and cancellation-race tests should be added.
 4. Windows/Chrome map layout, countdown refresh, route animation and tab-background behaviour require manual testing on the target laptop.
