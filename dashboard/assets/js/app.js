@@ -371,7 +371,7 @@ const hindiApiErrors = {
 function localiseServerText(message) {
   if (currentLanguage !== "hi" || typeof message !== "string") return message;
   if (message.startsWith("Too many wrong passwords. Try again in ")) {
-    const seconds = message.match(/(\\d+) seconds/);
+    const seconds = message.match(/(\d+) seconds/);
     return seconds ? `गलत पासवर्ड कई बार डाला गया। ${seconds[1]} सेकंड बाद कोशिश करें।` : "गलत पासवर्ड कई बार डाला गया। बाद में कोशिश करें।";
   }
   return hindiApiErrors[message] || message;
@@ -384,7 +384,7 @@ function driverEventDisplayLabel(item) {
     attention_shift:"driverEventAttentionShift",
     alcohol_status_demo:"driverEventAlcohol",
   };
-  return keys[item.event_type] ? t(keys[item.event_type]) : item.label;
+  return keys[item.event_type] ? t(keys[item.event_type]) : localiseServerText(item.label);
 }
 
 function showToast(message) {
@@ -1093,7 +1093,7 @@ function updateDriverIndicators(result) {
   const level = document.getElementById("driverAlertLevel");
   level.textContent = result.alert_level === "high" ? t("alertHigh") : (result.alert_level === "medium" ? t("alertMedium") : t("alertNormal"));
   level.className = "soft-chip driver-level-" + result.alert_level;
-  document.getElementById("driverCurrentAlert").textContent = result.message;
+  document.getElementById("driverCurrentAlert").textContent = localiseServerText(result.message);
 }
 
 async function sendDriverSafetyFrame() {
