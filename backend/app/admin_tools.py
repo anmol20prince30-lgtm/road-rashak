@@ -440,6 +440,12 @@ def export_csv(_: dict = Depends(require_owner_admin)) -> Response:
     )
 
 
+@router.get("/privacy-settings")
+def get_privacy_settings(_: dict = Depends(get_current_user)) -> dict:
+    # Only the non-sensitive preview preference is exposed to authenticated users.
+    return {"webcam_preview_blur": bool(_settings()["webcam_preview_blur"])}
+
+
 @router.get("/settings")
 def get_admin_settings(_: dict = Depends(require_owner_admin)) -> dict:
     return _settings()
