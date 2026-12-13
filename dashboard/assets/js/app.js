@@ -34,7 +34,7 @@ const translations = {
     setupError:"Could not check local setup. Start Road Rakshak using the FastAPI launcher.",
     trafficModuleLabel:"MODULE 01 · AI TRAFFIC MONITORING", trafficWorkbenchTitle:"Traffic intelligence workspace", trafficWorkbenchSub:"Upload a clip, inspect candidate detections and send uncertain events to human review.", localCpu:"LOCAL CPU",
     modelChecking:"Checking local traffic model…", modelCheckingSub:"The app checks for an optional ONNX model. Without it, only moving regions can be estimated.",
-    videoInput:"VIDEO INPUT", uploadTrafficVideo:"Upload traffic video", max40mb:"MAX 40 MB", chooseVideo:"Choose a video file", supportedFormats:"MP4, MOV, AVI, MKV or WebM", browseFiles:"Browse files", orTrySamples:"OR TRY AN INCLUDED SAMPLE", syntheticOnly:"SYNTHETIC ONLY",
+    videoInput:"VIDEO INPUT", uploadTrafficVideo:"Upload traffic video", noPreview:"This browser cannot preview this format. You can still analyse the video.", max40mb:"MAX 40 MB", chooseVideo:"Choose a video file", supportedFormats:"MP4, MOV, AVI, MKV or WebM", browseFiles:"Browse files", orTrySamples:"OR TRY AN INCLUDED SAMPLE", syntheticOnly:"SYNTHETIC ONLY",
     sampleLane:"Lane traffic", sampleIntersection:"Intersection", videoPreview:"VIDEO PREVIEW", selectedClip:"Selected clip", noClipSelected:"NO CLIP SELECTED", videoFileHint:"Choose a sample or upload a local video to begin.",
     waitingForVideo:"Waiting for video", analyseVideo:"Analyse video", analysisSummary:"ANALYSIS SUMMARY", trafficMetrics:"Traffic metrics", movingRegions:"MOVING REGIONS", sampledFrames:"Across sampled frames", vehiclesIdentified:"VEHICLE TRACKS", modelOnly:"Unique track estimates", trafficDensity:"TRAFFIC DENSITY", densityEstimate:"Estimated indicator", sampledFramesLabel:"FRAMES SAMPLED", cpuSampling:"CPU-friendly sampling", trafficDisclaimer:"No semantic traffic model is installed. Motion fallback does not identify vehicles, helmets or riders.",
     laneConfiguration:"LANE CONFIGURATION", processingSettings:"Processing settings", expectedDirection:"Expected travel direction", mediumThreshold:"Medium density from", highThreshold:"High density from", frameInterval:"Frame interval (ms)", saveSettings:"Save settings",
@@ -130,7 +130,7 @@ const translations = {
     setupError:"लोकल सेटअप जाँच नहीं हो सकी। FastAPI launcher से Road Rakshak शुरू करें।",
     trafficModuleLabel:"मॉड्यूल 01 · AI ट्रैफिक मॉनिटरिंग", trafficWorkbenchTitle:"ट्रैफिक इंटेलिजेंस वर्कस्पेस", trafficWorkbenchSub:"वीडियो अपलोड करें, संभावित डिटेक्शन देखें और अनिश्चित घटनाओं को मानव समीक्षा के लिए भेजें।", localCpu:"लोकल CPU",
     modelChecking:"लोकल ट्रैफिक मॉडल जाँचा जा रहा है…", modelCheckingSub:"ऐप वैकल्पिक ONNX मॉडल खोजता है। इसके बिना केवल चलती वस्तुओं के क्षेत्र का अनुमान लगाया जा सकता है।",
-    videoInput:"वीडियो इनपुट", uploadTrafficVideo:"ट्रैफिक वीडियो अपलोड करें", max40mb:"अधिकतम 40 MB", chooseVideo:"वीडियो फ़ाइल चुनें", supportedFormats:"MP4, MOV, AVI, MKV या WebM", browseFiles:"फ़ाइल चुनें", orTrySamples:"या शामिल सैंपल आज़माएँ", syntheticOnly:"केवल सिंथेटिक",
+    videoInput:"वीडियो इनपुट", uploadTrafficVideo:"ट्रैफिक वीडियो अपलोड करें", noPreview:"ब्राउज़र इस फ़ॉर्मेट का प्रीव्यू नहीं दिखा सकता। वीडियो का विश्लेषण फिर भी हो सकता है।", max40mb:"अधिकतम 40 MB", chooseVideo:"वीडियो फ़ाइल चुनें", supportedFormats:"MP4, MOV, AVI, MKV या WebM", browseFiles:"फ़ाइल चुनें", orTrySamples:"या शामिल सैंपल आज़माएँ", syntheticOnly:"केवल सिंथेटिक",
     sampleLane:"लेन ट्रैफिक", sampleIntersection:"चौराहा", videoPreview:"वीडियो प्रीव्यू", selectedClip:"चुनी हुई क्लिप", noClipSelected:"कोई क्लिप नहीं", videoFileHint:"शुरू करने के लिए सैंपल चुनें या लोकल वीडियो अपलोड करें।",
     waitingForVideo:"वीडियो की प्रतीक्षा", analyseVideo:"वीडियो विश्लेषण", analysisSummary:"विश्लेषण सारांश", trafficMetrics:"ट्रैफिक मेट्रिक्स", movingRegions:"चलते क्षेत्र", sampledFrames:"सैंपल फ़्रेम में", vehiclesIdentified:"वाहन ट्रैक (अनुमान)", modelOnly:"अलग-अलग ट्रैक का अनुमान", trafficDensity:"ट्रैफिक घनत्व", densityEstimate:"अनुमानित संकेतक", sampledFramesLabel:"सैंपल फ़्रेम", cpuSampling:"CPU के लिए सीमित सैंपलिंग", trafficDisclaimer:"कोई सेमांटिक ट्रैफिक मॉडल इंस्टॉल नहीं है। Motion fallback वाहन, हेलमेट या सवारों की पहचान नहीं करता।",
     laneConfiguration:"लेन कॉन्फ़िगरेशन", processingSettings:"प्रोसेसिंग सेटिंग्स", expectedDirection:"अपेक्षित चलने की दिशा", mediumThreshold:"मध्यम घनत्व सीमा", highThreshold:"उच्च घनत्व सीमा", frameInterval:"फ़्रेम अंतराल (ms)", saveSettings:"सेटिंग सेव करें",
@@ -581,6 +581,10 @@ async function uploadTrafficFile(file) {
   }
 }
 
+document.getElementById("trafficVideoPlayer").addEventListener("error", (event) => {
+  if (event.target.getAttribute("src")) setTrafficProcessingStatus(t("noPreview"), "idle");
+});
+
 async function selectTrafficSample(filename) {
   try {
     const response = await fetch(`/assets/samples/${encodeURIComponent(filename)}`);
@@ -633,7 +637,7 @@ async function processTrafficVideo() {
 }
 
 async function pollTrafficJob(jobId) {
-  const maxAttempts = 120;
+  const maxAttempts = 900;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     await new Promise((resolve) => window.setTimeout(resolve, 1000));
     try {

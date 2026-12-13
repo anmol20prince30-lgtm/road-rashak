@@ -96,7 +96,7 @@ def test_backup_and_restore_close_every_sqlite_connection(monkeypatch):
 
 
 def test_interrupted_video_processing_can_be_retried_after_restart(tmp_path):
-    video = b"0" * 512
+    video = (Path(__file__).resolve().parents[2] / "dashboard" / "assets" / "samples" / "sample-lane.mp4").read_bytes()
     with TestClient(app) as client:
         _setup_owner(client)
         job = client.post("/api/v1/traffic/videos", files={"file": ("clip.mp4", video, "video/mp4")}).json()

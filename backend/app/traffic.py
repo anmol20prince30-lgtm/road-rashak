@@ -4,6 +4,7 @@ import json
 import mimetypes
 import os
 import sqlite3
+import threading
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -40,6 +41,13 @@ COCO_LABELS = [
 ]
 VEHICLE_LABELS = {"car", "motorcycle", "bus", "truck", "bicycle"}
 CUSTOM_LABELS = {"helmet", "no_helmet", "triple_riding"}
+VIOLATION_EVENTS = {"no_helmet": "helmet_violation", "triple_riding": "triple_riding"}
+MODEL_INPUT_SIZE = 640
+MAX_CANDIDATES_PER_TYPE = 10
+# One video at a time: parallel decoding and inference would exhaust a 4 GB laptop.
+PROCESSING_LOCK = threading.Lock()
+_MODEL_LOCK = threading.Lock()
+_MODEL_CACHE: dict = {}
 
 
 def _now() -> str:
@@ -245,61 +253,90 @@ def _model_labels() -> list[str]:
     return COCO_LABELS
 
 
-def _load_onnx_detector():
+def _detector_rows(output: np.ndarray, class_count: int) -> np.ndarray:
+    """Return rows of [cx, cy, w, h, (objectness,) class scores...] or raise."""
+    output = np.squeeze(np.asarray(output))
+    widths = {class_count + 4, class_count + 5}  # YOLOv8-style, YOLOv5-style
+    if output.ndim == 2:
+        if output.shape[1] in widths:
+            return output
+        if output.shape[0] in widths:
+            return output.T
+    raise ValueError(
+        f"Model output {output.shape} does not match {class_count} labels. "
+        "Set ROADRAKSHAK_TRAFFIC_LABELS to the model's class names, in order."
+    )
+
+
+def _load_model():
+    """Load and verify the optional model once. Returns (net, labels, problem)."""
     path = _model_path()
     if not path.is_file():
-        return None, None
-    try:
-        net = cv2.dnn.readNetFromONNX(str(path))
-        net.setPreferableBackend(cv2.dnn.DNN_BACKEND_OPENCV)
-        net.setPreferableTarget(cv2.dnn.DNN_TARGET_CPU)
-        return net, _model_labels()
-    except Exception:
-        return None, None
+        return None, None, None
+    labels = _model_labels()
+    key = (str(path), path.stat().st_mtime, tuple(labels))
+    with _MODEL_LOCK:
+        if key not in _MODEL_CACHE:
+            try:
+                net = cv2.dnn.readNetFromONNX(str(path))
+                net.setPreferableBackend(cv2.dnn.DNN_BACKEND_OPENCV)
+                net.setPreferableTarget(cv2.dnn.DNN_TARGET_CPU)
+                # A trial run proves this is a detector with the expected outputs.
+                net.setInput(np.zeros((1, 3, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE), dtype=np.float32))
+                _detector_rows(net.forward(), len(labels))
+                result = (net, labels, None)
+            except ValueError as exc:
+                result = (None, None, str(exc))
+            except Exception:
+                result = (None, None, "OpenCV could not load or run this ONNX file.")
+            _MODEL_CACHE.clear()
+            _MODEL_CACHE[key] = result
+        return _MODEL_CACHE[key]
+
+
+def _letterbox(frame: np.ndarray) -> tuple[np.ndarray, float, int, int]:
+    """Fit the frame into the square model input without distorting shapes."""
+    height, width = frame.shape[:2]
+    scale = MODEL_INPUT_SIZE / max(height, width)
+    new_w, new_h = max(1, round(width * scale)), max(1, round(height * scale))
+    pad_x, pad_y = (MODEL_INPUT_SIZE - new_w) // 2, (MODEL_INPUT_SIZE - new_h) // 2
+    canvas = np.full((MODEL_INPUT_SIZE, MODEL_INPUT_SIZE, 3), 114, dtype=np.uint8)
+    canvas[pad_y:pad_y + new_h, pad_x:pad_x + new_w] = cv2.resize(frame, (new_w, new_h))
+    return canvas, scale, pad_x, pad_y
 
 
 def _onnx_detections(frame: np.ndarray, net, labels: list[str]) -> list[dict]:
     height, width = frame.shape[:2]
-    size = 640
-    blob = cv2.dnn.blobFromImage(frame, 1 / 255.0, (size, size), swapRB=True, crop=False)
-    net.setInput(blob)
-    output = np.asarray(net.forward())
-    output = np.squeeze(output)
-    if output.ndim != 2:
-        return []
-    if output.shape[0] < output.shape[1]:
-        output = output.T
+    canvas, scale, pad_x, pad_y = _letterbox(frame)
+    net.setInput(cv2.dnn.blobFromImage(canvas, 1 / 255.0, swapRB=True, crop=False))
+    output = _detector_rows(net.forward(), len(labels))
+    has_objectness = output.shape[1] == len(labels) + 5
 
     boxes = []
     scores = []
     class_ids = []
     for row in output:
-        if len(row) < 5:
-            continue
-        if len(row) == 85:
-            objectness = float(row[4])
+        if has_objectness:
+            if row[4] < 0.35:
+                continue
             class_scores = row[5:]
             class_id = int(np.argmax(class_scores))
-            confidence = objectness * float(class_scores[class_id])
+            confidence = float(row[4]) * float(class_scores[class_id])
         else:
             class_scores = row[4:]
             class_id = int(np.argmax(class_scores))
             confidence = float(class_scores[class_id])
-        if confidence < 0.35 or class_id >= len(labels):
+        if confidence < 0.35:
             continue
-        label = labels[class_id]
-        if label not in VEHICLE_LABELS | {"person"} | CUSTOM_LABELS:
+        if labels[class_id] not in VEHICLE_LABELS | {"person"} | CUSTOM_LABELS:
             continue
         cx, cy, box_w, box_h = [float(value) for value in row[:4]]
         if max(abs(cx), abs(cy), abs(box_w), abs(box_h)) <= 2:
-            cx *= size
-            cy *= size
-            box_w *= size
-            box_h *= size
-        x1 = int(max(0, (cx - box_w / 2) * width / size))
-        y1 = int(max(0, (cy - box_h / 2) * height / size))
-        x2 = int(min(width, (cx + box_w / 2) * width / size))
-        y2 = int(min(height, (cy + box_h / 2) * height / size))
+            cx, cy, box_w, box_h = [value * MODEL_INPUT_SIZE for value in (cx, cy, box_w, box_h)]
+        x1 = int(max(0, (cx - box_w / 2 - pad_x) / scale))
+        y1 = int(max(0, (cy - box_h / 2 - pad_y) / scale))
+        x2 = int(min(width, (cx + box_w / 2 - pad_x) / scale))
+        y2 = int(min(height, (cy + box_h / 2 - pad_y) / scale))
         if x2 <= x1 or y2 <= y1:
             continue
         boxes.append([x1, y1, x2 - x1, y2 - y1])
@@ -318,6 +355,48 @@ def _onnx_detections(frame: np.ndarray, net, labels: list[str]) -> list[dict]:
             "source": "onnx_model",
         })
     return detections
+
+
+class _Tracker:
+    """Nearest-centre matching: one detection per track, unseen tracks expire."""
+
+    def __init__(self, max_distance: float, max_missed: int = 2):
+        self.max_distance = max_distance
+        self.max_missed = max_missed
+        self.tracks: list[dict] = []
+        self._active: list[dict] = []
+
+    def update(self, detections: list[dict], sample: int) -> list[tuple[dict, dict]]:
+        self._active = [t for t in self._active if sample - t["sample"] <= self.max_missed]
+        centres = [((d["bbox"][0] + d["bbox"][2]) // 2, (d["bbox"][1] + d["bbox"][3]) // 2) for d in detections]
+        pairs = sorted(
+            (float(np.hypot(c[0] - t["last"][0], c[1] - t["last"][1])), i, j)
+            for i, t in enumerate(self._active)
+            for j, c in enumerate(centres)
+            if t["label"] == detections[j]["label"]
+        )
+        matched: dict[int, dict] = {}
+        used: set[int] = set()
+        for distance, i, j in pairs:
+            if distance <= self.max_distance and i not in used and j not in matched:
+                matched[j] = self._active[i]
+                used.add(i)
+        results = []
+        for j, detection in enumerate(detections):
+            track = matched.get(j)
+            if track is None:
+                track = {"label": detection["label"], "first": centres[j], "seen": 0,
+                         "reported": False, "best": 0.0, "bbox": detection["bbox"]}
+                self.tracks.append(track)
+                self._active.append(track)
+            track["last"] = centres[j]
+            track["sample"] = sample
+            track["seen"] += 1
+            if (detection["confidence"] or 0) >= track["best"]:
+                track["best"] = detection["confidence"] or 0
+                track["bbox"] = detection["bbox"]
+            results.append((track, detection))
+        return results
 
 
 def _motion_detections(frame: np.ndarray, subtractor, min_area: int) -> list[dict]:
@@ -391,15 +470,27 @@ def _direction_is_wrong(start: tuple[int, int], end: tuple[int, int], direction:
     return dy > 24
 
 
+def _fail_job(job_id: str, message: str) -> None:
+    with _database() as connection:
+        connection.execute(
+            "UPDATE traffic_jobs SET status='failed',error_message=?,updated_at=? WHERE job_id=?",
+            (message[:300], _now(), job_id),
+        )
+
+
 def _process_job(job_id: str, stored_name: str) -> None:
+    with PROCESSING_LOCK:
+        try:
+            _analyse_video(job_id, stored_name)
+        except Exception as exc:
+            _fail_job(job_id, f"Processing failed: {exc}")
+
+
+def _analyse_video(job_id: str, stored_name: str) -> None:
     video_path = _upload_dir() / stored_name
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
-        with _database() as connection:
-            connection.execute(
-                "UPDATE traffic_jobs SET status='failed',error_message=?,updated_at=? WHERE job_id=?",
-                ("Video could not be opened. Try a standard MP4/H.264 clip.", _now(), job_id),
-            )
+        _fail_job(job_id, "Video could not be opened. Try a standard MP4/H.264 clip.")
         return
 
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
@@ -408,134 +499,106 @@ def _process_job(job_id: str, stored_name: str) -> None:
     frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
     duration = round(frame_count / fps, 2) if fps > 0 else None
     settings = _settings()
-    net, labels = _load_onnx_detector()
+    net, labels, _ = _load_model()
     mode = "onnx_cpu" if net is not None else "opencv_motion_fallback"
     subtractor = cv2.createBackgroundSubtractorMOG2(history=90, varThreshold=35, detectShadows=False)
 
     frame_step = max(1, int((fps or 15) * settings["sample_interval_ms"] / 1000))
     sampled = 0
     total_detections = 0
-    vehicle_detections = 0
     peak_objects = 0
     per_frame_counts = []
-    tracks: list[dict] = []
-    wrong_way_reported = set()
-    custom_event_counts = {"helmet_violation": 0, "triple_riding": 0}
-    processing_error = None
+    vehicles = violations = None
+    wrong_way: list[dict] = []
+    truncated = False
 
     try:
         frame_index = 0
-        while sampled < MAX_SAMPLED_FRAMES:
+        while True:
             ok, frame = cap.read()
             if not ok:
                 break
             if frame_index % frame_step == 0:
-                if max(width, height) > 960:
-                    scale = 960 / max(width, height)
-                    frame = cv2.resize(frame, (int(width * scale), int(height * scale)))
-                if net is not None and labels is not None:
+                if sampled >= MAX_SAMPLED_FRAMES:
+                    truncated = True
+                    break
+                if max(frame.shape[:2]) > 960:
+                    scale = 960 / max(frame.shape[:2])
+                    frame = cv2.resize(frame, (int(frame.shape[1] * scale), int(frame.shape[0] * scale)))
+                if net is not None:
                     detections = _onnx_detections(frame, net, labels)
                 else:
                     detections = _motion_detections(frame, subtractor, settings["min_motion_area"])
                 sampled += 1
                 total_detections += len(detections)
                 current_vehicles = [d for d in detections if d["label"] in VEHICLE_LABELS]
-                vehicle_detections += len(current_vehicles)
                 count_for_density = len(current_vehicles) if net is not None else len(detections)
                 peak_objects = max(peak_objects, count_for_density)
                 per_frame_counts.append(count_for_density)
 
-                for detection in detections:
-                    label = detection["label"]
-                    if label == "no_helmet":
-                        custom_event_counts["helmet_violation"] += 1
-                    elif label == "triple_riding":
-                        custom_event_counts["triple_riding"] += 1
-
                 if net is not None:
-                    direction = settings["lane_direction"]
-                    for detection in current_vehicles:
-                        x1, y1, x2, y2 = detection["bbox"]
-                        center = ((x1 + x2) // 2, (y1 + y2) // 2)
-                        best = None
-                        best_distance = 10_000
-                        for track in tracks:
-                            if track["label"] != detection["label"]:
-                                continue
-                            distance = float(np.hypot(center[0] - track["last"][0], center[1] - track["last"][1]))
-                            if distance < best_distance:
-                                best = track
-                                best_distance = distance
-                        if best is not None and best_distance < max(55, width * 0.16):
-                            best["last"] = center
-                            best["seen"] += 1
-                            if best["seen"] >= 3 and not best["reported"]:
-                                if _direction_is_wrong(best["first"], center, direction):
-                                    wrong_way_reported.add(best["track_id"])
-                                    best["reported"] = True
-                                    with _database() as connection:
-                                        _insert_candidate(
-                                            connection, job_id, "wrong_way_candidate",
-                                            "Wrong-way movement candidate — human review required",
-                                            "high", 0.62, "onnx_model_plus_lane_rule",
-                                            bbox=detection["bbox"],
-                                        )
-                        else:
-                            tracks.append({
-                                "track_id": str(uuid.uuid4()),
-                                "label": detection["label"],
-                                "first": center,
-                                "last": center,
-                                "seen": 1,
-                                "reported": False,
-                            })
-                elif sampled <= 2:
-                    # Let the background model learn the static road before interpreting motion.
-                    pass
+                    if vehicles is None:
+                        # Distances are measured on the resized frame.
+                        limit = max(55, frame.shape[1] * 0.16)
+                        vehicles, violations = _Tracker(limit), _Tracker(limit)
+                    violations.update([d for d in detections if d["label"] in VIOLATION_EVENTS], sampled)
+                    for track, detection in vehicles.update(current_vehicles, sampled):
+                        if track["seen"] >= 3 and not track["reported"] and _direction_is_wrong(
+                            track["first"], track["last"], settings["lane_direction"]
+                        ):
+                            track["reported"] = True
+                            wrong_way.append(detection)
             frame_index += 1
-    except Exception as exc:
-        processing_error = str(exc)
     finally:
         cap.release()
 
-    if processing_error:
-        with _database() as connection:
-            connection.execute(
-                "UPDATE traffic_jobs SET status='failed',error_message=?,updated_at=? WHERE job_id=?",
-                (f"Processing failed: {processing_error[:220]}", _now(), job_id),
-            )
+    if sampled == 0:
+        _fail_job(job_id, "No readable frames were found in this video.")
         return
 
-    mean_objects = round(float(np.mean(per_frame_counts)), 2) if per_frame_counts else 0
+    mean_objects = round(float(np.mean(per_frame_counts)), 2)
     density = _density_level(peak_objects, settings)
-    custom_candidates = 0
-    if net is not None and labels is not None:
-        for event_type, count in custom_event_counts.items():
-            if count:
-                for _ in range(min(count, 5)):
-                    with _database() as connection:
-                        _insert_candidate(
-                            connection, job_id, event_type,
-                            "Specialist model candidate — human review required",
-                            "medium", 0.55, "custom_onnx_class",
-                        )
-                    custom_candidates += 1
+    violation_candidates = 0
+    with _database() as connection:
+        for detection in wrong_way[:MAX_CANDIDATES_PER_TYPE]:
+            # A lane rule has no probability of its own, so no confidence is shown.
+            _insert_candidate(
+                connection, job_id, "wrong_way_candidate",
+                "Wrong-way movement candidate — human review required",
+                "high", None, "onnx_model_plus_lane_rule", bbox=detection["bbox"],
+            )
+        for label, event_type in VIOLATION_EVENTS.items():
+            found = [t for t in (violations.tracks if violations else []) if t["label"] == label]
+            for track in found[:MAX_CANDIDATES_PER_TYPE]:
+                _insert_candidate(
+                    connection, job_id, event_type,
+                    "Specialist model candidate — human review required",
+                    "medium", track["best"], "custom_onnx_class", bbox=track["bbox"],
+                )
+                violation_candidates += 1
 
+    disclaimer = (
+        "ONNX detections are model candidates and need human review."
+        if net is not None else
+        "OpenCV background subtraction finds moving regions only; it does not identify vehicles, helmets or riders."
+    )
+    if truncated:
+        analysed = round(sampled * frame_step / (fps or 15))
+        disclaimer += f" Only the first {analysed} seconds of this video were analysed."
     summary = {
         "sampled_frames": sampled,
         "sample_interval_ms": settings["sample_interval_ms"],
+        "truncated": truncated,
         "mean_objects_per_sample": mean_objects,
         "peak_objects_per_sample": peak_objects,
-        "wrong_way_candidates": len(wrong_way_reported),
-        "specialist_model_candidates": custom_candidates,
+        "wrong_way_candidates": len(wrong_way),
+        "specialist_model_candidates": violation_candidates,
         "lane_direction": settings["lane_direction"],
         "density_method": "vehicle detections" if net is not None else "motion-object estimate",
-        "detection_disclaimer": (
-            "ONNX detections are model candidates and need human review."
-            if net is not None else
-            "OpenCV background subtraction finds moving regions only; it does not identify vehicles, helmets or riders."
-        ),
+        "detection_disclaimer": disclaimer,
     }
+    # Count vehicles seen in at least two samples, so one-frame flickers are ignored.
+    vehicle_count = sum(t["seen"] >= 2 for t in vehicles.tracks) if vehicles else (0 if net is not None else None)
     with _database() as connection:
         connection.execute("""
             UPDATE traffic_jobs
@@ -544,21 +607,21 @@ def _process_job(job_id: str, stored_name: str) -> None:
             WHERE job_id=?
         """, (
             duration, width, height, fps, mode, total_detections,
-            len(tracks) if net is not None else None,
-            density, json.dumps(summary), _now(), job_id,
+            vehicle_count, density, json.dumps(summary), _now(), job_id,
         ))
 
 
 @router.get("/model-status")
 def model_status(_: dict = Depends(_require_traffic_user)) -> dict:
     path = _model_path()
-    net, labels = _load_onnx_detector()
+    net, labels, problem = _load_model()
     if net is None:
         return {
             "mode": "opencv_motion_fallback",
             "semantic_model_available": False,
             "model_name": None,
-            "message": "No compatible ONNX traffic model found. Only moving regions can be estimated; vehicles and violations are not semantically identified.",
+            "message": (f"ONNX model was not used: {problem} " if problem else "No ONNX traffic model found. ")
+            + "Only moving regions can be estimated; vehicles and violations are not semantically identified.",
             "supported_custom_labels": sorted(CUSTOM_LABELS),
         }
     return {
@@ -614,6 +677,12 @@ async def upload_video(file: UploadFile = File(...), user: dict = Depends(_requi
     if total < 128:
         destination.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="The uploaded file is empty or too small to be a valid video")
+    probe = cv2.VideoCapture(str(destination))
+    readable, _ = probe.read()
+    probe.release()
+    if not readable:
+        destination.unlink(missing_ok=True)
+        raise HTTPException(status_code=415, detail="This file is not a readable video. Try a standard MP4 (H.264) clip.")
     now = _now()
     with _database() as connection:
         connection.execute("""

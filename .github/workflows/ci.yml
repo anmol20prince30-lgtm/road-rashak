@@ -7,6 +7,7 @@ on:
       - 'dashboard/**'
       - 'contracts/**'
       - 'run_road_rakshak.bat'
+      - 'get_traffic_model.bat'
       - '.gitattributes'
       - '.github/workflows/ci.yml'
   pull_request:
@@ -75,3 +76,13 @@ jobs:
             if (-not $ready) { throw "Launcher did not start the app on the $round run" }
             Start-Sleep -Seconds 3
           }
+
+      - name: Download the optional model and check that the app can use it
+        shell: pwsh
+        working-directory: Road Rakshak Test
+        run: |
+          cmd /c get_traffic_model.bat
+          if ($LASTEXITCODE -ne 0) { throw "Model download failed" }
+          Push-Location backend
+          .\.venv\Scripts\python.exe -c "from app import traffic as t; net, labels, problem = t._load_model(); assert net is not None, problem; print('model ready')"
+          Pop-Location

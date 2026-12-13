@@ -72,7 +72,7 @@ road-rashak/
 └── .github/workflows/        # CI checks
 ```
 
-See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md), [Hackathon Demo Runbook](docs/HACKATHON_DEMO_RUNBOOK.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), [Phase 1 Audit](docs/PHASE1_AUDIT.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
+See [Hackathon Phase Plan](docs/HACKATHON_PHASE_PLAN.md), [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md), [Hackathon Demo Runbook](docs/HACKATHON_DEMO_RUNBOOK.md), [Architecture](docs/ARCHITECTURE.md), [AI and Data](docs/AI_AND_DATA.md), [Hardware and BOM](docs/HARDWARE_AND_BOM.md), [MVP Roadmap](docs/MVP_ROADMAP.md), [Phase 1 Audit](docs/PHASE1_AUDIT.md), [Phase 3 Audit](docs/PHASE3_AUDIT.md), [Phase 4 Audit](docs/PHASE4_AUDIT.md), [optional traffic model](models/README.md), and [Safety and Integration](docs/SAFETY_AND_INTEGRATION.md).
 
 ## Current backend quick start
 
