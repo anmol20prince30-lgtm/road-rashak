@@ -60,7 +60,7 @@ const translations = {
     cameraPermissionDenied:"Camera permission was denied or no camera is available.", cameraUnsupported:"This browser does not support webcam access.", cameraStarted:"Camera started. Centre your face and complete calibration.",
     calibrationSuccess:"Calibration saved. Monitoring is active.", calibrationFailed:"Calibration failed. Face the camera with better lighting and try again.",
     monitoring:"Monitoring", faceMissing:"Face not visible", eyesVisible:"Visible", eyesMissing:"Not detected", attentionNormal:"Centred", attentionShift:"Possible shift",
-    eventAcknowledged:"Event acknowledged.", alcoholDemoAdded:"Simulated alcohol-status event added.", cameraStoppedToast:"Camera stopped and local session ended.",
+    eventAcknowledged:"Event acknowledged.", alcoholDemoAdded:"Simulated alcohol-status event added.", cameraStoppedToast:"Camera stopped and local session ended.", acknowledgedLabel:"Acknowledged", cameraLost:"The camera stopped or was disconnected. Monitoring has ended.", cameraDenied:"Camera permission was denied. Allow the camera for this site in the browser, then try again.", cameraMissing:"No camera was found on this computer.", cameraBusy:"The camera could not be opened. Close other apps using it and try again.",
     cameraRequestFailed:"Could not start the camera.", processingFrame:"Processing webcam cues…", facePaused:"Face not visible — fatigue cues paused.",
     alertNormal:"NORMAL", alertMedium:"CAUTION", alertHigh:"WARNING", experimentalEvent:"EXPERIMENTAL CUE", simulatedEvent:"SIMULATED DEMO", acknowledge:"Acknowledge", noCameraSession:"Start the camera to begin a session.",
     emergencyModuleLabel:"MODULE 03 · EMERGENCY RESPONSE", emergencyTitle:"Emergency response centre", emergencySubtitle:"Raise a demo SOS, confirm a simulated impact and coordinate a fictional response workflow.",
@@ -156,7 +156,7 @@ const translations = {
     cameraPermissionDenied:"कैमरा अनुमति नहीं मिली या कैमरा उपलब्ध नहीं है।", cameraUnsupported:"इस ब्राउज़र में वेबकैम सुविधा उपलब्ध नहीं है।", cameraStarted:"कैमरा शुरू हुआ। चेहरा बीच में रखकर कैलिब्रेशन करें।",
     calibrationSuccess:"कैलिब्रेशन सेव हुआ। मॉनिटरिंग चालू है।", calibrationFailed:"कैलिब्रेशन विफल। बेहतर रोशनी में कैमरे की ओर देखें और फिर प्रयास करें।",
     monitoring:"मॉनिटरिंग", faceMissing:"चेहरा नहीं दिख रहा", eyesVisible:"दिख रही हैं", eyesMissing:"पहचान नहीं हुई", attentionNormal:"बीच में", attentionShift:"संभावित बदलाव",
-    eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।",
+    eventAcknowledged:"इवेंट स्वीकार किया गया।", alcoholDemoAdded:"सिम्युलेटेड अल्कोहल इवेंट जोड़ा गया।", cameraStoppedToast:"कैमरा बंद हुआ और लोकल सेशन समाप्त हुआ।", acknowledgedLabel:"स्वीकार किया गया", cameraLost:"कैमरा बंद हो गया या हट गया। मॉनिटरिंग समाप्त कर दी गई है।", cameraDenied:"कैमरा की अनुमति नहीं मिली। ब्राउज़र में इस साइट के लिए कैमरा की अनुमति दें और फिर कोशिश करें।", cameraMissing:"इस कंप्यूटर पर कोई कैमरा नहीं मिला।", cameraBusy:"कैमरा नहीं खुल सका। कैमरा इस्तेमाल कर रहे दूसरे ऐप बंद करें और फिर कोशिश करें।",
     cameraRequestFailed:"कैमरा शुरू नहीं हो सका।", processingFrame:"वेबकैम संकेत जाँचे जा रहे हैं…", facePaused:"चेहरा नहीं दिख रहा — थकान संकेत रोक दिए गए।",
     alertNormal:"सामान्य", alertMedium:"सावधानी", alertHigh:"चेतावनी", experimentalEvent:"प्रयोगात्मक संकेत", simulatedEvent:"सिम्युलेटेड डेमो", acknowledge:"स्वीकार करें", noCameraSession:"सेशन शुरू करने के लिए कैमरा चालू करें।",
     emergencyModuleLabel:"मॉड्यूल 03 · आपातकालीन प्रतिक्रिया", emergencyTitle:"इमरजेंसी रिस्पॉन्स सेंटर", emergencySubtitle:"डेमो SOS भेजें, सिम्युलेटेड इम्पैक्ट की पुष्टि करें और काल्पनिक प्रतिक्रिया प्रक्रिया देखें।",
@@ -807,6 +807,28 @@ async function postDriverFrame(endpoint) {
   return apiRequest(endpoint, { method: "POST", body: form });
 }
 
+function cameraErrorKey(error) {
+  if (error.name === "NotAllowedError" || error.name === "SecurityError") return "cameraDenied";
+  if (error.name === "NotFoundError" || error.name === "OverconstrainedError") return "cameraMissing";
+  if (error.name === "NotReadableError" || error.name === "AbortError") return "cameraBusy";
+  return "";
+}
+
+function clearDriverFrameTimer() {
+  if (driverFrameTimer) { window.clearInterval(driverFrameTimer); driverFrameTimer = null; }
+}
+
+function resetDriverIndicators() {
+  ["driverFaceMetric", "driverEyesMetric", "driverAttentionMetric"].forEach((id) => {
+    document.getElementById(id).textContent = "—";
+  });
+  const level = document.getElementById("driverAlertLevel");
+  level.textContent = "IDLE";
+  level.className = "soft-chip";
+  const alert = document.getElementById("driverCurrentAlert");
+  alert.textContent = t("awaitingCamera");
+}
+
 async function startDriverMonitoring() {
   const startButton = document.getElementById("driverStartCamera");
   startButton.disabled = true;
@@ -817,6 +839,18 @@ async function startDriverMonitoring() {
       audio: false,
       video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 5, max: 8 } }
     });
+    // The user may have signed out while the permission prompt was open.
+    if (!currentUser) {
+      driverMediaStream.getTracks().forEach((track) => track.stop());
+      driverMediaStream = null;
+      startButton.disabled = false;
+      return;
+    }
+    driverMediaStream.getVideoTracks().forEach((track) => track.addEventListener("ended", async () => {
+      await stopDriverMonitoring(true);
+      setDriverStatus(t("cameraLost"), "error");
+      showToast(t("cameraLost"));
+    }));
     const video = document.getElementById("driverCameraPreview");
     video.srcObject = driverMediaStream;
     await video.play();
@@ -831,8 +865,10 @@ async function startDriverMonitoring() {
     driverMediaStream = null;
     document.getElementById("driverCameraPreview").srcObject = null;
     startButton.disabled = false;
-    setDriverStatus(error.message || t("cameraRequestFailed"), "error");
-    showToast(error.message || t("cameraRequestFailed"));
+    const key = cameraErrorKey(error);
+    const message = key ? t(key) : (error.message || t("cameraRequestFailed"));
+    setDriverStatus(message, "error");
+    showToast(message);
   }
 }
 
@@ -840,11 +876,15 @@ async function calibrateDriverMonitoring() {
   if (!driverMediaStream || !driverSafetySession) return;
   const button = document.getElementById("driverCalibrateCamera");
   button.disabled = true;
+  // Recalibrating must not leave the previous frame loop running.
+  clearDriverFrameTimer();
+  driverSafetyCalibrated = false;
   try {
     const result = await postDriverFrame("/api/v1/driver-safety/sessions/" + encodeURIComponent(driverSafetySession.session_id) + "/calibrate");
     driverSafetyCalibrated = true;
     setDriverStatus(t("calibrationSuccess"), "success");
     document.getElementById("driverCurrentAlert").textContent = result.message;
+    clearDriverFrameTimer();
     driverFrameTimer = window.setInterval(sendDriverSafetyFrame, 650);
     sendDriverSafetyFrame();
   } catch (error) {
@@ -891,14 +931,22 @@ function updateDriverIndicators(result) {
 async function sendDriverSafetyFrame() {
   if (!driverMediaStream || !driverSafetySession || !driverSafetyCalibrated || driverFrameBusy) return;
   driverFrameBusy = true;
+  const session = driverSafetySession;
   try {
-    const result = await postDriverFrame("/api/v1/driver-safety/sessions/" + encodeURIComponent(driverSafetySession.session_id) + "/frame");
+    const result = await postDriverFrame("/api/v1/driver-safety/sessions/" + encodeURIComponent(session.session_id) + "/frame");
+    // A reply that arrives after Stop or Recalibrate is out of date.
+    if (session !== driverSafetySession || !driverSafetyCalibrated) return;
     updateDriverIndicators(result);
     if (result.new_events && result.new_events.length) {
       result.new_events.forEach((item) => playDriverAlertTone(item.severity, item.event_id));
       await loadDriverSafetyEvents();
     }
   } catch (error) {
+    if (session !== driverSafetySession) return;
+    if (error.status === 404 || error.status === 409) {
+      // The server no longer has this session: stop instead of retrying forever.
+      await stopDriverMonitoring(true);
+    }
     setDriverStatus(error.message || t("processingFrame"), "error");
   } finally {
     driverFrameBusy = false;
@@ -906,7 +954,7 @@ async function sendDriverSafetyFrame() {
 }
 
 async function stopDriverMonitoring(silent) {
-  if (driverFrameTimer) { window.clearInterval(driverFrameTimer); driverFrameTimer = null; }
+  clearDriverFrameTimer();
   if (driverMediaStream) {
     driverMediaStream.getTracks().forEach((track) => track.stop());
     driverMediaStream = null;
@@ -922,7 +970,8 @@ async function stopDriverMonitoring(silent) {
   document.getElementById("driverStartCamera").disabled = false;
   document.getElementById("driverStopCamera").disabled = true;
   document.getElementById("driverCalibrateCamera").disabled = true;
-  document.getElementById("driverAlertLevel").textContent = "IDLE";
+  resetDriverIndicators();
+  setDriverStatus(t("cameraNotStarted"));
   if (session) {
     try {
       await apiRequest("/api/v1/driver-safety/sessions/" + encodeURIComponent(session.session_id) + "/stop", { method: "POST" });
@@ -930,7 +979,6 @@ async function stopDriverMonitoring(silent) {
       // Browser camera tracks are already stopped.
     }
   }
-  setDriverStatus(t("cameraNotStarted"));
   if (!silent && session) showToast(t("cameraStoppedToast"));
 }
 
@@ -963,7 +1011,7 @@ async function loadDriverSafetyEvents() {
       row.append(copy);
       const status = document.createElement("span");
       status.className = "user-status " + (item.acknowledged ? "status-approved" : "status-pending");
-      status.textContent = item.acknowledged ? t("approvedLabel") : t("needsReview");
+      status.textContent = item.acknowledged ? t("acknowledgedLabel") : t("needsReview");
       row.append(status);
       if (!item.acknowledged) {
         const action = document.createElement("button");
@@ -992,8 +1040,16 @@ document.getElementById("driverCalibrateCamera").addEventListener("click", calib
 document.getElementById("driverStopCamera").addEventListener("click", () => stopDriverMonitoring(false));
 document.getElementById("refreshDriverEvents").addEventListener("click", loadDriverSafetyEvents);
 document.getElementById("driverAddAlcoholDemo").addEventListener("click", addAlcoholDemoEvent);
-window.addEventListener("beforeunload", () => {
+window.addEventListener("pagehide", () => {
   if (driverMediaStream) driverMediaStream.getTracks().forEach((track) => track.stop());
+  if (driverSafetySession) {
+    fetch("/api/v1/driver-safety/sessions/" + encodeURIComponent(driverSafetySession.session_id) + "/stop",
+      { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
+  }
+});
+// Restored from the back/forward cache: the camera is already off, so reset the panel.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && (driverMediaStream || driverSafetySession)) stopDriverMonitoring(true);
 });
 
 
@@ -1575,6 +1631,8 @@ document.getElementById("resetDemoPasswords").addEventListener("click", async ()
   }
 });
 document.getElementById("logoutButton").addEventListener("click", async () => {
+  // Stop the camera while the session cookie is still valid.
+  if (driverMediaStream || driverSafetySession) await stopDriverMonitoring(true);
   try {
     await apiRequest("/api/v1/auth/logout", { method: "POST" });
   } catch (_) {}

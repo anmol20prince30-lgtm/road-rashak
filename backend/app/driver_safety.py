@@ -20,6 +20,12 @@ from .auth import get_current_user
 router = APIRouter(prefix="/api/v1/driver-safety", tags=["driver safety"])
 MAX_FRAME_BYTES = 1024 * 1024
 ALLOWED_ROLES = {"driver", "owner_admin"}
+# The dashboard sends 320 px frames. The cap stops a small, highly compressed
+# upload from expanding into hundreds of megabytes when it is decoded.
+MAX_FRAME_PIXELS = 1920 * 1080
+# A longer pause than this between frames means nothing was observed, so it
+# must not count as continuous "face missing" or "eyes missing" time.
+MAX_FRAME_GAP_SECONDS = 3.0
 _SESSION_STATE: dict[str, dict] = {}
 _FACE_CASCADE = cv2.CascadeClassifier(str(Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"))
 _EYE_CASCADE = cv2.CascadeClassifier(str(Path(cv2.data.haarcascades) / "haarcascade_eye_tree_eyeglasses.xml"))
@@ -74,6 +80,10 @@ def initialise_driver_safety_database() -> None:
             )
         """)
         connection.execute("CREATE INDEX IF NOT EXISTS idx_driver_events_user_created ON driver_safety_events(user_id,created_at)")
+        # Calibration lives in memory, so sessions from a previous run cannot resume.
+        connection.execute(
+            "UPDATE driver_safety_sessions SET status='stopped',ended_at=? WHERE status='active'", (_now(),)
+        )
 
 
 def _require_driver_workspace(user: dict = Depends(get_current_user)) -> dict:
@@ -93,9 +103,37 @@ def _owned_session(session_id: str, user: dict) -> sqlite3.Row:
     return row
 
 
+def _image_size(raw: bytes) -> tuple[int, int] | None:
+    """Read width and height from a PNG or JPEG header without decoding pixels."""
+    if raw.startswith(b"\x89PNG\r\n\x1a\n") and len(raw) >= 24:
+        return int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")
+    if not raw.startswith(b"\xff\xd8"):
+        return None
+    position = 2
+    while position + 9 < len(raw):
+        if raw[position] != 0xFF:
+            return None
+        marker = raw[position + 1]
+        if marker == 0xFF:  # fill byte
+            position += 1
+            continue
+        if marker == 0x01 or 0xD0 <= marker <= 0xD8:  # markers without a length
+            position += 2
+            continue
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(raw[position + 7:position + 9], "big"), int.from_bytes(raw[position + 5:position + 7], "big")
+        position += 2 + int.from_bytes(raw[position + 2:position + 4], "big")
+    return None
+
+
 def _decode_frame(raw: bytes) -> np.ndarray:
     if not raw:
         raise HTTPException(status_code=400, detail="Camera frame is empty")
+    size = _image_size(raw)
+    if size is None:
+        raise HTTPException(status_code=400, detail="Camera frame is not a valid JPEG or PNG image")
+    if size[0] * size[1] > MAX_FRAME_PIXELS:
+        raise HTTPException(status_code=413, detail="Camera frame resolution is too large")
     frame = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
     if frame is None:
         raise HTTPException(status_code=400, detail="Camera frame is not a valid JPEG or PNG image")
@@ -159,6 +197,16 @@ class AlcoholDemoRequest(BaseModel):
 def start_session(user: dict = Depends(_require_driver_workspace)) -> dict:
     session_id, started_at = str(uuid.uuid4()), _now()
     with _database() as connection:
+        # One camera session per user: close any left open by a closed tab.
+        stale = [row["session_id"] for row in connection.execute(
+            "SELECT session_id FROM driver_safety_sessions WHERE user_id=? AND status='active'", (user["user_id"],)
+        )]
+        connection.execute(
+            "UPDATE driver_safety_sessions SET status='stopped',ended_at=? WHERE user_id=? AND status='active'",
+            (started_at, user["user_id"]),
+        )
+        for old_session_id in stale:
+            _SESSION_STATE.pop(old_session_id, None)
         connection.execute(
             "INSERT INTO driver_safety_sessions(session_id,user_id,status,calibrated,started_at) VALUES(?,?, 'active', 0, ?)",
             (session_id, user["user_id"], started_at),
@@ -218,11 +266,19 @@ async def process_camera_frame(session_id: str, frame: UploadFile = File(...),
     now = time.monotonic()
     cues: list[str] = []
     new_events: list[dict] = []
+    last_frame_at = state.get("last_frame_at")
+    if last_frame_at is not None and now - last_frame_at > MAX_FRAME_GAP_SECONDS:
+        state["face_missing_since"] = state["eyes_missing_since"] = state["off_center_since"] = None
+    state["last_frame_at"] = now
 
     def maybe_event(event_type: str, severity: str, label: str, cue: str) -> None:
-        if now - state["last_event"].get(event_type, 0.0) < 20.0:
+        # Keyed by severity too, so an escalation to "high" is not swallowed
+        # by the cooldown of the earlier "medium" event.
+        key = f"{event_type}:{severity}"
+        previous = state["last_event"].get(key)
+        if previous is not None and now - previous < 20.0:
             return
-        state["last_event"][event_type] = now
+        state["last_event"][key] = now
         new_events.append(_insert_event(user["user_id"], session_id, event_type, severity,
                                         label, "experimental_haar_cascade"))
         cues.append(cue)
